@@ -146,7 +146,7 @@ root 셸 스크립트로 완전히 지울 수 없는 흔적이 있을 수 있다
 
 | 프로그램 | 확인된 흔적 |
 |---|---|
-| AhnLab Safe Transaction (ASTx) | `/Applications/AhnLab`, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`, `/Library/Application Support/ahnlab`, `~/Library/Application Support/AhnLab`, 실행 중 프로세스 `astxAgent`와 `astxd`(아래 launchd 상세 참고), 인증서 `ASTxLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.astx.firewall.*` |
+| AhnLab Safe Transaction (ASTx) | `/Applications/AhnLab/ASTx`, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`, `/Library/Application Support/AhnLab/ASTx`, `~/Library/Application Support/AhnLab/ASTx`(상위 `AhnLab` 폴더는 다른 안랩 제품과 함께 쓰므로 지우지 않는다. 아래 ASTx 폴더 상세 참고), 실행 중 프로세스 `astxAgent`와 `astxd`(아래 launchd 상세 참고), 인증서 `ASTxLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.astx.firewall.*` |
 | INISAFE CrossWeb EX (이니텍) | `/Applications/CrossWebEX`(빈 폴더로 남아 있음), `/Library/LaunchAgents/com.initech.INISAFECrossWebEXSvc.plist`(대상 앱이 지워져 깨진 심볼릭 링크로 남아 있음), `/Library/Internet Plug-Ins/npCrossWebEXPlugin.plugin`, `/Library/Internet Plug-Ins/npinilinecrosswebex.plugin`, 인증서 `Initech Root Authority - CrossWeb EX`와 이 CA가 발급한 `localhost` 인증서 |
 | IPinside (인터리젠) | `/Applications/IPinside.app`(데몬 실행 파일 `Contents/MacOS/NWSDaemon` 포함), `/Library/LaunchDaemons/com.interezen.nwsdaemon.plist`, 인증서 `INTEREZEN CA` |
 | SoftForum / AnySign 계열 | `/Applications/SoftForum`(빈 폴더로 남아 있음), 인증서 `Softforum Application Root Authority`, `Hancom Secure Root Authority`(한컴이 소프트포럼을 인수했음 — 연결 여부 확인 필요) |
@@ -155,6 +155,14 @@ launchd 상세(구현 계획 작성 시 추가 확인, 2026-12-06):
 - `com.ahnlab.astxd.plist`의 Label은 `com.astx.firewall.Daemon`(system), `com.ahnlab.astxagent.plist`의 Label은 `com.astx.firewall.Agent`(사용자 세션)다. 파일 이름과 Label이 다르다.
 - 프로세스 목록의 `/tmp/astxd`는 실제 파일이 아니라 `/Applications/AhnLab/ASTx/astxd`가 실행 인자로 붙인 이름이다.
 - ASTx는 plist가 `/Applications/AhnLab/ASTx/tmp/` 안에 있는 system 서비스 `com.ahnlab.astx.astxUpdate`도 등록한다.
+
+ASTx 폴더 상세(공식 설치 파일 확인, 2026-12-07):
+- 1차 버전은 이 맥에서 본 상위 폴더 `/Applications/AhnLab`, `/Library/Application Support/ahnlab`, `~/Library/Application Support/AhnLab`를 통째로 지웠다. 이 폴더들은 다른 안랩 제품과 함께 쓴다. 0.2.0까지의 이 동작은 V3 같은 다른 안랩 제품의 파일까지 지울 수 있었다.
+- 확인한 파일: `http://safetx.ahnlab.com/master/mac/astx.dmg` 안의 `ASTx.pkg`(Developer ID Installer: AhnLab, INC. (G99MLRF664), 공증됨, 2026-11-26 서명). 설치하지 않고 `pkgutil --expand`로 풀어 읽기만 했다.
+- `/Applications` 아래 설치 파일 293개는 모두 `AhnLab/ASTx` 안에 있다. 설치 스크립트가 만드는 `tmp`와 `localcert`도 그 안이다.
+- `Application Support` 폴더는 설치 뒤 ASTx 프로그램이 만든다. astxd·astxAgent·astxStatus에 적힌 경로는 `/Library/Application Support/AhnLab/ASTx`(로그, 피싱 방지 설정)와 사용자 홈의 `Library/Application Support/AhnLab/ASTx`뿐이다.
+- 같은 설치본의 안랩 공용 보고 도구(AhnReportLauncher, ahnrpt)에는 `/Library/Application Support/ahnlab` 아래 `v3mac`, `v3es`, `v3is`, `v365`, `epp`, `edr`, `EPrM`, `apcagent` 등 다른 제품 폴더와 숨은 폴더 `.{0D02314D-EC55-4D53-95FD-41183118B518}`(공용 `common.air`)가 적혀 있다. 숨은 폴더도 공용으로 보고 지우지 않는다.
+- ASTx를 지운 뒤에는 비었을 수 있는 상위 폴더 `AhnLab`이 남는다. 다른 제품 것일 수 있어 그대로 둔다.
 
 인증서 상세(5.2.1 매칭 규칙의 근거):
 

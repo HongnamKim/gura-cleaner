@@ -45,10 +45,26 @@ struct ScannerTests {
     @Test func emptySystemFindsNothing() { #expect(scanner().scan(Catalog.programs).isEmpty) }
 
     @Test func findsProgramFromPathOnly() {
-        make("/Applications/AhnLab")
+        make("/Applications/AhnLab/ASTx")
         let r = scanner().scan(Catalog.programs)
         #expect(r.map(\.program.id) == ["ahnlab-astx"])
-        #expect(r[0].items == [.path("/Applications/AhnLab")])
+        #expect(r[0].items == [.path("/Applications/AhnLab/ASTx")])
+    }
+
+    // 안랩 상위 폴더는 V3·EPP 등 다른 안랩 제품과 함께 쓴다(ASTx 공식 설치 파일의 실행 파일에 적힌 경로, 2026-12-07 확인).
+    // 이 폴더들만 있으면 ASTx로 보지 않고, 지울 대상에도 넣지 않는다.
+    @Test func sharedAhnLabFoldersAreNotTakenForASTx() {
+        make("/Applications/AhnLab/V3")
+        make("/Library/Application Support/ahnlab/v3mac")
+        make("/Library/Application Support/ahnlab/.{0D02314D-EC55-4D53-95FD-41183118B518}")
+        make("/Users/tester/Library/Application Support/AhnLab/V3")
+        #expect(scanner().scan(Catalog.programs).isEmpty)
+    }
+
+    @Test func astxSupportFolderInsideSharedFolderIsFound() {
+        make("/Library/Application Support/AhnLab/ASTx")
+        make("/Library/Application Support/AhnLab/v3mac")
+        #expect(scanner().scan(Catalog.programs)[0].items == [.path("/Library/Application Support/AhnLab/ASTx")])
     }
 
     @Test func brokenSymlinkIsFound() throws {
@@ -62,8 +78,8 @@ struct ScannerTests {
     }
 
     @Test func tildePathsUseHome() {
-        make("/Users/tester/Library/Application Support/AhnLab")
-        #expect(scanner().scan(Catalog.programs)[0].items == [.path("/Users/tester/Library/Application Support/AhnLab")])
+        make("/Users/tester/Library/Application Support/AhnLab/ASTx")
+        #expect(scanner().scan(Catalog.programs)[0].items == [.path("/Users/tester/Library/Application Support/AhnLab/ASTx")])
     }
 
     @Test func loadedServiceWithoutPlistIsFound() {
