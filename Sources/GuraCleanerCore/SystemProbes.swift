@@ -92,9 +92,10 @@ public enum SecurityOutputParser {
         return blocks
     }
 
-    public static func trustedSHA1s(exportedPlist: Data) -> Set<String> {
+    /// 읽을 수 없으면(plist가 아니거나 trustList가 없으면) nil.
+    public static func trustedSHA1s(exportedPlist: Data) -> Set<String>? {
         guard let root = try? PropertyListSerialization.propertyList(from: exportedPlist, options: [], format: nil) as? [String: Any],
-              let list = root["trustList"] as? [String: Any] else { return [] }
+              let list = root["trustList"] as? [String: Any] else { return nil }
         return Set(list.keys.map { $0.uppercased() })
     }
 }
@@ -115,26 +116,40 @@ public struct SecurityCLICertificateSource: CertificateSource {
             let out = CommandRunner.run("/usr/bin/security", ["find-certificate", "-a", "-p", path])
             guard out.status == 0 else { continue }
             for der in SecurityOutputParser.pemBlocks(out.stdout) {
-                // sha1은 DER에서 계산되므로, 신뢰 여부를 알기 위해 먼저 한 번 파싱한다.
-                guard let plain = try? CertificateInfo.parse(der: der, keychain: location),
-                      let cert = try? CertificateInfo.parse(der: der, keychain: location,
-                                                            adminTrusted: admin.contains(plain.sha1),
-                                                            userTrusted: user.contains(plain.sha1)) else { continue }
+                guard let cert = Self.certificate(der: der, keychain: location,
+                                                  adminTrustList: admin, userTrustList: user) else { continue }
                 result.append(cert)
             }
         }
         return result
     }
 
-    private func trustSets() -> (admin: Set<String>, user: Set<String>) {
+    /// 신뢰 목록을 읽지 못한 영역(nil)에서는 모든 인증서를 신뢰된 것으로 본다. 모른 채 인증서만 지우면
+    /// 신뢰 설정이 숨은 채 남기 때문이다. 없는 신뢰 설정을 지우는 것은 확인 창 없이 성공으로 끝난다.
+    static func certificate(der: Data, keychain: KeychainLocation,
+                            adminTrustList: Set<String>?, userTrustList: Set<String>?) -> CertificateInfo? {
+        // sha1은 DER에서 계산되므로, 신뢰 여부를 알기 위해 먼저 한 번 파싱한다.
+        guard let plain = try? CertificateInfo.parse(der: der, keychain: keychain) else { return nil }
+        return try? CertificateInfo.parse(der: der, keychain: keychain,
+                                          adminTrusted: adminTrustList?.contains(plain.sha1) ?? true,
+                                          userTrusted: userTrustList?.contains(plain.sha1) ?? true)
+    }
+
+    /// `security trust-settings-export` 한 번의 결과에서 신뢰 목록을 읽는다. 실패했거나 읽을 수 없으면 nil.
+    static func trustList(exportStatus: Int32, exported: Data?) -> Set<String>? {
+        guard exportStatus == 0, let exported else { return nil }
+        return SecurityOutputParser.trustedSHA1s(exportedPlist: exported)
+    }
+
+    /// 관리자·사용자 영역의 신뢰 목록. 읽지 못한 영역은 nil이다.
+    private func trustSets() -> (admin: Set<String>?, user: Set<String>?) {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        guard (try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)) != nil else { return ([], []) }
+        guard (try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)) != nil else { return (nil, nil) }
         defer { try? FileManager.default.removeItem(at: dir) }
-        func export(_ args: [String], _ name: String) -> Set<String> {
+        func export(_ args: [String], _ name: String) -> Set<String>? {
             let file = dir.appendingPathComponent(name).path
-            guard CommandRunner.run("/usr/bin/security", ["trust-settings-export"] + args + [file]).status == 0,
-                  let data = FileManager.default.contents(atPath: file) else { return [] }
-            return SecurityOutputParser.trustedSHA1s(exportedPlist: data)
+            let status = CommandRunner.run("/usr/bin/security", ["trust-settings-export"] + args + [file]).status
+            return Self.trustList(exportStatus: status, exported: FileManager.default.contents(atPath: file))
         }
         return (export(["-d"], "admin.plist"), export([], "user.plist"))
     }
