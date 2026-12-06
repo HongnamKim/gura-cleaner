@@ -162,5 +162,14 @@ private func pathResult(_ p: String) -> ScanResult {
     let report = try await service(admin: FakeRunner(), user: FakeRunner(),
         rescan: { _ in [ScanResult(program: r.program, items: [.certificate(untrusted)])] }).remove([r])
     #expect(report.programs[0].removed.isEmpty)
-    #expect(report.programs[0].failed == [FailedItem(item: .certificate(untrusted), reason: "삭제 후에도 남아 있음")])
+    #expect(report.programs[0].failed == [FailedItem(item: .certificate(cert), reason: "삭제 후에도 남아 있음")])
+}
+@Test func respawnedPlannedProcessIsNotReportedRemoved() async throws {   // Review Focus 5: 다시 실행되면 PID가 바뀐다
+    let original = FoundItem.process(RunningProcess(pid: 100, executablePath: "/Applications/AhnLab/ASTx/astxd"))
+    let respawned = FoundItem.process(RunningProcess(pid: 999, executablePath: "/Applications/AhnLab/ASTx/astxd"))
+    let r = ScanResult(program: Catalog.programs[0], items: [original])
+    let report = try await service(admin: FakeRunner(), user: FakeRunner(),
+        rescan: { _ in [ScanResult(program: r.program, items: [respawned])] }).remove([r])
+    #expect(report.programs[0].removed.isEmpty)
+    #expect(report.programs[0].failed == [FailedItem(item: original, reason: "삭제 후에도 남아 있음")])
 }
