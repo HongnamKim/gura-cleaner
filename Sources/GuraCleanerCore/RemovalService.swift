@@ -86,26 +86,29 @@ public final class RemovalService: Sendable {
 
     private func report(for result: ScanResult, steps: [PlannedStep], outcomes: [Int: StepOutcome],
                         remaining: [FoundItem]) -> ProgramReport {
+        var removed: [FoundItem] = []
         var failed: [FailedItem] = []
+        // 같은 항목은 한 번만 넣는다(예: 같은 실행 파일인 계획 프로세스 둘이 다시 뜬 프로세스 하나와 맞을 때).
+        func fail(_ item: FoundItem, _ reason: String) {
+            if !failed.contains(where: { $0.item == item }) { failed.append(FailedItem(item: item, reason: reason)) }
+        }
         for item in result.items {
             // 한 항목이 단계 여러 개를 만들 수 있다(인증서: 신뢰 제거 + 삭제). 단계 순서로 첫 실패를 사유로 쓴다.
-            let reason = steps.lazy.filter { $0.item == item }.compactMap { planned -> String? in
-                if case .failed(let message) = outcomes[planned.index] { return message }
+            let stepReason = steps.lazy.filter { $0.item == item }.compactMap { planned -> String? in
+                if case .failed(let message) = outcomes[planned.index] { return message.isEmpty ? "알 수 없는 오류" : message }
                 return nil
             }.first
-            if let reason { failed.append(FailedItem(item: item, reason: reason.isEmpty ? "알 수 없는 오류" : reason)) }
+            // 다시 검사에서 나오면 지금 상태(신뢰를 지운 인증서, 새 PID의 프로세스)로 보고한다.
+            if let current = remaining.first(where: { isSameItem($0, item) }) {
+                fail(current, stepReason ?? "삭제 후에도 남아 있음")
+            } else if let stepReason {
+                fail(item, stepReason)
+            } else {
+                removed.append(item)
+            }
         }
-        // 계획한 항목이 다시 검사에서 나오면 계획한 항목으로 한 번만 넣는다.
-        for item in result.items where !failed.contains(where: { $0.item == item })
-            && remaining.contains(where: { isSameItem($0, item) }) {
-            failed.append(FailedItem(item: item, reason: "삭제 후에도 남아 있음"))
-        }
-        // 계획한 항목과 맞지 않는 것(예: 처음 검사 뒤에 뜬 프로세스)은 다시 검사한 그대로 넣는다.
-        for item in remaining where !failed.contains(where: { isSameItem($0.item, item) }) {
-            failed.append(FailedItem(item: item, reason: "삭제 후에도 남아 있음"))
-        }
-        // 다시 검사에서 나온 계획 항목은 위에서 모두 failed에 넣었다.
-        let removed = result.items.filter { item in !failed.contains { $0.item == item } }
+        // 계획한 항목과 맞지 않는 것(예: 처음 검사 뒤에 뜬 프로세스)도 넣는다. 위에서 넣은 것은 건너뛴다.
+        for item in remaining { fail(item, "삭제 후에도 남아 있음") }
         return ProgramReport(program: result.program, removed: removed, failed: failed)
     }
 }

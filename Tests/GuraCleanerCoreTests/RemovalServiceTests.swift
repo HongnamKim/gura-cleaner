@@ -162,7 +162,7 @@ private func pathResult(_ p: String) -> ScanResult {
     let report = try await service(admin: FakeRunner(), user: FakeRunner(),
         rescan: { _ in [ScanResult(program: r.program, items: [.certificate(untrusted)])] }).remove([r])
     #expect(report.programs[0].removed.isEmpty)
-    #expect(report.programs[0].failed == [FailedItem(item: .certificate(cert), reason: "삭제 후에도 남아 있음")])
+    #expect(report.programs[0].failed == [FailedItem(item: .certificate(untrusted), reason: "삭제 후에도 남아 있음")])
 }
 @Test func respawnedPlannedProcessIsNotReportedRemoved() async throws {   // Review Focus 5: 다시 실행되면 PID가 바뀐다
     let original = FoundItem.process(RunningProcess(pid: 100, executablePath: "/Applications/AhnLab/ASTx/astxd"))
@@ -171,5 +171,18 @@ private func pathResult(_ p: String) -> ScanResult {
     let report = try await service(admin: FakeRunner(), user: FakeRunner(),
         rescan: { _ in [ScanResult(program: r.program, items: [respawned])] }).remove([r])
     #expect(report.programs[0].removed.isEmpty)
-    #expect(report.programs[0].failed == [FailedItem(item: original, reason: "삭제 후에도 남아 있음")])
+    #expect(report.programs[0].failed == [FailedItem(item: respawned, reason: "삭제 후에도 남아 있음")])
+}
+@Test func plannedProcessesSharingAPathAreEachReportedOnce() async throws {
+    let p100 = FoundItem.process(RunningProcess(pid: 100, executablePath: "/Applications/AhnLab/ASTx/astxd"))
+    let p101 = FoundItem.process(RunningProcess(pid: 101, executablePath: "/Applications/AhnLab/ASTx/astxd"))
+    let p999 = FoundItem.process(RunningProcess(pid: 999, executablePath: "/Applications/AhnLab/ASTx/astxd"))
+    let r = ScanResult(program: Catalog.programs[0], items: [p100, p101])
+    // 둘 다 사라졌고 101의 단계만 실패: 100은 removed, 101은 단계 메시지로 failed
+    let gone = try await service(admin: FakeRunner(failing: [1: "x"]), user: FakeRunner(), rescan: { _ in [] }).remove([r])
+    #expect(gone.programs[0].removed == [p100]); #expect(gone.programs[0].failed == [FailedItem(item: p101, reason: "x")])
+    // 다시 뜬 프로세스 하나와 둘 다 맞으면: removed는 비고, 다시 뜬 프로세스가 한 번만 나온다
+    let back = try await service(admin: FakeRunner(failing: [1: "x"]), user: FakeRunner(),
+        rescan: { _ in [ScanResult(program: r.program, items: [p999])] }).remove([r])
+    #expect(back.programs[0].removed.isEmpty); #expect(back.programs[0].failed.map(\.item) == [p999])
 }
