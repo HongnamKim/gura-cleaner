@@ -42,7 +42,9 @@ public enum ScriptBuilder {
             guard pid > 1, executablePath.hasPrefix("/") else { throw invalid("프로세스", "\(pid) \(executablePath)") }
             return "killexact \(try arg(String(pid))) \(try arg(executablePath))"
         case .deletePath(let path):
-            // home을 모르는 상태로 다시 검증한다. NPKI는 home과 무관하게 막힌다.
+            // home을 모르는 상태로 다시 검증한다. home과 무관하게 막히는 것은 NPKI와 그 하위, 그리고
+            // /Users/<이름>, /var/root, /private/var/root 자리의 홈·Library·Library/Preferences·Library/Keychains(와 그 하위)다.
+            // 다른 곳에 있는 홈의 상위 경로는 실제 home으로 검증하는 계획기에 기댄다.
             let validated = try SafetyGuard.validatedPath(path, home: "/nonexistent-home")
             // 계획기는 정규화된 경로만 만든다. 다르면(`~`, 중복 `/` 등) 고쳐 쓰지 않고 거부한다.
             guard validated == path else { throw invalid("정규화되지 않은 경로", path) }
