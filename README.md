@@ -23,6 +23,7 @@
 - 고른 프로그램의 앱, 백그라운드 서비스, 지원 파일, 브라우저 플러그인, 루트 인증서까지 삭제
 - 관리자 비밀번호는 한 번만 입력(시스템이 신뢰하도록 설정된 인증서가 있으면, 그 전에 macOS 확인 창이 인증서마다 한 번씩 뜸)
 - 지운 뒤 다시 검사해서 결과 표시
+- 새 버전 확인과 앱 안에서 업데이트(소유자 서명 확인)
 
 ## 지원하는 프로그램
 
@@ -43,8 +44,8 @@ TouchEn nxKey, nProtect Online Security, Veraport, MagicLine4NX 등은 조사한
 
 ## 설치 방법
 
-1. [Releases](https://github.com/HongnamKim/gura-cleaner/releases)에서 `GuraCleaner-<버전>.zip`을 받습니다.
-2. 압축을 풀고 `구라청소기.app`을 응용 프로그램 폴더로 옮깁니다.
+1. [Releases](https://github.com/HongnamKim/gura-cleaner/releases)에서 `GuraCleaner-<버전>.dmg`를 받아 엽니다.
+2. 창에서 `구라청소기`를 응용 프로그램 폴더로 끌어다 놓습니다.
 3. 처음 열면 경고가 뜹니다. 시스템 설정 → 개인정보 보호 및 보안으로 가서 아래쪽의 "그래도 열기"를 누른 뒤 앱을 다시 엽니다.
 4. "선택한 프로그램 제거"를 누르면 macOS 관리자 비밀번호를 한 번 묻습니다. 신뢰하도록 설정된 인증서가 있으면, 비밀번호를 묻기 전에 macOS가 인증서마다 확인 창을 한 번씩 띄웁니다.
 
@@ -54,6 +55,8 @@ TouchEn nxKey, nProtect Online Security, Veraport, MagicLine4NX 등은 조사한
 - 아직 애플 서명이 없어서 처음 실행할 때 경고가 뜹니다.
 - 1차 버전은 Firefox 자체 인증서 저장소에 추가된 인증서를 지우지 않습니다. Safari와 Chrome은 macOS 키체인을 쓰므로 해당되지 않습니다.
 - macOS 13(Ventura) 이상을 지원합니다.
+- 앱을 열 때마다 새 버전이 있는지 GitHub에 확인합니다. 이때 IP 주소와 앱 버전이 GitHub에 전달됩니다.
+- 0.1.0을 쓰고 있다면 0.2.0을 한 번 직접 받아 주세요. 그 뒤부터는 앱 안에서 업데이트됩니다.
 
 ## 문서
 
