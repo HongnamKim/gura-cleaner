@@ -48,7 +48,8 @@ public enum ScriptBuilder {
             let validated = try SafetyGuard.validatedPath(path, home: "/nonexistent-home")
             // 계획기는 정규화된 경로만 만든다. 다르면(`~`, 중복 `/` 등) 고쳐 쓰지 않고 거부한다.
             guard validated == path else { throw invalid("정규화되지 않은 경로", path) }
-            return "/bin/rm -rf -- \(try arg(path))"
+            // -x: 마운트 지점을 넘어 다른 볼륨으로 내려가지 않는다.
+            return "/bin/rm -rfx -- \(try arg(path))"
         case .removeTrust:
             throw ScriptBuildError.invalidValue("신뢰 설정 제거는 스크립트 단계가 아니다")
         case .deleteCertificate(let sha1, let keychainPath):

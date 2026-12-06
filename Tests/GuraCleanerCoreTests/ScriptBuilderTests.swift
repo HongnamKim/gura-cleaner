@@ -52,7 +52,7 @@ private func tempDir() -> String {
 @Test func scriptHasHeaderQuotedStepsAndExit() throws {
     let s = try ScriptBuilder.script(for: [planned(0, .deletePath("/Library/Application Support/ahnlab"))])
     #expect(s.hasPrefix("#!/bin/sh\nset -u\n")); #expect(s.hasSuffix("exit 0\n"))
-    #expect(s.contains("step 0 /bin/rm -rf -- '/Library/Application Support/ahnlab'\n"))
+    #expect(s.contains("step 0 /bin/rm -rfx -- '/Library/Application Support/ahnlab'\n"))
 }
 @Test func scriptHasNoTilde() throws {          // Review Focus 3
     let r = ScanResult(program: Catalog.programs[0], items: [.path("/Users/tester/Library/Application Support/AhnLab")])
@@ -76,6 +76,18 @@ private func tempDir() -> String {
     #expect(ResultParser.parse(out, expected: [0, 1]) == [0: .succeeded, 1: .succeeded])
     #expect(!FileManager.default.fileExists(atPath: odd)); #expect((try? FileManager.default.attributesOfItem(atPath: link)) == nil)
     #expect(FileManager.default.fileExists(atPath: keep))
+}
+@Test func scriptDeletesDirectoryTreeOnSameVolume() throws {
+    // rm -x는 마운트 지점을 넘지 않을 뿐, 같은 볼륨의 폴더는 하위(깨진 심볼릭 링크 포함)까지 지운다.
+    let tree = tempDir() + "/tree"
+    try FileManager.default.createDirectory(atPath: tree + "/sub", withIntermediateDirectories: true)
+    FileManager.default.createFile(atPath: tree + "/sub/file", contents: Data())
+    try FileManager.default.createSymbolicLink(atPath: tree + "/sub/broken", withDestinationPath: "/nonexistent")
+    let r = ScanResult(program: Catalog.programs[0], items: [.path(tree)])
+    let steps = try RemovalPlanner(home: "/Users/tester", uid: getuid()).plan([r])
+    let out = try runAsUser(try ScriptBuilder.script(for: steps))
+    #expect(ResultParser.parse(out, expected: [0]) == [0: .succeeded])
+    #expect(!FileManager.default.fileExists(atPath: tree))
 }
 @Test func killexactOnlyKillsMatchingExecutable() throws {
     let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/sleep"); p.arguments = ["30"]; try p.run()

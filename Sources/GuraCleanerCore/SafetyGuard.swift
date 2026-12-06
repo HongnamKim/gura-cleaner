@@ -43,6 +43,8 @@ public enum SafetyGuard {
         if lower.starts(with: protected) { throw SafetyViolation.protectedData }
         // 상위 경로를 지우면 NPKI도 같이 사라진다.
         if protected.starts(with: lower) { throw SafetyViolation.forbiddenLocation }
+        // 최상위 폴더(`/` 바로 아래)는 지우지 않는다. 내장 목록에는 이런 경로가 없다.
+        if lower.count < 2 { throw SafetyViolation.forbiddenLocation }
 
         // home과 무관하게 사용자 홈 자리(/Users/<이름>, /var/root, /private/var/root)의
         // NPKI 상위 경로와 키체인 폴더를 막는다. 스크립트는 home을 모른 채 다시 검증하기 때문이다.
@@ -64,13 +66,16 @@ public enum SafetyGuard {
             "/library/application support", "/library/internet plug-ins", "/library/keychains",
             "/system", "/users", "/usr", "/bin", "/sbin", "/etc", "/var", "/tmp",
             "/private", "/private/tmp", "/private/var", "/opt",
+            "/volumes", "/library/preferences", "/library/extensions", "/library/frameworks",
+            "/library/privilegedhelpertools", "/private/etc", "/private/var/db", "/cores", "/dev", "/network",
             homePath, homePath + "/library", homePath + "/library/application support",
             homePath + "/library/launchagents", homePath + "/library/preferences",
             homePath + "/library/keychains",
         ].map(fold))
         if forbiddenExact.contains("/" + lower.joined(separator: "/")) { throw SafetyViolation.forbiddenLocation }
 
-        for prefix in [["system"], ["library", "keychains"], homeLower + ["library", "keychains"]].map({ $0.map(fold) })
+        // rm -rf로 마운트 지점을 지우면 마운트된 볼륨 안까지 내려가므로 /Volumes 아래는 모두 막는다.
+        for prefix in [["system"], ["volumes"], ["library", "keychains"], homeLower + ["library", "keychains"]].map({ $0.map(fold) })
         where lower.starts(with: prefix) {
             throw SafetyViolation.forbiddenLocation
         }

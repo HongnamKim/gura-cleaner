@@ -116,3 +116,17 @@ let home = "/Users/tester"
     // `*` 뒤에 결합 문자가 오면 Swift에서는 한 Character가 된다. 스칼라 단위로 찾아야 한다.
     #expect(throws: SafetyViolation.containsGlob) { try SafetyGuard.validatedPath("/Applications/Ahn*\u{301}Lab", home: home) }
 }
+@Test func rejectsVolumesAndOtherSystemFolders() {
+    // rm -rf로 마운트 지점을 지우면 마운트된 볼륨 안까지 내려간다. /Volumes 아래는 모두 막는다.
+    for p in ["/Volumes", "/Volumes/Macintosh HD", "/volumes/Backup/Applications/AhnLab", "/Volumeſ/x",
+              "/Library/Preferences", "/Library/Extensions", "/Library/Frameworks", "/Library/PrivilegedHelperTools",
+              "/private/etc", "/private/var/db", "/cores", "/dev", "/Network",
+              "/library/privilegedhelpertools/", "/PRIVATE/VAR/DB", "/Library/Preferenceſ"] {
+        #expect(throws: SafetyViolation.forbiddenLocation, "\(p.debugDescription)") { try SafetyGuard.validatedPath(p, home: home) }
+    }
+}
+@Test func rejectsPathsWithFewerThanTwoComponents() {
+    for p in ["/", "//", "/foo", "/AhnLab", "/IPinside.app"] {
+        #expect(throws: SafetyViolation.forbiddenLocation, "\(p)") { try SafetyGuard.validatedPath(p, home: home) }
+    }
+}
