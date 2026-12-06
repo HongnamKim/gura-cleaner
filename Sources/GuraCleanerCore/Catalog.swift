@@ -27,6 +27,8 @@ public enum Catalog {
             ],
             certificates: [
                 .selfSignedSubject(DistinguishedName(cn: "ASTxLocalCA", o: "AhnLab ASTx")),
+                // 예전 ASTx의 공용 루트 ASTxRoot2. 지금 ASTx 실행 파일도 이 지문으로 지운다.
+                .sha1("E6E5C1EB1E19E4F89A0C37DDCDA50C8B6EDDDD8F"),
             ],
             // 공식 설치 파일 ASTx.pkg의 하위 패키지 ID(2026-12-07 확인).
             receiptIDs: ["com.ahnlab.astxagent.pkg", "com.ahnlab.astxd.pkg", "com.ahnlab.astx.AhnLab.pkg"]

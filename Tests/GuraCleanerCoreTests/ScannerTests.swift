@@ -111,6 +111,16 @@ struct ScannerTests {
         #expect(Set(try #require(r.first).items) == Set(ids.map { FoundItem.receipt($0) }))
     }
 
+    // 예전 ASTx의 공용 루트. 지금 ASTx 실행 파일이 이 지문으로 지운다(2026-12-07 공식 설치 파일에서 확인).
+    @Test func oldSharedASTxRootIsFoundBySHA1() {
+        let dn = DistinguishedName(cn: "ASTxRoot2")
+        let old = info(subject: dn, issuer: dn, sha1: "E6E5C1EB1E19E4F89A0C37DDCDA50C8B6EDDDD8F")
+        let sameNameOtherKey = info(subject: dn, issuer: dn, sha1: String(repeating: "E", count: 40))
+        let r = scanner(certs: FakeCerts([old, sameNameOtherKey])).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["ahnlab-astx"])
+        #expect(r.first?.items == [.certificate(old)])
+    }
+
     @Test func protectedPathInCatalogIsNeverReported() {
         make("/Users/tester/Library/Preferences/NPKI")
         let evil = SecurityProgram(id: "evil", name: "e", vendor: "e", summary: "e", launchdServices: [],
