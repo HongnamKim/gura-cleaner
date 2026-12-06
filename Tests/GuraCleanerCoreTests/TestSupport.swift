@@ -35,3 +35,7 @@ func pem(_ der: Data) -> String {
     lines.append("-----END CERTIFICATE-----")
     return lines.joined(separator: "\n") + "\n"
 }
+
+extension Box where T: ExpressibleByArrayLiteral {
+    convenience init() { self.init([]) }
+}
