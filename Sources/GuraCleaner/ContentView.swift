@@ -21,6 +21,7 @@ struct ContentView: View {
         .sheet(isPresented: confirming) {
             ConfirmSheet(model: model, home: home)
         }
+        .background(WindowCloseGuard(blocked: !model.canQuit))
     }
 
     /// 제거를 시작하면 단계가 `.removing`으로 바뀌어 시트가 닫히는데, 이때는 취소로 보지 않는다.
@@ -101,5 +102,17 @@ struct ContentView: View {
             ProgressView()
             Text(text)
         }
+    }
+}
+
+/// 제거 중에는 창의 닫기 단추와 ⌘W를 막는다. 마지막 창이 닫히면 앱이 끝나려 하고(그때는 앱 대리자가 막는다),
+/// 창 없이 남은 앱에서 창을 다시 열면 검사가 진행 중인 제거와 겹친다.
+private struct WindowCloseGuard: NSViewRepresentable {
+    let blocked: Bool
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        if blocked { nsView.window?.styleMask.remove(.closable) } else { nsView.window?.styleMask.insert(.closable) }
     }
 }
