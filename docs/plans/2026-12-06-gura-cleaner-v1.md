@@ -17,7 +17,7 @@
 - 앱 이름은 "구라청소기", 부제는 "맥용 보안 프로그램 제거기"다. 영문 식별자는 `GuraCleaner`(실행 파일)와 `gura-cleaner`(저장소)다.
 - 앱 이름, 번들 ID, 버전은 `scripts/app.env` 한 곳에서만 정의한다.
 - 앱 정보 화면에 "구라제거기에 대한 오마주이며 원작자(BLUEnLIVE)와 무관합니다."를 표시한다.
-- 관리자 비밀번호는 제거 한 번에 한 번만 묻는다(`osascript` 1회).
+- 관리자 비밀번호는 앱이 제거 한 번에 한 번만 묻는다(`osascript` 1회). 단, 신뢰 설정이 걸린 인증서를 지울 때는 그보다 먼저 macOS가 인증서마다 자체 확인 창을 띄운다(위험 실험 R5, `docs/notes/2026-12-06-risk-spike.md`).
 - 애플 서명은 하지 않는다. ad-hoc 서명만 한다.
 - `CLAUDE.md`의 안전 규칙 1~6이 모든 태스크에 적용된다. 요약하면 이렇다: NPKI 금지, 정확한 경로만, 내장 데이터만, root 스크립트 값은 이스케이프, 인증서는 지문이나 DN 전체+자체 서명으로만 매칭, 실제 시스템 삭제는 사용자 확인 후.
 - 모든 커밋 메시지 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 줄을 넣는다.
@@ -29,14 +29,14 @@
 - **CrossWeb EX의 서비스 Label과 실행 파일 경로는 파일 이름에서 추정한 값이다.** plist가 깨진 심볼릭 링크라 Label을 읽을 수 없다. 해당 Label이 없으면 bootout은 "없음"으로 성공 처리되므로 해가 없다.
 - **목록 확장(TouchEn nxKey 등)은 이 계획의 범위 밖이다.** 실제 설치와 조사가 필요해서 별도 계획으로 한다.
 - **GitHub Release 생성(공개 배포)은 이 계획에 넣지 않는다.** 배포 시점에 소유자가 정한다.
-- **로그인 키체인 인증서 삭제와 사용자 영역 신뢰 설정 제거는 앱 사용자 권한으로 실행한다.** root 스크립트가 끝난 뒤에 돈다. 이때 macOS가 자체 확인 창을 띄울 수 있다. 개발 맥에는 해당 항목이 없다.
+- **신뢰 설정 제거는 앱 프로세스에서 Security API(`SecTrustSettingsRemoveTrustSettings`)로 직접 한다.** 위험 실험에서 root 스크립트로는 관리자 영역 신뢰를 지울 수 없음을 확인했다(macOS 확인 창 필요). 실행 순서는 ① 신뢰 제거(macOS 확인 창, 인증서마다) → ② root 스크립트(osascript 비밀번호 창) → ③ 사용자 스크립트(로그인 키체인 인증서 삭제)다. ①에서 취소하면 아무것도 지우지 않는다. 신뢰 제거에 실패한 인증서는 ②·③에서 지우지 않는다(숨은 신뢰 항목이 남지 않게). 이 결정은 사용자가 확인했다.
 
 ## Review Focus
 
 1. **깨진 심볼릭 링크:** CrossWeb EX의 LaunchAgent처럼 대상이 사라진 링크도 "있음"으로 찾고, 링크만 지워야 한다(`lstat` 기준). → Task 5 `brokenSymlinkIsFound`, Task 7 `scriptExecutesAgainstTempFiles`
 2. **일부만 남은 프로그램:** 사용자가 앱을 이미 휴지통에 버려서 빈 폴더, plist, 인증서만 남은 경우에도 목록에 나오고 끝까지 지워져야 한다. → Task 5 `findsProgramFromPathOnly`, `certificateOnlyProgramListed`
 3. **경로의 공백·한글·특수문자, 그리고 root에서의 `~`:** `/Library/Application Support/…`, 따옴표, `$`, 백틱이 들어간 경로도 정확히 그 파일만 지워야 한다. root 스크립트에는 `~`가 남으면 안 된다(root의 `~`는 `/var/root`다). → Task 7 `scriptExecutesAgainstTempFiles`, `scriptHasNoTilde`
-4. **비밀번호 창 취소:** 아무것도 지우지 않고 오류 메시지 없이 목록으로 돌아가야 한다. → Task 8 `cancelledPasswordDeletesNothing`, Task 9 `cancelledPasswordReturnsToReady`
+4. **비밀번호 창·확인 창 취소:** macOS 신뢰 확인 창이나 앱의 비밀번호 창에서 취소하면, 그 뒤 단계는 하나도 실행하지 않고 오류 메시지 없이 목록으로 돌아가야 한다. → Task 8 `cancelledPasswordDeletesNothing`, `cancelledTrustDialogDeletesNothing`, Task 9 `cancelledPasswordReturnsToReady`
 5. **지운 뒤에도 남아 있음:** 데몬이 되살아나거나 삭제가 조용히 실패한 경우다. 스크립트가 성공을 보고해도 다시 검사에서 발견되면 "삭제됨"이 아니라 실패("삭제 후에도 남아 있음")로 보여야 한다. → Task 8 `stillPresentAfterRemoval`
 
 ## 파일 구조
@@ -47,12 +47,12 @@ Sources/GuraCleanerCore/
   Models.swift          모델 타입 (SecurityProgram, FoundItem, CertificateInfo 등)
   SafetyGuard.swift     삭제 경로 검증
   Catalog.swift         내장 제거 목록 4종
-  Certificates.swift    DER 파싱, PEM, 인증서 매칭
+  Certificates.swift    DER 파싱, 인증서 매칭
   Scanner.swift         프로브 프로토콜 + LocalFileSystem + Scanner
   SystemProbes.swift    실제 시스템 연결부 (libproc, launchctl, security, pkgutil)
   RemovalPlan.swift     RemovalStep, RemovalPlanner
   ScriptBuilder.swift   셸 스크립트 생성, ResultParser
-  Runners.swift         ScriptRunner (사용자 셸, osascript 관리자)
+  Runners.swift         ScriptRunner (사용자 셸, osascript 관리자), 신뢰 설정 제거(Security API)
   RemovalService.swift  제거 실행과 보고서
   AppModel.swift        화면 상태
   DisplayText.swift     항목 표시 문구
@@ -369,7 +369,7 @@ git commit -m "feat: 패키지 뼈대, 모델, 삭제 경로 검증(SafetyGuard)
 
 **Interfaces:**
 - Produces:
-  - `extension CertificateInfo { public static func parse(der: Data, keychain: KeychainLocation, adminTrusted: Bool = false, userTrusted: Bool = false) throws -> CertificateInfo; public var pem: String }`
+  - `extension CertificateInfo { public static func parse(der: Data, keychain: KeychainLocation, adminTrusted: Bool = false, userTrusted: Bool = false) throws -> CertificateInfo }`
   - `public enum CertificateError: Error, Equatable { case invalidDER }`
   - `public enum CertificateMatching { public static func matches(_ cert: CertificateInfo, _ matcher: CertificateMatcher) -> Bool; public static func findMatches(in certs: [CertificateInfo], matchers: [CertificateMatcher]) -> [CertificateInfo] }`
 
@@ -401,12 +401,6 @@ let testCASHA1 = "<Step 1 출력>"
     let leaf = try CertificateInfo.parse(der: fixture("test-leaf"), keychain: .system)
     #expect(leaf.subject == DistinguishedName(cn: "localhost")); #expect(leaf.issuer == caDN); #expect(!leaf.isSelfSigned)
 }
-@Test func pemRoundTrips() throws {
-    let ca = try CertificateInfo.parse(der: fixture("test-ca"), keychain: .system)
-    #expect(ca.pem.hasPrefix("-----BEGIN CERTIFICATE-----\n")); #expect(ca.pem.hasSuffix("-----END CERTIFICATE-----\n"))
-    let body = ca.pem.split(separator: "\n").dropFirst().dropLast()
-    #expect(body.allSatisfy { $0.count <= 64 }); #expect(Data(base64Encoded: body.joined()) == ca.der)
-}
 @Test func invalidDERThrows() { #expect(throws: CertificateError.invalidDER) { try CertificateInfo.parse(der: Data([1, 2, 3]), keychain: .system) } }
 @Test func sha1MatcherMatchesOnlyThatHash() {
     #expect(CertificateMatching.matches(info(subject: caDN, issuer: caDN, sha1: "AA"), .sha1("AA")))
@@ -435,7 +429,6 @@ let testCASHA1 = "<Step 1 출력>"
     - subject와 issuer는 `kSecPropertyKeyValue` 배열의 각 항목에서 `kSecPropertyKeyLabel`(OID 문자열)과 `kSecPropertyKeyValue`(문자열)를 꺼내 `DNAttribute`로 만든다.
     - notBefore는 `CFAbsoluteTime` 숫자다.
     - sha1은 `Insecure.SHA1.hash(data: der)`의 대문자 16진수다.
-  - **pem:** base64를 64자마다 줄바꿈하고, 앞뒤에 BEGIN/END 줄을 붙인다. 각 줄은 `\n`으로 끝난다.
   - **findMatches:**
     1. 먼저 matcher 중 하나에 맞는 CA 인증서를 고른다.
     2. 그다음 `!isSelfSigned`이고 issuer가 고른 CA 중 하나의 subject와 같은 인증서를 추가한다.
@@ -563,9 +556,11 @@ public enum SecurityOutputParser {
 
 - [ ] **Step 1: 실패하는 테스트 작성**
 
+  `TestSupport.swift`에 `pem(_ der: Data) -> String` 도우미를 추가한다: base64를 64자마다 줄바꿈하고 `-----BEGIN CERTIFICATE-----`/`-----END CERTIFICATE-----` 줄로 감싼다. 각 줄은 `\n`으로 끝난다.
+
 ```swift
 @Test func pemBlocksIgnoresHashLines() throws {
-    let text = "SHA-256 hash: 00\nSHA-1 hash: 11\n" + (try ca()).pem + "SHA-1 hash: 22\n" + (try leaf()).pem
+    let text = "SHA-256 hash: 00\nSHA-1 hash: 11\n" + pem(fixture("test-ca")) + "SHA-1 hash: 22\n" + pem(fixture("test-leaf"))
     #expect(SecurityOutputParser.pemBlocks(text) == [fixture("test-ca"), fixture("test-leaf")])
 }
 @Test func trustedSHA1sReadsTrustListKeysUppercased() throws {
@@ -608,21 +603,21 @@ public enum SecurityOutputParser {
 - Produces:
 
 ```swift
-public enum Privilege: Sendable, Hashable { case root, user }
+public enum StepRunner: Sendable, Hashable { case trustSettings, rootScript, userScript }   // 실행 순서도 이 순서다
 public enum RemovalStep: Sendable, Hashable {
     case bootout(target: String)                       // "system/<label>" | "gui/<uid>/<label>"
     case killProcess(pid: Int32, executablePath: String)
     case deletePath(String)
-    case removeTrust(pemPath: String, admin: Bool)
+    case removeTrust(der: Data, admin: Bool)          // 스크립트가 아니라 앱 프로세스에서 Security API로 실행(Task 8)
     case deleteCertificate(sha1: String, keychainPath: String)
     case forgetReceipt(String)
-    public var privilege: Privilege   // removeTrust(admin: false) → .user, deleteCertificate(keychainPath != System) → .user, 나머지 .root
+    public var runner: StepRunner     // removeTrust → .trustSettings, deleteCertificate(keychainPath != System) → .userScript, 나머지 .rootScript
 }
 public struct PlannedStep: Sendable, Hashable { public let index: Int; public let programID: String; public let item: FoundItem; public let step: RemovalStep }
 public struct RemovalPlanner: Sendable {
     public init(home: String, uid: uid_t,
                 resolveSymlinks: @escaping @Sendable (String) -> String = { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path })
-    public func plan(_ results: [ScanResult], pemPath: (CertificateInfo) -> String) throws -> [PlannedStep]
+    public func plan(_ results: [ScanResult]) throws -> [PlannedStep]
 }
 public enum ScriptBuilder {
     public static func shellQuote(_ value: String) -> String
@@ -652,22 +647,24 @@ public enum ResultParser { public static func parse(_ output: String, expected: 
         .launchdService(.init(label: "com.astx.firewall.Agent", domain: .user, plistPath: nil)),
         .process(.init(pid: 87240, executablePath: "/Applications/AhnLab/ASTx/astxd")),
         .path("/Applications/AhnLab"), .certificate(cert)])
-    let steps = try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([r], pemPath: { "/w/\($0.sha1).pem" })
+    let steps = try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([r])
     #expect(steps.map(\.step) == [.bootout(target: "system/com.astx.firewall.Daemon"), .bootout(target: "gui/501/com.astx.firewall.Agent"),
         .killProcess(pid: 87240, executablePath: "/Applications/AhnLab/ASTx/astxd"), .deletePath("/Applications/AhnLab"),
-        .removeTrust(pemPath: "/w/\(cert.sha1).pem", admin: true), .deleteCertificate(sha1: cert.sha1, keychainPath: "/Library/Keychains/System.keychain")])
+        .removeTrust(der: cert.der, admin: true), .deleteCertificate(sha1: cert.sha1, keychainPath: "/Library/Keychains/System.keychain")])
     #expect(steps.map(\.index) == Array(0...5))
 }
 @Test func plannerRejectsPathWhoseParentResolvesIntoNPKI() {
     let planner = RemovalPlanner(home: "/Users/tester", uid: 501,
                                  resolveSymlinks: { $0 == "/Applications/Evil" ? "/Users/tester/Library/Preferences/NPKI" : $0 })
     let r = ScanResult(program: Catalog.programs[0], items: [.path("/Applications/Evil/yessign")])
-    #expect(throws: SafetyViolation.protectedData) { try planner.plan([r], pemPath: { _ in "" }) }
+    #expect(throws: SafetyViolation.protectedData) { try planner.plan([r]) }
 }
-@Test func privilegeSplit() {
-    #expect(RemovalStep.removeTrust(pemPath: "/p", admin: false).privilege == .user)
-    #expect(RemovalStep.deleteCertificate(sha1: "A", keychainPath: "/Users/t/Library/Keychains/login.keychain-db").privilege == .user)
-    #expect(RemovalStep.deletePath("/Applications/AhnLab").privilege == .root)
+@Test func runnerSplit() {
+    #expect(RemovalStep.removeTrust(der: Data(), admin: true).runner == .trustSettings)
+    #expect(RemovalStep.removeTrust(der: Data(), admin: false).runner == .trustSettings)
+    #expect(RemovalStep.deleteCertificate(sha1: "A", keychainPath: "/Users/t/Library/Keychains/login.keychain-db").runner == .userScript)
+    #expect(RemovalStep.deleteCertificate(sha1: "A", keychainPath: "/Library/Keychains/System.keychain").runner == .rootScript)
+    #expect(RemovalStep.deletePath("/Applications/AhnLab").runner == .rootScript)
 }
 @Test func scriptHasHeaderQuotedStepsAndExit() throws {
     let s = try ScriptBuilder.script(for: [planned(0, .deletePath("/Library/Application Support/ahnlab"))])
@@ -676,13 +673,14 @@ public enum ResultParser { public static func parse(_ output: String, expected: 
 }
 @Test func scriptHasNoTilde() throws {          // Review Focus 3
     let r = ScanResult(program: Catalog.programs[0], items: [.path("/Users/tester/Library/Application Support/AhnLab")])
-    let steps = try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([r], pemPath: { _ in "" })
+    let steps = try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([r])
     #expect(!(try ScriptBuilder.script(for: steps)).contains("~"))
 }
 @Test func scriptRejectsInvalidValues() {
     #expect(throws: ScriptBuildError.self) { try ScriptBuilder.script(for: [planned(0, .deleteCertificate(sha1: "ABC; rm -rf /", keychainPath: "/Library/Keychains/System.keychain"))]) }
     #expect(throws: ScriptBuildError.self) { try ScriptBuilder.script(for: [planned(0, .bootout(target: "system/a b"))]) }
     #expect(throws: SafetyViolation.self) { try ScriptBuilder.script(for: [planned(0, .deletePath("/"))]) }
+    #expect(throws: ScriptBuildError.self) { try ScriptBuilder.script(for: [planned(0, .removeTrust(der: Data(), admin: true))]) }   // 스크립트 단계가 아님
 }
 @Test func scriptExecutesAgainstTempFiles() throws {   // Review Focus 1, 3
     let dir = tempDir()                                // 실제 /private/var/folders/... 아래
@@ -690,7 +688,7 @@ public enum ResultParser { public static func parse(_ output: String, expected: 
     FileManager.default.createFile(atPath: odd, contents: Data()); FileManager.default.createFile(atPath: keep, contents: Data())
     try FileManager.default.createSymbolicLink(atPath: link, withDestinationPath: "/nonexistent")
     let r = ScanResult(program: Catalog.programs[0], items: [.path(odd), .path(link)])
-    let steps = try RemovalPlanner(home: "/Users/tester", uid: getuid()).plan([r], pemPath: { _ in "" })
+    let steps = try RemovalPlanner(home: "/Users/tester", uid: getuid()).plan([r])
     let out = try runAsUser(try ScriptBuilder.script(for: steps))
     #expect(ResultParser.parse(out, expected: [0, 1]) == [0: .succeeded, 1: .succeeded])
     #expect(!FileManager.default.fileExists(atPath: odd)); #expect((try? FileManager.default.attributesOfItem(atPath: link)) == nil)
@@ -735,7 +733,6 @@ set -u
 step() { idx=$1; shift; if out=$("$@" 2>&1); then printf 'RESULT\t%s\tok\n' "$idx"; else printf 'RESULT\t%s\tfail\t%s\n' "$idx" "$(printf '%s' "$out" | /usr/bin/tr '\t\n' '  ')"; fi; }
 killexact() { /usr/sbin/lsof -a -p "$1" -d txt -Fn 2>/dev/null | /usr/bin/grep -qxF "n$2" || return 0; /bin/kill -TERM "$1" 2>/dev/null; /bin/sleep 1; /bin/kill -0 "$1" 2>/dev/null && /bin/kill -KILL "$1" 2>/dev/null; return 0; }
 bootout() { out=$(/bin/launchctl bootout "$1" 2>&1) && return 0; case "$out" in *"No such process"*|*"Could not find"*|*"not find specified service"*) return 0;; esac; printf '%s' "$out"; return 1; }
-untrust() { out=$(/usr/bin/security remove-trusted-cert "$@" 2>&1) && return 0; case "$out" in *"could not be found"*) return 0;; esac; printf '%s' "$out"; return 1; }
 ```
 
   단계 줄은 아래 형식이다. 값은 모두 `shellQuote`를 거친다. 스크립트 마지막 줄은 `exit 0`이다.
@@ -745,11 +742,11 @@ untrust() { out=$(/usr/bin/security remove-trusted-cert "$@" 2>&1) && return 0; 
 | bootout | `step N bootout <t>` | `^(system\|gui/[0-9]+)/[A-Za-z0-9._-]+$` |
 | killProcess | `step N killexact <pid> <exe>` | pid > 1, exe가 `/`로 시작 |
 | deletePath | `step N /bin/rm -rf -- <p>` | `SafetyGuard.validatedPath(p, home: "/nonexistent-home")`를 다시 통과해야 함(SafetyViolation을 그대로 throw) |
-| removeTrust | `step N untrust -d <pem>`(admin) / `step N untrust <pem>` | pem이 `/`로 시작, `.pem`으로 끝남 |
+| removeTrust | (스크립트에 넣지 않는다) | 항상 `invalidValue`. Task 8에서 Security API로 실행한다 |
 | deleteCertificate | `step N /usr/bin/security delete-certificate -Z <sha1> <kc>` | sha1 `^[0-9A-F]{40}$`, kc가 `/`로 시작 |
 | forgetReceipt | `step N /usr/sbin/pkgutil --forget <id>` | `^[A-Za-z0-9._-]+$` |
 
-  Task 1 노트에 다른 bootout 메시지가 기록돼 있으면 `bootout` 함수의 case 패턴에 추가한다.
+  위험 실험(`docs/notes/2026-12-06-risk-spike.md`)에서 본 메시지는 `Boot-out failed: 3: No such process`로, 위 패턴과 일치한다.
 
   **`ResultParser`:** `RESULT\t<n>\tok` 또는 `RESULT\t<n>\tfail\t<msg>` 줄만 읽는다. expected 중 출력에 없는 번호는 `.failed("실행되지 않음")`으로 채운다.
 
@@ -766,7 +763,7 @@ untrust() { out=$(/usr/bin/security remove-trusted-cert "$@" 2>&1) && return 0; 
 - Test: `Tests/GuraCleanerCoreTests/RemovalServiceTests.swift`
 
 **Interfaces:**
-- Consumes: `RemovalPlanner`, `ScriptBuilder`, `ResultParser`, `ScanResult`, `CertificateInfo.pem`
+- Consumes: `RemovalPlanner`, `RemovalStep.runner`, `ScriptBuilder`, `ResultParser`, `ScanResult`
 - Produces:
 
 ```swift
@@ -777,13 +774,18 @@ public struct AdminAppleScriptRunner: ScriptRunner {
     public init()
     static func error(status: Int32, stderr: String) -> ScriptRunnerError   // stderr에 "(-128)" → .cancelled, 그 외 .failed(stderr)
 }
+public protocol TrustSettingsEditor: Sendable { func removeTrust(der: Data, admin: Bool) throws }   // TrustEditError를 던진다
+public enum TrustEditError: Error, Equatable { case cancelled, failed(String) }
+public struct SecurityTrustSettingsEditor: TrustSettingsEditor {
+    public init()
+    static func error(for status: OSStatus) -> TrustEditError?   // 0·errSecItemNotFound → nil, errAuthorizationCanceled(-60006) → .cancelled, 그 외 .failed(메시지)
+}
 public struct FailedItem: Sendable, Hashable { public let item: FoundItem; public let reason: String }
 public struct ProgramReport: Sendable, Hashable, Identifiable { public let program: SecurityProgram; public let removed: [FoundItem]; public let failed: [FailedItem]; public var id: String }
 public struct RemovalReport: Sendable, Hashable { public let programs: [ProgramReport] }
 public final class RemovalService: Sendable {
     public init(planner: RemovalPlanner, rescan: @escaping @Sendable ([SecurityProgram]) -> [ScanResult],
-                adminRunner: any ScriptRunner, userRunner: any ScriptRunner,
-                temporaryDirectory: URL = FileManager.default.temporaryDirectory)
+                trustEditor: any TrustSettingsEditor, adminRunner: any ScriptRunner, userRunner: any ScriptRunner)
     public func remove(_ selected: [ScanResult]) async throws -> RemovalReport
 }
 ```
@@ -791,11 +793,10 @@ public final class RemovalService: Sendable {
 - [ ] **Step 1: 실패하는 테스트 작성**
 
   이 파일의 도우미는 다음과 같다.
-  - `FakeRunner(failing: [Int: String] = [:], throwing: ScriptRunnerError? = nil, onRun: (@Sendable (String) -> Void)? = nil)`: 받은 스크립트를 `scripts`에 기록한다(`@unchecked Sendable` 클래스). 스크립트의 `step N ` 줄에서 번호를 뽑는다. 실패 맵에 있으면 `RESULT\tN\tfail\t<msg>`, 없으면 `RESULT\tN\tok`를 돌려준다. `throwing`을 주면 그 오류를 던진다.
-  - `service(admin:user:rescan:tmp:)`: `RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 })`로 RemovalService를 만든다. tmp를 주지 않으면 새 임시 폴더.
+  - `FakeRunner(failing: [Int: String] = [:], throwing: ScriptRunnerError? = nil)`: 받은 스크립트를 `scripts`에 기록한다(`@unchecked Sendable` 클래스). 스크립트의 `step N ` 줄에서 번호를 뽑는다. 실패 맵에 있으면 `RESULT\tN\tfail\t<msg>`, 없으면 `RESULT\tN\tok`를 돌려준다. `throwing`을 주면 그 오류를 던진다.
+  - `FakeTrustEditor(throwing: TrustEditError? = nil)`: 호출마다 `admin` 값을 `calls: [Bool]`에 기록한다(`@unchecked Sendable` 클래스). `throwing`을 주면 그 오류를 던진다.
+  - `service(admin:user:trust: = FakeTrustEditor(), rescan:)`: `RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 })`로 RemovalService를 만든다.
   - `pathResult(_ p: String) -> ScanResult`: `Catalog.programs[0]`에 `.path(p)` 항목 하나
-  - `pemPath(in script: String) -> String`: `untrust -d '` 다음부터 `'` 전까지
-  - `tempDirURL() -> URL`
 
 ```swift
 @Test func cancelledPasswordDeletesNothing() async {      // Review Focus 4
@@ -804,13 +805,22 @@ public final class RemovalService: Sendable {
     await #expect(throws: ScriptRunnerError.cancelled) { try await svc.remove([pathResult("/Applications/AhnLab")]) }
     #expect(user.scripts.isEmpty)
 }
-@Test func allStepsSucceedAndCleanRescanGivesRemoved() async throws {
-    let cert = info(subject: caDN, issuer: caDN, sha1: String(repeating: "B", count: 40), userTrusted: true)
-    let user = FakeRunner()
+@Test func cancelledTrustDialogDeletesNothing() async {   // Review Focus 4
+    let admin = FakeRunner(), user = FakeRunner()
+    let cert = info(subject: astxDN, issuer: astxDN, sha1: String(repeating: "A", count: 40), adminTrusted: true)
     let r = ScanResult(program: Catalog.programs[0], items: [.path("/Applications/AhnLab"), .certificate(cert)])
-    let report = try await service(admin: FakeRunner(), user: user, rescan: { _ in [] }).remove([r])
+    let svc = service(admin: admin, user: user, trust: FakeTrustEditor(throwing: .cancelled), rescan: { _ in [] })
+    await #expect(throws: ScriptRunnerError.cancelled) { try await svc.remove([r]) }
+    #expect(admin.scripts.isEmpty); #expect(user.scripts.isEmpty)
+}
+@Test func allStepsSucceedAndCleanRescanGivesRemoved() async throws {
+    let cert = info(subject: caDN, issuer: caDN, sha1: String(repeating: "B", count: 40),
+                    keychain: .login(path: "/Users/tester/Library/Keychains/login.keychain-db"), userTrusted: true)
+    let user = FakeRunner(), trust = FakeTrustEditor()
+    let r = ScanResult(program: Catalog.programs[0], items: [.path("/Applications/AhnLab"), .certificate(cert)])
+    let report = try await service(admin: FakeRunner(), user: user, trust: trust, rescan: { _ in [] }).remove([r])
     #expect(report.programs[0].removed == r.items); #expect(report.programs[0].failed.isEmpty)
-    #expect(user.scripts.count == 1); #expect(user.scripts[0].contains("untrust '"))
+    #expect(trust.calls == [false]); #expect(user.scripts.count == 1); #expect(user.scripts[0].contains("delete-certificate -Z '"))
 }
 @Test func failedStepIsReportedWithMessage() async throws {
     let report = try await service(admin: FakeRunner(failing: [0: "Operation not permitted"]), user: FakeRunner(), rescan: { _ in [] })
@@ -827,15 +837,24 @@ public final class RemovalService: Sendable {
                                                FailedItem(item: respawned, reason: "삭제 후에도 남아 있음")])
     #expect(report.programs[0].removed.isEmpty)
 }
-@Test func pemFilesExistDuringRunAndAreCleanedUp() async throws {
-    let cert = info(subject: caDN, issuer: caDN, sha1: String(repeating: "C", count: 40), adminTrusted: true)
-    let tmp = tempDirURL(); let sawPEM = Box(false)
-    let admin = FakeRunner(onRun: { script in sawPEM.value = FileManager.default.fileExists(atPath: pemPath(in: script)) })
-    _ = try await service(admin: admin, user: FakeRunner(), rescan: { _ in [] }, tmp: tmp)
-        .remove([ScanResult(program: Catalog.programs[0], items: [.certificate(cert)])])
-    #expect(sawPEM.value); #expect(try FileManager.default.contentsOfDirectory(atPath: tmp.path).isEmpty)
+@Test func failedTrustRemovalKeepsCertificate() async throws {   // 숨은 신뢰 항목이 남지 않게
+    let cert = info(subject: astxDN, issuer: astxDN, sha1: String(repeating: "C", count: 40), adminTrusted: true)
+    let admin = FakeRunner()
+    let r = ScanResult(program: Catalog.programs[0], items: [.path("/Applications/AhnLab"), .certificate(cert)])
+    let report = try await service(admin: admin, user: FakeRunner(), trust: FakeTrustEditor(throwing: .failed("거부됨")),
+        rescan: { _ in [ScanResult(program: r.program, items: [.certificate(cert)])] }).remove([r])
+    #expect(!admin.scripts[0].contains("delete-certificate"))
+    #expect(report.programs[0].failed == [FailedItem(item: .certificate(cert), reason: "거부됨")])
+    #expect(report.programs[0].removed == [.path("/Applications/AhnLab")])
+}
+@Test func trustEditorMapsStatus() {
+    #expect(SecurityTrustSettingsEditor.error(for: errSecSuccess) == nil)
+    #expect(SecurityTrustSettingsEditor.error(for: errSecItemNotFound) == nil)
+    #expect(SecurityTrustSettingsEditor.error(for: OSStatus(errAuthorizationCanceled)) == .cancelled)
+    guard case .failed = SecurityTrustSettingsEditor.error(for: errSecAuthFailed) else { Issue.record("expected .failed"); return }
 }
 @Test func adminRunnerMapsCancel() {
+    #expect(AdminAppleScriptRunner.error(status: 1, stderr: "7:133: execution error: 사용자가 취소함. (-128)") == .cancelled)
     #expect(AdminAppleScriptRunner.error(status: 1, stderr: "0:94: execution error: User canceled. (-128)") == .cancelled)
     #expect(AdminAppleScriptRunner.error(status: 1, stderr: "boom") == .failed("boom"))
 }
@@ -847,12 +866,13 @@ public final class RemovalService: Sendable {
 - [ ] **Step 3: 구현**
   - **두 실행기 공통:** 스크립트는 `temporaryDirectory/gura-cleaner-<UUID>/run.sh`에 쓴다. 폴더 권한은 0700이고, 끝나면 폴더를 지운다.
   - **`UserShellRunner`:** `/bin/sh <file>`로 실행한다. 0이 아닌 종료 코드면 `.failed(stderr)`.
-  - **`AdminAppleScriptRunner`:** Task 1과 같은 osascript 형식으로 실행하고, `without altering line endings`를 붙인다. 0이 아닌 종료 코드면 `error(status:stderr:)`. 블로킹 호출은 `Task.detached`에서 돈다.
-  - **`remove`:**
-    1. 작업 폴더 `temporaryDirectory/gura-cleaner-<UUID>`(0700)를 만든다. `defer`로 지운다.
-    2. `planner.plan(selected, pemPath: { work/<sha1>.pem })`을 실행한다. removeTrust 단계가 있는 인증서만 pem 파일을 쓴다.
-    3. root 단계 스크립트 → `adminRunner`. 여기서 오류가 나면 그대로 throw하고, 사용자 단계는 실행하지 않는다.
-    4. user 단계가 있으면 → `userRunner`. `.failed(msg)`가 나면 user 단계 전부를 `.failed(msg)`로 처리한다.
+  - **`AdminAppleScriptRunner`:** Task 1과 같은 osascript 형식으로 실행하고, `without altering line endings`를 붙인다. 0이 아닌 종료 코드면 `error(status:stderr:)`. 블로킹 호출은 `Task.detached`에서 돈다. 취소 메시지는 시스템 언어로 바뀌므로 `(-128)`로만 판별한다.
+  - **`SecurityTrustSettingsEditor.removeTrust`:** `SecCertificateCreateWithData`(nil이면 `.failed("인증서 형식 오류")`) → `SecTrustSettingsRemoveTrustSettings(cert, admin ? .admin : .user)` → `error(for:)`로 판정한다. `.failed`의 메시지는 `SecCopyErrorMessageString(status, nil)`, 없으면 `"OSStatus \(status)"`. macOS가 자체 확인 창을 띄우고 답할 때까지 막히는 호출이다. 단위 테스트에서 실제로 호출하지 않는다(창이 뜰 수 있음).
+  - **`remove`:** (실행 순서: 신뢰 제거 → root 스크립트 → 사용자 스크립트)
+    1. `planner.plan(selected)`을 실행한다.
+    2. `.trustSettings` 단계를 순서대로 `trustEditor.removeTrust(der:admin:)`로 실행한다(`Task.detached`에서). `.cancelled`면 곧바로 `ScriptRunnerError.cancelled`를 던진다(스크립트는 하나도 실행하지 않음). `.failed(msg)`면 그 단계를 실패로 기록하고, 그 인증서 항목의 나머지 단계(인증서 삭제)는 스크립트에서 뺀다.
+    3. root 단계(빠진 것 제외) 스크립트 → `adminRunner`. 여기서 오류가 나면 그대로 throw하고, 사용자 단계는 실행하지 않는다.
+    4. user 단계(빠진 것 제외)가 있으면 → `userRunner`. `.failed(msg)`가 나면 user 단계 전부를 `.failed(msg)`로 처리한다.
     5. 결과를 파싱하고 `rescan(selected.map(\.program))`을 실행한다.
     6. 프로그램마다 결과를 나눈다.
        - **failed:** 단계 중 하나라도 실패한 항목이다. 사유는 첫 실패 메시지다. 그리고 rescan에서 발견된 항목 중 아직 failed에 없는 것도 넣는다. 사유는 "삭제 후에도 남아 있음"이다.
@@ -860,7 +880,7 @@ public final class RemovalService: Sendable {
 
 - [ ] **Step 4: `swift test` → PASS**
 
-- [ ] **Step 5: Commit** — 메시지 `feat: 스크립트 실행기와 RemovalService 추가`
+- [ ] **Step 5: Commit** — 메시지 `feat: 스크립트 실행기, 신뢰 설정 제거, RemovalService 추가`
 
 ---
 
@@ -883,10 +903,11 @@ public final class RemovalService: Sendable {
     public init(scan: @escaping @Sendable () async -> [ScanResult], remove: @escaping @Sendable ([ScanResult]) async throws -> RemovalReport)
     public var selectedResults: [ScanResult] { get }   // results 순서 유지
     public var canRemove: Bool { get }                 // phase == .ready && !selectedIDs.isEmpty
+    public var trustPromptCount: Int { get }           // 선택한 결과의 인증서 항목에서 adminTrusted·userTrusted 개수 합(= macOS 확인 창 수)
     public func rescan() async                         // 찾은 것 전부 선택
     public func requestRemoval()                       // canRemove일 때만 → .confirming
     public func cancelConfirmation()                   // → .ready
-    public func confirmRemoval() async                 // → .removing → .finished / 취소면 .ready / 그 외 .failed
+    public func confirmRemoval() async                 // → .removing → .finished / 취소면 조용히 rescan() 후 .ready(신뢰 제거가 일부 끝났을 수 있음) / 그 외 .failed
     public func finishAndRescan() async
 }
 extension FoundItem { public func displayText(home: String, timeZone: TimeZone = .current) -> String }
@@ -894,7 +915,7 @@ extension FoundItem { public func displayText(home: String, timeZone: TimeZone =
 
 - [ ] **Step 1: 실패하는 테스트 작성**
 
-  이 파일의 도우미: `resA`, `resB`는 서로 다른 프로그램의 ScanResult다(`Catalog.programs[0]`, `[2]`). `reportA`는 resA 하나를 담은 RemovalReport, `emptyReport`는 `RemovalReport(programs: [])`다. `astxCert`는 `info(subject: astxDN, issuer: astxDN, sha1: …, adminTrusted: true, notBefore: 2026-12-02T08:36:06Z)`다.
+  이 파일의 도우미: `resA`, `resB`는 서로 다른 프로그램의 ScanResult다(`Catalog.programs[0]`, `[2]`, 항목은 `.path` 하나씩). `reportA`는 resA 하나를 담은 RemovalReport, `emptyReport`는 `RemovalReport(programs: [])`다. `astxCert`는 `info(subject: astxDN, issuer: astxDN, sha1: …, adminTrusted: true, notBefore: 2026-12-02T08:36:06Z)`다.
 
 ```swift
 @Test @MainActor func rescanSelectsEverythingFound() async {
@@ -912,8 +933,15 @@ extension FoundItem { public func displayText(home: String, timeZone: TimeZone =
     await m.confirmRemoval(); #expect(got.value == [resB]); #expect(m.phase == .finished(reportA))
 }
 @Test @MainActor func cancelledPasswordReturnsToReady() async {   // Review Focus 4
-    let m = AppModel(scan: { [resA] }, remove: { _ in throw ScriptRunnerError.cancelled })
-    await m.rescan(); m.requestRemoval(); await m.confirmRemoval(); #expect(m.phase == .ready)
+    let count = Box(0)
+    let m = AppModel(scan: { count.value += 1; return [resA] }, remove: { _ in throw ScriptRunnerError.cancelled })
+    await m.rescan(); m.requestRemoval(); await m.confirmRemoval(); #expect(m.phase == .ready); #expect(count.value == 2)
+}
+@Test @MainActor func trustPromptCountCountsSelectedTrustSettings() async {
+    let both = info(subject: astxDN, issuer: astxDN, sha1: String(repeating: "D", count: 40), adminTrusted: true, userTrusted: true)
+    let r = ScanResult(program: Catalog.programs[0], items: [.certificate(both)])
+    let m = AppModel(scan: { [r, resB] }, remove: { _ in emptyReport }); await m.rescan()
+    #expect(m.trustPromptCount == 2); m.selectedIDs = [resB.id]; #expect(m.trustPromptCount == 0)
 }
 @Test @MainActor func otherErrorShowsFailed() async {
     let m = AppModel(scan: { [resA] }, remove: { _ in throw ScriptRunnerError.failed("x") })
@@ -960,7 +988,7 @@ extension FoundItem { public func displayText(home: String, timeZone: TimeZone =
 - Create: `Sources/GuraCleaner/ContentView.swift`, `ProgramRow.swift`, `ConfirmSheet.swift`, `ResultView.swift`
 
 **Interfaces:**
-- Consumes: `AppModel`, `Scanner`와 실제 프로브(Task 6), `RemovalPlanner`, `RemovalService`, `AdminAppleScriptRunner`, `UserShellRunner`, `Catalog.programs`, `FoundItem.displayText`
+- Consumes: `AppModel`, `Scanner`와 실제 프로브(Task 6), `RemovalPlanner`, `RemovalService`, `SecurityTrustSettingsEditor`, `AdminAppleScriptRunner`, `UserShellRunner`, `Catalog.programs`, `FoundItem.displayText`
 
 화면 로직은 AppModel에 있으므로 이 태스크에는 단위 테스트가 없다. 검증은 실행해서 한다.
 
@@ -968,7 +996,7 @@ extension FoundItem { public func displayText(home: String, timeZone: TimeZone =
   - 조립 순서는 이렇다.
     - home = `FileManager.default.homeDirectoryForCurrentUser.path`, uid = `getuid()`.
     - `Scanner(home:, fileSystem: LocalFileSystem(), processes: LibprocProcessLister(), launchd: LaunchctlProbe(uid:), certificates: SecurityCLICertificateSource(home:), receipts: PkgutilReceiptSource())`
-    - `RemovalService(planner: RemovalPlanner(home:uid:), rescan: { scanner.scan($0) }, adminRunner: AdminAppleScriptRunner(), userRunner: UserShellRunner())`
+    - `RemovalService(planner: RemovalPlanner(home:uid:), rescan: { scanner.scan($0) }, trustEditor: SecurityTrustSettingsEditor(), adminRunner: AdminAppleScriptRunner(), userRunner: UserShellRunner())`
     - `AppModel(scan: { await Task.detached { scanner.scan(Catalog.programs) }.value }, remove: { try await service.remove($0) })`
   - `NSApplicationDelegateAdaptor`를 쓴다. 실행 시 `NSApp.setActivationPolicy(.regular)`와 `activate`를 호출한다(`swift run` 대비). 마지막 창을 닫으면 앱을 종료한다.
   - 창은 `WindowGroup` 하나이고, 크기는 `minWidth 560, minHeight 480`이다. 창이 나타나면 `await model.rescan()`.
@@ -983,7 +1011,7 @@ extension FoundItem { public func displayText(home: String, timeZone: TimeZone =
 | scanning | 진행 표시 + "검사하는 중…" |
 | ready (결과 있음) | "설치된 보안 프로그램 N개를 찾았습니다". `ProgramRow` 목록(체크박스, 이름, 회사, 한 줄 설명, "흔적 N개", 펼치면 `displayText` 목록). 아래쪽에 "은행 업무 시 다시 설치될 수 있습니다"와 "선택한 프로그램 제거" 버튼(`canRemove`) |
 | ready (결과 없음) | "설치된 보안 프로그램이 없습니다" |
-| confirming | 시트 `ConfirmSheet`. 제목 "선택한 프로그램을 제거할까요?", 본문 "아래 항목을 지웁니다. 지운 항목은 되돌릴 수 없습니다.", 프로그램별 항목 목록, 안내 "다음 단계에서 macOS 관리자 비밀번호를 묻습니다.", 버튼 "취소"(cancelConfirmation)와 "제거"(confirmRemoval) |
+| confirming | 시트 `ConfirmSheet`. 제목 "선택한 프로그램을 제거할까요?", 본문 "아래 항목을 지웁니다. 지운 항목은 되돌릴 수 없습니다.", 프로그램별 항목 목록, 안내 "다음 단계에서 macOS 관리자 비밀번호를 묻습니다."(`trustPromptCount` > 0이면 그 앞에 "인증서 신뢰 설정을 지우려고 macOS 확인 창이 먼저 N번 뜹니다." 줄 추가), 버튼 "취소"(cancelConfirmation)와 "제거"(confirmRemoval) |
 | removing | 진행 표시 + "제거하는 중…" |
 | finished | `ResultView`. 제목 "제거 결과", 프로그램별로 "삭제됨 N개" 목록과 "실패 N개" 목록(항목 — 사유). 실패가 하나도 없으면 맨 위에 "모두 지웠습니다". 버튼 "확인"(finishAndRescan) |
 | failed | 메시지 + "다시 검사" 버튼 |
@@ -992,8 +1020,10 @@ extension FoundItem { public func displayText(home: String, timeZone: TimeZone =
   - `swift build`가 성공해야 한다.
   - `swift run GuraCleaner`를 실행한다. 개발 맥에서는 4개 프로그램이 나와야 한다(검사는 읽기 전용).
   - 행을 펼쳐서 경로, 서비스, 인증서가 보이는지 확인한다.
-  - "선택한 프로그램 제거" → 확인 시트 → "제거" → **비밀번호 창에서 반드시 "취소"** → 목록으로 돌아오는지 확인한다(실제 osascript로 Review Focus 4 확인).
   - 메뉴 → 구라청소기에 관하여 → 원작자와 무관하다는 문구를 확인한다.
+  - **아래 두 가지는 실제 비밀번호 창이 뜨므로 구현자가 아니라 메인 세션이 사용자와 함께 확인한다.** 창에서는 반드시 "취소"를 누른다.
+    1. 전체 선택 → "선택한 프로그램 제거" → 확인 시트에 "macOS 확인 창이 먼저 1번" 줄이 보임 → "제거" → 첫 창(macOS 신뢰 설정 확인)에서 "취소" → 목록으로 돌아옴.
+    2. ASTx만 선택 해제 → "제거" → 앱 비밀번호 창(osascript)에서 "취소" → 목록으로 돌아옴.
 
 - [ ] **Step 4: Commit** — 메시지 `feat: SwiftUI 화면과 앱 조립`
 
@@ -1090,7 +1120,7 @@ pgrep -fl 'astx|NWSDaemon'
 
 - [ ] **Step 3: 실행**
 
-  `open "build/구라청소기.app"` → 모두 선택된 상태로 "선택한 프로그램 제거" → "제거" → 사용자가 비밀번호를 입력한다. 결과 화면 내용을 기록한다.
+  `open "build/구라청소기.app"` → 모두 선택된 상태로 "선택한 프로그램 제거" → "제거" → 사용자가 macOS 신뢰 설정 확인 창(ASTxLocalCA)과 앱 비밀번호 창에 차례로 비밀번호를 입력한다. 결과 화면 내용을 기록한다. 지운 뒤 `security trust-settings-export -d`로 ASTxLocalCA의 SHA-1이 관리자 신뢰 목록에서 사라졌는지도 확인한다.
   - 앱 관리 권한 창이 뜨거나 `/Applications` 삭제가 "Operation not permitted"로 실패하면 R1이 발생한 것이다. 결과를 기록하고 사용자와 대응을 정한다. 설계 7장 R1의 대응은 "권한 켜기 안내 화면"이다.
 
 - [ ] **Step 4: 지운 뒤 확인**
