@@ -50,3 +50,16 @@ let home = "/Users/tester"
         #expect(try SafetyGuard.validatedPath(p, home: home) == p)
     }
 }
+@Test func collapsesRepeatedSlashesBeforeChecking() {
+    #expect(throws: SafetyViolation.protectedData) { try SafetyGuard.validatedPath("~/Library//Preferences/NPKI", home: home) }
+    #expect(throws: SafetyViolation.protectedData) { try SafetyGuard.validatedPath("/Users/other/Library//Preferences//NPKI", home: "/nonexistent-home") }
+    #expect(throws: SafetyViolation.forbiddenLocation) { try SafetyGuard.validatedPath("//Applications", home: home) }
+    #expect(throws: SafetyViolation.forbiddenLocation) { try SafetyGuard.validatedPath("/Library//LaunchDaemons", home: home) }
+    #expect(throws: SafetyViolation.forbiddenLocation) { try SafetyGuard.validatedPath("//System/Library/Foo", home: home) }
+    #expect(throws: SafetyViolation.forbiddenLocation) { try SafetyGuard.validatedPath("/Library//Keychains/System.keychain", home: home) }
+    #expect(throws: (any Error).self) { try SafetyGuard.validatedPath("/Users/tester/Library//Preferences", home: home) }
+    #expect(throws: (any Error).self) { try SafetyGuard.validatedPath("/Users/tester//Library", home: home) }
+}
+@Test func returnsCollapsedPathKeepingCase() throws {
+    #expect(try SafetyGuard.validatedPath("/Applications//AhnLab//", home: home) == "/Applications/AhnLab")
+}
