@@ -23,9 +23,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct GuraCleanerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model: AppModel
+    @StateObject private var updateModel: UpdateModel
 
     private let title = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "GuraCleaner (dev)"
     private let home: String
+    private let location: AppLocation
 
     init() {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
@@ -42,14 +44,34 @@ struct GuraCleanerApp: App {
         _model = StateObject(wrappedValue: AppModel(
             scan: { await Task.detached { scanner.scan(Catalog.programs) }.value },
             remove: { try await service.remove($0) }))
+
+        let bundleURL = Bundle.main.bundleURL
+        let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String).flatMap(AppVersion.init)
+        let bundleID = Bundle.main.object(forInfoDictionaryKey: "CFBundleIdentifier") as? String
+        let translocated = translocation(of: bundleURL)
+        location = AppMover().location(bundleURL: bundleURL, isTranslocated: translocated.isTranslocated,
+                                       originalURL: translocated.original)
+        _updateModel = StateObject(wrappedValue: UpdateModel(
+            repository: Bundle.main.object(forInfoDictionaryKey: "GuraUpdateRepository") as? String,
+            currentVersion: version, http: URLSessionUpdateHTTP(),
+            install: { zip, signature, newVersion in
+                // 번들 정보가 없으면 지금 앱을 확인할 수 없으므로 받은 파일을 쓰지 않는다.
+                guard let version, let bundleID else { throw UpdateError.invalidPackage }
+                try UpdateInstaller(publicKey: UpdateKeys.publicKey, currentApp: bundleURL, bundleID: bundleID,
+                                    currentVersion: version)
+                    .install(zip: zip, signature: signature, version: newVersion)
+            },
+            relaunch: { relaunch(at: bundleURL) }))
     }
 
     var body: some Scene {
         Window(title, id: "main") {
-            ContentView(model: model, title: title, home: home)
+            ContentView(model: model, updateModel: updateModel, location: location, title: title, home: home)
                 .frame(minWidth: 560, minHeight: 480)
                 .onAppear { appDelegate.model = model }
                 .task { await model.rescan() }
+                // 검사와 따로 돈다. 응용 프로그램 폴더에 있을 때만 최신 버전을 확인한다.
+                .task { if location == .applications { await updateModel.check() } }
         }
         .commands {
             CommandGroup(replacing: .appInfo) {
