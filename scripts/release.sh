@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 정식 릴리스: 빌드 → zip 서명 → 서명 확인 → GitHub 릴리스(dmg, zip, zip.sig).
+# 정식 릴리스: 빌드 → zip 서명 → 서명 확인 → zip 내용 확인 → GitHub 초안 릴리스(dmg, zip, zip.sig) → 공개.
 # 사용법: scripts/release.sh <버전> <노트 파일>
 set -euo pipefail
 
@@ -63,5 +63,30 @@ DMG="build/GuraCleaner-$NEW_VERSION.dmg"
 scripts/build-app.sh
 swift scripts/update-key.swift sign "$ZIP"
 swift scripts/update-key.swift verify "$ZIP"
-gh release create "v$NEW_VERSION" "$DMG" "$ZIP" "$ZIP.sig" \
-  --repo "$UPDATE_REPO" --target "$HEAD_COMMIT" --title "구라청소기 $NEW_VERSION" --notes-file "$NOTES"
+
+# 설치된 앱이 업데이트할 때 하는 확인을 올리기 전에 먼저 해 본다.
+CHECK_DIR="$(mktemp -d)"
+trap 'rm -rf "$CHECK_DIR"' EXIT
+ditto -x -k "$ZIP" "$CHECK_DIR" || fail "zip을 풀지 못했습니다: $ZIP"
+CHECK_APP="$CHECK_DIR/$APP_NAME.app"
+shopt -s nullglob dotglob
+ENTRIES=("$CHECK_DIR"/*)
+shopt -u nullglob dotglob
+[[ ${#ENTRIES[@]} -eq 1 && -d "$CHECK_APP" && ! -L "$CHECK_APP" ]] ||
+  fail "zip의 최상위 항목이 '$APP_NAME.app' 하나가 아닙니다"
+check_plist() {
+  local actual
+  actual="$(plutil -extract "$1" raw -o - "$CHECK_APP/Contents/Info.plist" 2>/dev/null)" || actual=""
+  [[ "$actual" == "$2" ]] || fail "zip 안 앱의 $1 값($actual)이 기대한 값($2)과 다릅니다"
+}
+check_plist CFBundleShortVersionString "$NEW_VERSION"
+check_plist CFBundleIdentifier "$BUNDLE_ID"
+check_plist GuraUpdateRepository "$UPDATE_REPO"
+codesign --verify --deep --strict "$CHECK_APP" || fail "zip 안 앱의 코드 서명이 맞지 않습니다"
+
+# 초안으로 만들어 세 파일이 모두 올라간 뒤에만 공개한다. 설치된 앱은 공개된 최신 릴리스만 본다.
+gh release create "v$NEW_VERSION" "$DMG" "$ZIP" "$ZIP.sig" --draft \
+  --repo "$UPDATE_REPO" --target "$HEAD_COMMIT" --title "구라청소기 $NEW_VERSION" --notes-file "$NOTES" ||
+  fail "초안 릴리스를 만들지 못했습니다. GitHub에 초안 v$NEW_VERSION이 남았으면 지우고 다시 실행하세요"
+gh release edit "v$NEW_VERSION" --repo "$UPDATE_REPO" --draft=false ||
+  fail "초안 릴리스 v$NEW_VERSION을 공개하지 못했습니다. GitHub에서 초안을 확인하세요"
