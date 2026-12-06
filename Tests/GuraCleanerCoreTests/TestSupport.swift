@@ -23,3 +23,15 @@ final class Box<T>: @unchecked Sendable {
     var value: T
     init(_ value: T) { self.value = value }
 }
+
+func pem(_ der: Data) -> String {
+    let b64 = der.base64EncodedString()
+    var lines = ["-----BEGIN CERTIFICATE-----"]
+    var i = b64.startIndex
+    while i < b64.endIndex {
+        let j = b64.index(i, offsetBy: 64, limitedBy: b64.endIndex) ?? b64.endIndex
+        lines.append(String(b64[i..<j])); i = j
+    }
+    lines.append("-----END CERTIFICATE-----")
+    return lines.joined(separator: "\n") + "\n"
+}
