@@ -82,7 +82,7 @@ private func tempDir() -> String {
     _ = try runAsUser(try ScriptBuilder.script(for: [planned(0, .killProcess(pid: p.processIdentifier, executablePath: "/bin/not-sleep"))]))
     #expect(p.isRunning)
     _ = try runAsUser(try ScriptBuilder.script(for: [planned(0, .killProcess(pid: p.processIdentifier, executablePath: "/bin/sleep"))]))
-    p.waitUntilExit(); #expect(!p.isRunning)
+    p.waitUntilExit(); #expect(p.terminationReason == .uncaughtSignal)
 }
 @Test func bootoutOfMissingServiceCountsAsSuccess() throws {
     let out = try runAsUser(try ScriptBuilder.script(for: [planned(0, .bootout(target: "gui/\(getuid())/io.github.hongnamkim.guracleaner.nonexistent"))]))
@@ -151,4 +151,17 @@ private func tempDir() -> String {
         0: .failed("실행되지 않음"), 1: .failed("실행되지 않음"), 2: .failed("실행되지 않음"),
         3: .failed("실행되지 않음"), 4: .failed("실행되지 않음"), 5: .succeeded,
     ])
+}
+@Test func scriptRejectsHomeAncestorsOfNPKI() {
+    // 스크립트는 home을 모른 채 다시 검증한다. 그래도 NPKI를 품은 상위 폴더는 막혀야 한다.
+    for p in ["/Users/tester/Library/Preferences", "/Users/tester", "/Users/tester/Library"] {
+        #expect(throws: SafetyViolation.forbiddenLocation, "\(p)") { try ScriptBuilder.script(for: [planned(0, .deletePath(p))]) }
+    }
+}
+@Test func plannerSplitsParentOnScalars() {
+    // "/" 뒤에 결합 문자가 와도 부모 폴더는 /Applications/Evil이다. 그 링크를 풀어서 검증해야 한다.
+    let planner = RemovalPlanner(home: "/Users/tester", uid: 501,
+                                 resolveSymlinks: { $0 == "/Applications/Evil" ? "/Users/tester/Library/Preferences/NPKI" : $0 })
+    let r = ScanResult(program: Catalog.programs[0], items: [.path("/Applications/Evil/\u{301}x")])
+    #expect(throws: SafetyViolation.protectedData) { try planner.plan([r]) }
 }

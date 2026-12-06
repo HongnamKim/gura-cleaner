@@ -63,3 +63,26 @@ let home = "/Users/tester"
 @Test func returnsCollapsedPathKeepingCase() throws {
     #expect(try SafetyGuard.validatedPath("/Applications//AhnLab//", home: home) == "/Applications/AhnLab")
 }
+@Test func rejectsHomeLikeDirectoriesOfAnyUser() {
+    // home이 무엇이든 /Users/<이름>, /var/root, /private/var/root 아래의 홈 상위 경로와 키체인 폴더는 막는다.
+    for p in ["/Users/other/Library/Preferences", "/var/root/Library", "/Users/other", "/Users/other/Library",
+              "/Users/other/Library/Keychains", "/Users/other/Library/Keychains/login.keychain-db",
+              "/users/OTHER/library/preferences/", "/var/root", "/var/root/Library/Preferences",
+              "/var/root/Library/Keychains/x", "/private/var/root", "/private/var/root/Library",
+              "/private/var/root/Library/Preferences", "/private/var/root/Library/Keychains"] {
+        #expect(throws: SafetyViolation.forbiddenLocation, "\(p)") { try SafetyGuard.validatedPath(p, home: home) }
+        #expect(throws: SafetyViolation.forbiddenLocation, "\(p)") { try SafetyGuard.validatedPath(p, home: "/nonexistent-home") }
+    }
+}
+@Test func splitsComponentsOnUnicodeScalars() {
+    // "/" 뒤에 결합 문자가 오면 Swift에서는 한 Character가 된다. 커널은 바이트 0x2F에서 나누므로 구분자로 봐야 한다.
+    #expect(throws: SafetyViolation.containsParentReference) { try SafetyGuard.validatedPath("/Applications/AhnLab/../\u{301}x", home: home) }
+    #expect(throws: SafetyViolation.protectedData) { try SafetyGuard.validatedPath("/Users/tester/Library/Preferences/NPKI/\u{301}x", home: home) }
+    #expect(throws: SafetyViolation.protectedData) { try SafetyGuard.validatedPath("/Users/other/Library/Preferences/NPKI/\u{301}x", home: "/nonexistent-home") }
+    #expect(throws: SafetyViolation.forbiddenLocation) { try SafetyGuard.validatedPath("/System/\u{301}x", home: home) }
+}
+@Test func allowsCatalogStylePathUnderHomeWithAnyHome() throws {
+    let p = "/Users/tester/Library/Application Support/AhnLab"
+    #expect(try SafetyGuard.validatedPath(p, home: home) == p)
+    #expect(try SafetyGuard.validatedPath(p, home: "/nonexistent-home") == p)
+}

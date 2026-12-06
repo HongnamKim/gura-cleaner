@@ -69,9 +69,11 @@ public struct RemovalPlanner: Sendable {
             let path = try SafetyGuard.validatedPath(raw, home: home)
             // 부모 폴더가 심볼릭 링크라면 실제로 지워지는 곳은 링크 너머다. 그 위치도 검증한다.
             // 마지막 이름은 풀지 않는다. rm은 링크 자체를 지우고 따라가지 않는다.
-            let cut = path.lastIndex(of: "/")!   // validatedPath의 결과는 항상 "/"로 시작한다.
-            let parent = cut == path.startIndex ? "/" : String(path[..<cut])
-            let name = path[path.index(after: cut)...]
+            // "/"는 스칼라 단위로 찾는다. Character로 찾으면 "/" 뒤에 결합 문자가 붙을 때 놓친다.
+            let scalars = path.unicodeScalars
+            let cut = scalars.lastIndex(of: "/")!   // validatedPath의 결과는 항상 "/"로 시작한다.
+            let parent = cut == scalars.startIndex ? "/" : String(scalars[..<cut])
+            let name = String(scalars[scalars.index(after: cut)...])
             _ = try SafetyGuard.validatedPath(resolveSymlinks(parent) + "/" + name, home: home)
             return [.deletePath(path)]
         case .certificate(let cert):

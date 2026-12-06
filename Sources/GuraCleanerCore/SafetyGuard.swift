@@ -7,7 +7,7 @@ public enum SafetyViolation: Error, Equatable {
 /// 삭제 대상 경로의 최종 관문. root 권한으로 지우기 전에 반드시 통과시킨다.
 public enum SafetyGuard {
     /// 어떤 home 아래에 있든 막는 공동인증서 경로 조각(소문자).
-    private static let npkiComponents = "/library/preferences/npki"
+    private static let npkiComponents = ["library", "preferences", "npki"]
 
     /// 경로를 검증해 정규화한 값(`~` 확장, 끝의 `/` 제거)을 돌려준다. 위반이면 던진다.
     /// 비교는 소문자로 하고(APFS 기본 대소문자 무시), 반환 경로의 대소문자는 바꾸지 않는다.
@@ -21,43 +21,64 @@ public enum SafetyGuard {
 
         guard path.hasPrefix("/") else { throw SafetyViolation.notAbsolute }
         if path.contains(where: { "*?[]".contains($0) }) { throw SafetyViolation.containsGlob }
-        let components = path.split(separator: "/", omittingEmptySubsequences: true)
+        let components = pathComponents(path)
         if components.contains(where: { $0 == "." || $0 == ".." }) {
             throw SafetyViolation.containsParentReference
         }
 
-        // 커널은 `a//b`를 `a/b`로 본다. 중복 `/`와 끝의 `/`를 없앤 경로로 모든 비교를 한다.
+        // 커널은 `a//b`를 `a/b`로 본다. 중복 `/`와 끝의 `/`를 없앤 경로를 돌려준다.
         path = "/" + components.joined(separator: "/")
 
-        let lower = path.lowercased()
-        let homeLower = home.lowercased()
+        // 비교는 모두 소문자 경로 조각 단위로 한다. 문자열 접두사 비교는 "/" 뒤에 결합 문자가 붙으면 경계를 놓친다.
+        let lower = components.map { $0.lowercased() }
+        let homeLower = pathComponents(home).map { $0.lowercased() }
 
         // home과 무관하게 NPKI 경로 자체와 그 하위를 막는다.
-        if lower.hasSuffix(npkiComponents) || lower.contains(npkiComponents + "/") {
+        if lower.indices.contains(where: { lower[$0...].starts(with: npkiComponents) }) {
             throw SafetyViolation.protectedData
         }
 
-        let protected = homeLower + "/library/preferences/npki"
-        if lower == protected || lower.hasPrefix(protected + "/") { throw SafetyViolation.protectedData }
+        let protected = homeLower + npkiComponents
+        if lower.starts(with: protected) { throw SafetyViolation.protectedData }
         // 상위 경로를 지우면 NPKI도 같이 사라진다.
-        if protected.hasPrefix(lower == "/" ? "/" : lower + "/") { throw SafetyViolation.forbiddenLocation }
+        if protected.starts(with: lower) { throw SafetyViolation.forbiddenLocation }
 
+        // home과 무관하게 사용자 홈 자리(/Users/<이름>, /var/root, /private/var/root)의
+        // NPKI 상위 경로와 키체인 폴더를 막는다. 스크립트는 home을 모른 채 다시 검증하기 때문이다.
+        let homeLength: Int? = lower.count >= 2 && lower[0] == "users" ? 2
+            : lower.starts(with: ["var", "root"]) ? 2
+            : lower.starts(with: ["private", "var", "root"]) ? 3
+            : nil
+        if let homeLength {
+            let rest = Array(lower.dropFirst(homeLength))
+            if rest.isEmpty || rest == ["library"] || rest == ["library", "preferences"]
+                || rest.starts(with: ["library", "keychains"]) {
+                throw SafetyViolation.forbiddenLocation
+            }
+        }
+
+        let homePath = "/" + homeLower.joined(separator: "/")
         let forbiddenExact: Set<String> = [
             "/", "/applications", "/library", "/library/launchdaemons", "/library/launchagents",
             "/library/application support", "/library/internet plug-ins", "/library/keychains",
             "/system", "/users", "/usr", "/bin", "/sbin", "/etc", "/var", "/tmp",
             "/private", "/private/tmp", "/private/var", "/opt",
-            homeLower, homeLower + "/library", homeLower + "/library/application support",
-            homeLower + "/library/launchagents", homeLower + "/library/preferences",
-            homeLower + "/library/keychains",
+            homePath, homePath + "/library", homePath + "/library/application support",
+            homePath + "/library/launchagents", homePath + "/library/preferences",
+            homePath + "/library/keychains",
         ]
-        if forbiddenExact.contains(lower) { throw SafetyViolation.forbiddenLocation }
+        if forbiddenExact.contains("/" + lower.joined(separator: "/")) { throw SafetyViolation.forbiddenLocation }
 
-        for prefix in ["/system/", "/library/keychains/", homeLower + "/library/keychains/"]
-        where lower.hasPrefix(prefix) {
+        for prefix in [["system"], ["library", "keychains"], homeLower + ["library", "keychains"]]
+        where lower.starts(with: prefix) {
             throw SafetyViolation.forbiddenLocation
         }
 
         return path
+    }
+
+    /// 커널처럼 "/" 스칼라에서 나눈다. Character로 나누면 "/" 뒤에 결합 문자가 붙을 때 구분자를 놓친다.
+    private static func pathComponents(_ path: String) -> [String] {
+        path.unicodeScalars.split(separator: "/").map { String($0) }
     }
 }
