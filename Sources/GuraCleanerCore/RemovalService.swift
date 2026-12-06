@@ -1,0 +1,111 @@
+import Foundation
+
+public struct FailedItem: Sendable, Hashable {
+    public let item: FoundItem
+    public let reason: String
+    public init(item: FoundItem, reason: String) { self.item = item; self.reason = reason }
+}
+
+public struct ProgramReport: Sendable, Hashable, Identifiable {
+    public let program: SecurityProgram
+    public let removed: [FoundItem]
+    public let failed: [FailedItem]
+    public var id: String { program.id }
+    public init(program: SecurityProgram, removed: [FoundItem], failed: [FailedItem]) {
+        self.program = program; self.removed = removed; self.failed = failed
+    }
+}
+
+public struct RemovalReport: Sendable, Hashable {
+    public let programs: [ProgramReport]
+    public init(programs: [ProgramReport]) { self.programs = programs }
+}
+
+/// 제거를 실행한다. 순서는 신뢰 설정 제거(macOS 확인 창, 인증서마다) → root 스크립트(비밀번호 창) → 사용자 스크립트다.
+/// 확인 창이나 비밀번호 창에서 취소하면 그 뒤로는 아무것도 지우지 않고 `ScriptRunnerError.cancelled`를 던진다.
+public final class RemovalService: Sendable {
+    private let planner: RemovalPlanner
+    private let rescan: @Sendable ([SecurityProgram]) -> [ScanResult]
+    private let trustEditor: any TrustSettingsEditor
+    private let adminRunner: any ScriptRunner
+    private let userRunner: any ScriptRunner
+
+    public init(planner: RemovalPlanner, rescan: @escaping @Sendable ([SecurityProgram]) -> [ScanResult],
+                trustEditor: any TrustSettingsEditor, adminRunner: any ScriptRunner, userRunner: any ScriptRunner) {
+        self.planner = planner; self.rescan = rescan; self.trustEditor = trustEditor
+        self.adminRunner = adminRunner; self.userRunner = userRunner
+    }
+
+    public func remove(_ selected: [ScanResult]) async throws -> RemovalReport {
+        let steps = try planner.plan(selected)
+        // 확인 창을 띄우기 전에 스크립트를 한 번 만들어 본다. 잘못된 값이 있으면 아무것도 하지 않고 멈춘다.
+        _ = try ScriptBuilder.script(for: steps.filter { $0.step.runner != .trustSettings })
+
+        var outcomes: [Int: StepOutcome] = [:]
+        // 신뢰 제거에 실패한 인증서는 스크립트에서 지우지 않는다(숨은 신뢰 항목이 남지 않게).
+        var trustFailed: Set<FoundItem> = []
+
+        for planned in steps {
+            guard case .removeTrust(let der, let admin) = planned.step else { continue }
+            do {
+                try await Task.detached { try self.trustEditor.removeTrust(der: der, admin: admin) }.value
+                outcomes[planned.index] = .succeeded
+            } catch TrustEditError.cancelled {
+                throw ScriptRunnerError.cancelled
+            } catch TrustEditError.failed(let message) {
+                outcomes[planned.index] = .failed(message)
+                trustFailed.insert(planned.item)
+            }
+        }
+
+        let rootSteps = steps.filter { $0.step.runner == .rootScript && !trustFailed.contains($0.item) }
+        if !rootSteps.isEmpty {
+            let output = try await adminRunner.run(script: try ScriptBuilder.script(for: rootSteps))
+            outcomes.merge(ResultParser.parse(output, expected: rootSteps.map(\.index))) { $1 }
+        }
+
+        let userSteps = steps.filter { $0.step.runner == .userScript && !trustFailed.contains($0.item) }
+        if !userSteps.isEmpty {
+            let script = try ScriptBuilder.script(for: userSteps)
+            do {
+                let output = try await userRunner.run(script: script)
+                outcomes.merge(ResultParser.parse(output, expected: userSteps.map(\.index))) { $1 }
+            } catch ScriptRunnerError.failed(let message) {
+                for planned in userSteps { outcomes[planned.index] = .failed(message) }
+            }
+        }
+
+        let programs = selected.map(\.program)
+        let remaining = await Task.detached { self.rescan(programs) }.value
+        let remainingByProgram = Dictionary(remaining.map { ($0.program.id, $0.items) }, uniquingKeysWith: +)
+        return RemovalReport(programs: selected.map { result in
+            report(for: result, steps: steps.filter { $0.programID == result.program.id },
+                   outcomes: outcomes, remaining: remainingByProgram[result.program.id] ?? [])
+        })
+    }
+
+    private func report(for result: ScanResult, steps: [PlannedStep], outcomes: [Int: StepOutcome],
+                        remaining: [FoundItem]) -> ProgramReport {
+        var failed: [FailedItem] = []
+        for item in result.items {
+            // 한 항목이 단계 여러 개를 만들 수 있다(인증서: 신뢰 제거 + 삭제). 단계 순서로 첫 실패를 사유로 쓴다.
+            let reason = steps.lazy.filter { $0.item == item }.compactMap { planned -> String? in
+                if case .failed(let message) = outcomes[planned.index] { return message }
+                return nil
+            }.first
+            if let reason { failed.append(FailedItem(item: item, reason: reason.isEmpty ? "알 수 없는 오류" : reason)) }
+        }
+        for item in remaining where !failed.contains(where: { isSameItem($0.item, item) }) {
+            failed.append(FailedItem(item: item, reason: "삭제 후에도 남아 있음"))
+        }
+        // 다시 검사에서 찾은 항목은 위에서 모두 failed에 넣었다.
+        let removed = result.items.filter { item in !failed.contains { isSameItem($0.item, item) } }
+        return ProgramReport(program: result.program, removed: removed, failed: failed)
+    }
+}
+
+/// 다시 검사한 항목과 같은 것인지 본다. 인증서는 신뢰 설정을 지우면 신뢰 값이 바뀌므로 지문과 키체인으로 비교한다.
+private func isSameItem(_ a: FoundItem, _ b: FoundItem) -> Bool {
+    if case .certificate(let x) = a, case .certificate(let y) = b { return x.sha1 == y.sha1 && x.keychain == y.keychain }
+    return a == b
+}
