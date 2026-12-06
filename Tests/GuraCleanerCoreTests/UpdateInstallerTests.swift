@@ -133,6 +133,15 @@ final class UpdateInstallerTests {
         #expect(try installedVersion() == "0.2.0")
     }
 
+    @Test func rejectsSameVersion() throws {
+        try makeCurrentApp(version: "0.2.0")
+        let pkg = try package([newApp(version: "0.2.0")])
+        #expect(throws: UpdateError.invalidPackage) {
+            try self.install(pkg, version: "0.2.0", currentVersion: "0.2.0")
+        }
+        #expect(try installedVersion() == "0.2.0")
+    }
+
     @Test func rejectsVersionMismatch() throws {
         try makeCurrentApp()
         let pkg = try package([newApp(version: "0.2.0")])
