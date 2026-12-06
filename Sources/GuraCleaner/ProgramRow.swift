@@ -12,14 +12,15 @@ struct ProgramRow: View {
             Toggle("", isOn: $isSelected)
                 .toggleStyle(.checkbox)
                 .labelsHidden()
-            DisclosureGroup(isExpanded: $isExpanded) {
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(result.items.indices, id: \.self) { index in
-                        Text(result.items[index].displayText(home: home)).font(.callout)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Button {
+                isExpanded.toggle()
             } label: {
+                Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
+                    .frame(width: 12)
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel(isExpanded ? "접기" : "펼치기")
+            VStack(alignment: .leading, spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
                         Text(result.program.name).bold()
@@ -28,6 +29,15 @@ struct ProgramRow: View {
                         Text("흔적 \(result.items.count)개").foregroundStyle(.secondary)
                     }
                     Text(result.program.summary).font(.callout).foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture { isExpanded.toggle() }
+                if isExpanded {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(result.items.indices, id: \.self) { index in
+                            Text(result.items[index].displayText(home: home)).font(.callout)
+                        }
+                    }
                 }
             }
         }
