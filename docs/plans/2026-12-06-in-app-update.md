@@ -505,7 +505,7 @@ site/index.html  README.md   (수정)
   - 시험 저장소를 지운다. `delete_repo` 권한이 필요하므로, 소유자가 `! gh auth refresh -h github.com -s delete_repo`를 실행하거나 웹에서 지운다.
   - `/Applications`의 시험 빌드는 정식 0.2.0으로 바꾼다.
   - 결과를 `docs/notes/2026-12-06-update-verification.md`에 적는다.
-  - `CLAUDE.md` "현재 상태"를 갱신한다: "0.2.0: 인앱 업데이트·DMG 설치. 남은 일: README 스크린샷, 소유자 아이콘으로 교체, 목록 확장 계획."
+  - `CLAUDE.md` "현재 상태"를 갱신한다: "0.2.0: 인앱 업데이트·DMG 설치. 남은 일: README 스크린샷, 목록 확장 계획."
 - [ ] **Step 6: Commit** — `docs: 인앱 업데이트 실제 확인 결과 기록`
 
 정식 0.2.0 릴리스(`scripts/release.sh 0.2.0 <노트>`)는 브랜치 마무리 단계에서 한다. 순서는 최종 검토 → PR 병합 → main에서 릴리스다. 노트에는 0.1.0 사용자 안내를 넣는다.
