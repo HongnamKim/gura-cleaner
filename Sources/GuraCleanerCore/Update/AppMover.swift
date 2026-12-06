@@ -30,7 +30,7 @@ public struct AppMover: Sendable {
     }
 
     /// bundleURL을 applicationsDirectory/<같은 이름>으로 복사하고 새 위치를 돌려준다.
-    /// 실패하면 던진다(기존 앱과 원본은 그대로).
+    /// 실패하면 던진다. 원본은 그대로지만, 마지막 이름 바꾸기에서 실패하면 기존 앱은 이미 휴지통에 가 있을 수 있다.
     public func moveToApplications(bundleURL: URL, location: AppLocation) throws -> URL {
         let fm = FileManager.default
         let name = bundleURL.lastPathComponent
