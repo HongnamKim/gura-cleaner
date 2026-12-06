@@ -163,6 +163,7 @@ ASTx 폴더 상세(공식 설치 파일 확인, 2026-12-07):
 - `Application Support` 폴더는 설치 뒤 ASTx 프로그램이 만든다. astxd·astxAgent·astxStatus에 적힌 경로는 `/Library/Application Support/AhnLab/ASTx`(로그, 피싱 방지 설정)와 사용자 홈의 `Library/Application Support/AhnLab/ASTx`뿐이다.
 - 같은 설치본의 안랩 공용 보고 도구(AhnReportLauncher, ahnrpt)에는 `/Library/Application Support/ahnlab` 아래 `v3mac`, `v3es`, `v3is`, `v365`, `epp`, `edr`, `EPrM`, `apcagent` 등 다른 제품 폴더와 숨은 폴더 `.{0D02314D-EC55-4D53-95FD-41183118B518}`(공용 `common.air`)가 적혀 있다. 숨은 폴더도 공용으로 보고 지우지 않는다.
 - ASTx를 지운 뒤에는 비었을 수 있는 상위 폴더 `AhnLab`이 남는다. 다른 제품 것일 수 있어 그대로 둔다.
+- 설치 기록 ID: 하위 패키지 3개 `com.ahnlab.astxagent.pkg`(LaunchAgent), `com.ahnlab.astxd.pkg`(LaunchDaemon), `com.ahnlab.astx.AhnLab.pkg`(앱 폴더). 이 맥에는 기록이 없었지만, 공식 설치 파일로 설치하면 남는다. 정확한 ID로만 찾고 지운다(`pkgutil --forget`).
 
 인증서 상세(5.2.1 매칭 규칙의 근거):
 

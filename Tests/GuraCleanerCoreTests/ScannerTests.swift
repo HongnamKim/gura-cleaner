@@ -103,6 +103,14 @@ struct ScannerTests {
         #expect(r[0].items == [.certificate(c)])
     }
 
+    // 공식 설치 파일(ASTx.pkg)의 하위 패키지 3개가 남기는 설치 기록(2026-12-07 확인).
+    @Test func astxReceiptsAreFound() throws {
+        let ids: Set = ["com.ahnlab.astxagent.pkg", "com.ahnlab.astxd.pkg", "com.ahnlab.astx.AhnLab.pkg"]
+        let r = scanner(receipts: FakeReceipts(ids.union(["com.ahnlab.v3.pkg"]))).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["ahnlab-astx"])
+        #expect(Set(try #require(r.first).items) == Set(ids.map { FoundItem.receipt($0) }))
+    }
+
     @Test func protectedPathInCatalogIsNeverReported() {
         make("/Users/tester/Library/Preferences/NPKI")
         let evil = SecurityProgram(id: "evil", name: "e", vendor: "e", summary: "e", launchdServices: [],
