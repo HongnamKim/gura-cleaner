@@ -23,6 +23,29 @@ func baseQuery() -> [String: Any] {
      kSecAttrAccount as String: account]
 }
 
+/// 개인 키 <-> 키체인에 저장하는 문자열(rawRepresentation의 base64, UTF-8). generate/loadKey/selftest가 같이 쓴다.
+func encodeKey(_ key: Curve25519.Signing.PrivateKey) -> Data {
+    Data(key.rawRepresentation.base64EncodedString().utf8)
+}
+
+func decodeKey(_ data: Data) -> Curve25519.Signing.PrivateKey? {
+    guard let text = String(data: data, encoding: .utf8),
+          let raw = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines))
+    else { return nil }
+    return try? Curve25519.Signing.PrivateKey(rawRepresentation: raw)
+}
+
+/// 항목이 있는지만 확인한다. 비밀 값은 읽지 않는다.
+func keyExists() -> Bool {
+    var query = baseQuery()
+    query[kSecReturnAttributes as String] = true
+    query[kSecMatchLimit as String] = kSecMatchLimitOne
+    let status = SecItemCopyMatching(query as CFDictionary, nil)
+    if status == errSecItemNotFound { return false }
+    guard status == errSecSuccess else { fail("키체인을 확인하지 못했습니다 (오류 \(status))") }
+    return true
+}
+
 /// 저장된 개인 키를 읽는다. 항목이 없으면 nil.
 func loadKey() -> Curve25519.Signing.PrivateKey? {
     var query = baseQuery()
@@ -34,10 +57,7 @@ func loadKey() -> Curve25519.Signing.PrivateKey? {
     guard status == errSecSuccess, let data = item as? Data else {
         fail("키체인에서 서명 키를 읽지 못했습니다 (오류 \(status))")
     }
-    guard let text = String(data: data, encoding: .utf8),
-          let raw = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines)),
-          let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw)
-    else { fail("키체인의 서명 키 형식이 올바르지 않습니다") }
+    guard let key = decodeKey(data) else { fail("키체인의 서명 키 형식이 올바르지 않습니다") }
     return key
 }
 
@@ -60,7 +80,7 @@ func readFile(_ path: String) -> Data {
 /// 서명(base64)이 공개 키(base64)로 data에 맞는지 확인한다.
 func isValid(_ data: Data, signature: String, publicKey: String) -> Bool {
     guard let sig = Data(base64Encoded: signature.trimmingCharacters(in: .whitespacesAndNewlines)), sig.count == 64,
-          let raw = Data(base64Encoded: publicKey), raw.count == 32,
+          let raw = Data(base64Encoded: publicKey.trimmingCharacters(in: .whitespacesAndNewlines)), raw.count == 32,
           let key = try? Curve25519.Signing.PublicKey(rawRepresentation: raw)
     else { return false }
     return key.isValidSignature(sig, for: data)
@@ -75,11 +95,7 @@ func selftest() {
     guard !isValid(Data("other".utf8), signature: sig, publicKey: pub) else { fail("selftest 실패: 변조 거부") }
     guard !isValid(data, signature: "abc", publicKey: pub) else { fail("selftest 실패: 틀린 서명 거부") }
     // 키체인 저장 형식(base64 문자열의 UTF-8)도 왕복해 본다.
-    let stored = Data(key.rawRepresentation.base64EncodedString().utf8)
-    guard let text = String(data: stored, encoding: .utf8), let raw = Data(base64Encoded: text),
-          let back = try? Curve25519.Signing.PrivateKey(rawRepresentation: raw),
-          publicKeyBase64(back) == pub
-    else { fail("selftest 실패: 키 저장 형식") }
+    guard let back = decodeKey(encodeKey(key)), publicKeyBase64(back) == pub else { fail("selftest 실패: 키 저장 형식") }
     print("selftest ok")
 }
 
@@ -89,13 +105,22 @@ guard args.count >= 2 else { usage() }
 switch args[1] {
 case "generate":
     guard args.count == 2 else { usage() }
-    if loadKey() != nil { fail("이미 서명 키가 있습니다") }
+    if keyExists() { fail("이미 서명 키가 있습니다") }
     let key = Curve25519.Signing.PrivateKey()
+    // 신뢰하는 앱 목록을 빈 채로 만든다. 기본값은 만든 프로그램(swift-frontend)을 신뢰해서,
+    // 이후 어떤 swift 스크립트든 묻지 않고 키를 읽을 수 있기 때문이다. SecAccessCreate는 deprecated지만 이 용도로 쓸 수 있는 유일한 API다.
+    var access: SecAccess?
+    guard SecAccessCreate("구라청소기 업데이트 서명 키" as CFString, [] as CFArray, &access) == errSecSuccess, let access else {
+        fail("키체인 접근 권한을 만들지 못했습니다")
+    }
     var attrs = baseQuery()
-    attrs[kSecValueData as String] = Data(key.rawRepresentation.base64EncodedString().utf8)
+    attrs[kSecValueData as String] = encodeKey(key)
+    attrs[kSecAttrAccess as String] = access
     let status = SecItemAdd(attrs as CFDictionary, nil)
+    if status == errSecDuplicateItem { fail("이미 서명 키가 있습니다") }
     guard status == errSecSuccess else { fail("키체인에 저장하지 못했습니다 (오류 \(status))") }
     print(publicKeyBase64(key))
+    print("키체인 창이 뜨면 \"허용\"을 누르세요. \"항상 허용\"은 누르지 마세요(swift-frontend가 신뢰 목록에 들어갑니다).")
 case "public-key":
     guard args.count == 2 else { usage() }
     print(publicKeyBase64(requireKey()))
