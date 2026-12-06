@@ -170,6 +170,7 @@ ASTx 폴더 상세(공식 설치 파일 확인, 2026-12-07):
 | 인증서 | 발급일 | 종류 |
 |---|---|---|
 | `ASTxLocalCA` (O=AhnLab ASTx) | 2026-12-02 | 맥마다 생성. 시스템 전체 신뢰로 설정됨 |
+| `ASTxRoot2` | — | 예전 ASTx의 공용 루트. 고정. SHA-1 `E6:E5:C1:EB:1E:19:E4:F8:9A:0C:37:DD:CD:A5:0C:8B:6E:DD:DD:8F`. 이 맥에는 없었다. 지금 ASTx 실행 파일(astxd, astxAgent, astxUninstall)이 이 지문으로 지우는 것을 공식 설치 파일에서 확인했다(2026-12-07) |
 | `INTEREZEN CA` | 2026-11-25 | 맥마다 생성으로 추정 |
 | `Initech Root Authority - CrossWeb EX` | 2024-12-02 | 고정. SHA-1 `D7:E9:EC:DC:DD:80:92:E4:40:09:BB:94:63:9B:AC:AF:59:BB:2F:45` |
 | `localhost` (O=INITECH, OU=PKI_DEV) | 2024-12-02 | 위 Initech CA가 발급한 하위 인증서. SHA-1 `39:3E:15:05:9B:4C:27:14:F2:E8:57:3F:1D:9A:47:C4:5B:E8:7F:14`. issuer DN 일치로 함께 지운다 |
