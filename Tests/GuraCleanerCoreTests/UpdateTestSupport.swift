@@ -12,18 +12,21 @@ private func runOrThrow(_ executable: String, _ arguments: [String]) throws {
 }
 
 /// 가짜 앱 번들을 만든다. 실행 파일은 /usr/bin/true 복사본이고 ad-hoc 서명한다.
-func makeFakeApp(in dir: URL, name: String = "구라청소기.app", bundleID: String, version: String) throws -> URL {
+/// minimumSystemVersion을 주면 LSMinimumSystemVersion으로 넣는다.
+func makeFakeApp(in dir: URL, name: String = "구라청소기.app", bundleID: String, version: String,
+                 minimumSystemVersion: String? = nil) throws -> URL {
     let fm = FileManager.default
     let app = dir.appendingPathComponent(name)
     let macOS = app.appendingPathComponent("Contents/MacOS")
     try fm.createDirectory(at: macOS, withIntermediateDirectories: true)
-    let info: [String: Any] = [
+    var info: [String: Any] = [
         "CFBundleIdentifier": bundleID,
         "CFBundleShortVersionString": version,
         "CFBundleVersion": version,
         "CFBundleExecutable": "GuraCleaner",
         "CFBundlePackageType": "APPL",
     ]
+    if let minimumSystemVersion { info["LSMinimumSystemVersion"] = minimumSystemVersion }
     let data = try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
     try data.write(to: app.appendingPathComponent("Contents/Info.plist"))
     try fm.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: macOS.appendingPathComponent("GuraCleaner"))
