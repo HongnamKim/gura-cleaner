@@ -150,6 +150,7 @@ A를 고른 이유: 이 앱은 root 권한으로 파일을 지우는 서명 없�
 4. 푼 결과에 최상위 항목이 정확히 `구라청소기.app` 하나만 있는지 확인한다.
 5. 그 앱의 Info.plist를 확인한다. `CFBundleIdentifier`가 지금 앱과 같아야 하고, `CFBundleShortVersionString`이 태그 버전과 같고 지금 버전보다 높아야 한다. 이렇게 해서 예전에 서명한 zip을 새 태그에 다시 올리는 공격도 막는다.
 6. `codesign --verify --deep --strict`로 번들이 손상되지 않았는지 확인한다(ad-hoc 서명 무결성).
+7. 새 앱이 이 Mac에서 열리는지 확인한다. `LSMinimumSystemVersion`이 지금 macOS보다 높거나(값이 없으면 통과, 읽을 수 없으면 거부) 실행 파일에 지금 CPU 아키텍처가 없으면 바꾸지 않고 "이 Mac에서는 새 버전을 쓸 수 없습니다"를 보여 준다. 지금 앱이 열리지 않는 앱으로 바뀌는 것을 막는다.
 
 ### 6.4 교체와 재실행
 - `FileManager.replaceItemAt(현재 앱 URL, withItemAt: 새 앱 URL)`로 교체한다. 실패하면 기존 앱이 남아 있어야 한다.

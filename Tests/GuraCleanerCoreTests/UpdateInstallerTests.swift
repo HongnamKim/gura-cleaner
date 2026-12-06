@@ -28,10 +28,12 @@ final class UpdateInstallerTests {
     }
 
     /// 새 앱을 Applications 밖의 빌드 폴더에 만든다.
-    func newApp(name: String = "구라청소기.app", bundleID: String = bundleID, version: String = "0.2.0") throws -> URL {
+    func newApp(name: String = "구라청소기.app", bundleID: String = bundleID, version: String = "0.2.0",
+                minimumSystemVersion: String? = nil) throws -> URL {
         let dir = root.appendingPathComponent("build-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return try makeFakeApp(in: dir, name: name, bundleID: bundleID, version: version)
+        return try makeFakeApp(in: dir, name: name, bundleID: bundleID, version: version,
+                               minimumSystemVersion: minimumSystemVersion)
     }
 
     /// 앱들을 zip하고 서명한다. signer를 주면 그 키로 서명한다.
@@ -153,6 +155,46 @@ final class UpdateInstallerTests {
         #expect(try installedVersion() == "0.1.0")
     }
 
+    @Test func rejectsNewerMinimumSystem() throws {
+        try makeCurrentApp()
+        let pkg = try package([newApp(minimumSystemVersion: "99.0")])
+        #expect(throws: UpdateError.incompatible) { try self.install(pkg) }
+        #expect(try installedVersion() == "0.1.0")
+    }
+
+    @Test func rejectsUnreadableMinimumSystem() throws {
+        try makeCurrentApp()
+        let pkg = try package([newApp(minimumSystemVersion: "열셋")])
+        #expect(throws: UpdateError.incompatible) { try self.install(pkg) }
+        #expect(try installedVersion() == "0.1.0")
+    }
+
+    @Test func installsWithSupportedMinimumSystem() throws {
+        try makeCurrentApp()
+        try install(package([newApp(minimumSystemVersion: "13.0")]))
+        #expect(try installedVersion() == "0.2.0")
+    }
+
+    @Test func rejectsOtherArchitecture() throws {
+        try makeCurrentApp()
+        let app = try newApp()
+        // /usr/bin/true는 유니버설이다. 실행 파일을 이 Mac에 없는 아키텍처 하나로 줄이고 다시 서명한다.
+        #if arch(arm64)
+        let other = "x86_64"
+        #else
+        let other = "arm64e"
+        #endif
+        let executable = app.appendingPathComponent("Contents/MacOS/GuraCleaner")
+        let thin = root.appendingPathComponent("thin-\(UUID().uuidString)")
+        try #require(CommandRunner.run("/usr/bin/lipo", [executable.path, "-thin", other, "-output", thin.path]).status == 0)
+        try FileManager.default.removeItem(at: executable)
+        try FileManager.default.moveItem(at: thin, to: executable)
+        try #require(CommandRunner.run("/usr/bin/codesign", ["--force", "--sign", "-", app.path]).status == 0)
+        let pkg = try package([app])
+        #expect(throws: UpdateError.incompatible) { try self.install(pkg) }
+        #expect(try installedVersion() == "0.1.0")
+    }
+
     @Test func unwritableDestinationKeepsOldApp() throws {
         try makeCurrentApp()
         let pkg = try package([newApp()])
@@ -166,6 +208,7 @@ final class UpdateInstallerTests {
         #expect(UpdateError.downloadFailed.reason == "내려받지 못했습니다")
         #expect(UpdateError.badSignature.reason == "서명이 맞지 않습니다")
         #expect(UpdateError.invalidPackage.reason == "받은 파일이 올바르지 않습니다")
+        #expect(UpdateError.incompatible.reason == "이 Mac에서는 새 버전을 쓸 수 없습니다")
         #expect(UpdateError.notWritable.reason == "응용 프로그램 폴더에 쓸 권한이 없습니다. 관리자 계정에서 업데이트해 주세요")
         #expect(UpdateError.failed("디스크가 가득 찼습니다").reason == "디스크가 가득 찼습니다")
         #expect(UpdateError.failed("").reason == "알 수 없는 오류")
