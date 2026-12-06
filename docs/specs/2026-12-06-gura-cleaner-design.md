@@ -17,7 +17,7 @@
 ### 목표 (1차 버전)
 - 설치된 국내 보안 프로그램을 자동으로 찾아 목록으로 보여 준다.
 - 사용자가 고른 프로그램의 모든 흔적을 지운다: 앱, launchd 서비스(LaunchDaemon/LaunchAgent), 실행 중인 프로세스, 지원 파일, 시스템 공용 위치의 브라우저 플러그인(`/Library/Internet Plug-Ins`), 키체인의 루트 인증서와 신뢰 설정, 설치 기록.
-- 관리자 비밀번호는 한 번만 입력받는다.
+- 관리자 비밀번호는 앱이 한 번만 묻는다. 단, 신뢰 설정이 걸린 인증서를 지울 때는 그보다 먼저 macOS가 인증서마다 자체 확인 창을 띄운다(7장 5번 실험 결과, 사용자 확인).
 - 항목별 성공/실패 결과를 보여 주고, 지운 뒤 다시 검사해서 남은 게 없는지 확인한다.
 - 애플 서명 없이 배포할 수 있다.
 
@@ -113,8 +113,8 @@
 일부 루트 인증서는 설치할 때 맥마다 새로 만들어진다. 이 맥의 `ASTxLocalCA`는 2026-12-02, `INTEREZEN CA`는 2026-11-25에 발급됐다(5.5). 이런 인증서는 SHA-1 지문이 맥마다 달라서 지문을 앱에 미리 넣어 둘 수 없다. 그래서 매칭 규칙을 이렇게 정한다.
 - **고정 인증서**(모든 맥에서 같은 것: Initech, Softforum, Hancom)는 SHA-1 지문으로 매칭한다.
 - **맥마다 생성되는 인증서**(ASTx, IPinside)는 **subject 전체(DN 모든 필드)가 정확히 일치하고, 자체 서명(subject = issuer)인 경우에만** 매칭한다. CN 이름 하나만 보고 지우지 않는다.
-- 찾는 위치는 시스템 키체인과 로그인 키체인이다. 해당 인증서의 신뢰 설정도 관리자/사용자 영역 모두에서 지운다. 같은 키체인에 같은 라벨의 개인 키가 있으면 함께 지운다. 이 맥에서는 발견되지 않았다.
-- 이 CA가 발급한 하위 인증서(흔히 `localhost`, `127.0.0.1`)는 **issuer DN이 위 CA와 정확히 일치할 때만** 지운다. 이름이 `localhost`라는 이유만으로는 지우지 않는다. 이 맥의 시스템 키체인에 있는 `localhost` 인증서는 자체 서명이고 위 CA들과 무관하므로 그대로 둔다.
+- 찾는 위치는 시스템 키체인과 로그인 키체인이다. 해당 인증서의 신뢰 설정도 관리자/사용자 영역 모두에서 지운다. 신뢰 설정은 root 스크립트로 지울 수 없어서(7장 5번) 앱이 Security API로 직접 지우고, 이때 macOS가 확인 창을 띄운다. 신뢰 제거에 실패하면 그 인증서는 지우지 않는다. 인증서만 지우면 신뢰 항목이 숨은 채 남아, 같은 인증서가 다시 나타날 때 곧바로 신뢰되기 때문이다. 같은 라벨의 개인 키는 1차 버전에서 지우지 않는다. 라벨만 보고 지우게 되어, 지문이나 DN 전체 일치로만 매칭한다는 위 규칙(프로젝트 안전 규칙 5)과 맞지 않기 때문이다. 이 맥에서는 발견되지 않았다.
+- 이 CA가 발급한 하위 인증서(흔히 `localhost`, `127.0.0.1`)는 **issuer DN이 위 CA와 정확히 일치할 때만** 지운다. 이름이 `localhost`라는 이유만으로는 지우지 않는다. 이 맥의 시스템 키체인에는 Initech CA가 발급한 `localhost` 인증서가 있고, issuer DN이 일치하므로 함께 지운다(5.5). 같은 키체인의 자체 서명 `localhost` 인증서는 위 CA들과 무관하므로 그대로 둔다.
 - 다른 제거 대상과 마찬가지로, 매칭된 인증서는 지우기 전에 목록을 펼치면 이름과 발급일이 보인다.
 
 ### 5.3 안전장치 — **[제안]**
@@ -124,11 +124,11 @@
 - root로 실행하는 스크립트에는 경로를 셸 인자 이스케이프를 거쳐서만 넣는다.
 
 ### 5.4 제거 순서 — **[제안]**
-프로그램마다 다음 순서로 진행한다.
+먼저 선택한 모든 인증서의 신뢰 설정을 지운다(macOS 확인 창, 인증서마다). 첫 확인 창에서 취소하면 아무것도 지우지 않는다. 두 번째 이후 창에서 취소하면 그 전에 지운 신뢰 설정만 지워진 채 남고, 파일과 인증서는 지우지 않는다. 그다음 프로그램마다 다음 순서로 진행한다.
 1. launchd 서비스 내리기: 시스템 서비스는 `launchctl bootout system/<label>`, 사용자 서비스는 `launchctl bootout gui/<uid>/<label>`.
 2. 남은 프로세스 종료.
 3. 파일·폴더 삭제(plist 포함).
-4. 시스템 키체인의 인증서 삭제와 신뢰 설정 제거.
+4. 키체인의 인증서 삭제.
 5. pkg 설치 기록 제거(`pkgutil --forget`).
 
 전부 끝나면 다시 검사해서 결과를 만든다. 한 항목이 실패해도 나머지는 계속 진행한다.
@@ -146,10 +146,15 @@ root 셸 스크립트로 완전히 지울 수 없는 흔적이 있을 수 있다
 
 | 프로그램 | 확인된 흔적 |
 |---|---|
-| AhnLab Safe Transaction (ASTx) | `/Applications/AhnLab`, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`, `/Library/Application Support/ahnlab`, `~/Library/Application Support/AhnLab`, 실행 중 프로세스 `astxAgent`와 `/tmp/astxd`, 인증서 `ASTxLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.astx.firewall.*` |
-| INISAFE CrossWeb EX (이니텍) | `/Applications/CrossWebEX`(빈 폴더로 남아 있음), `/Library/LaunchAgents/com.initech.INISAFECrossWebEXSvc.plist`, `/Library/Internet Plug-Ins/npCrossWebEXPlugin.plugin`, `/Library/Internet Plug-Ins/npinilinecrosswebex.plugin`, 인증서 `Initech Root Authority - CrossWeb EX` |
+| AhnLab Safe Transaction (ASTx) | `/Applications/AhnLab`, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`, `/Library/Application Support/ahnlab`, `~/Library/Application Support/AhnLab`, 실행 중 프로세스 `astxAgent`와 `astxd`(아래 launchd 상세 참고), 인증서 `ASTxLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.astx.firewall.*` |
+| INISAFE CrossWeb EX (이니텍) | `/Applications/CrossWebEX`(빈 폴더로 남아 있음), `/Library/LaunchAgents/com.initech.INISAFECrossWebEXSvc.plist`(대상 앱이 지워져 깨진 심볼릭 링크로 남아 있음), `/Library/Internet Plug-Ins/npCrossWebEXPlugin.plugin`, `/Library/Internet Plug-Ins/npinilinecrosswebex.plugin`, 인증서 `Initech Root Authority - CrossWeb EX`와 이 CA가 발급한 `localhost` 인증서 |
 | IPinside (인터리젠) | `/Applications/IPinside.app`(데몬 실행 파일 `Contents/MacOS/NWSDaemon` 포함), `/Library/LaunchDaemons/com.interezen.nwsdaemon.plist`, 인증서 `INTEREZEN CA` |
 | SoftForum / AnySign 계열 | `/Applications/SoftForum`(빈 폴더로 남아 있음), 인증서 `Softforum Application Root Authority`, `Hancom Secure Root Authority`(한컴이 소프트포럼을 인수했음 — 연결 여부 확인 필요) |
+
+launchd 상세(구현 계획 작성 시 추가 확인, 2026-12-06):
+- `com.ahnlab.astxd.plist`의 Label은 `com.astx.firewall.Daemon`(system), `com.ahnlab.astxagent.plist`의 Label은 `com.astx.firewall.Agent`(사용자 세션)다. 파일 이름과 Label이 다르다.
+- 프로세스 목록의 `/tmp/astxd`는 실제 파일이 아니라 `/Applications/AhnLab/ASTx/astxd`가 실행 인자로 붙인 이름이다.
+- ASTx는 plist가 `/Applications/AhnLab/ASTx/tmp/` 안에 있는 system 서비스 `com.ahnlab.astx.astxUpdate`도 등록한다.
 
 인증서 상세(5.2.1 매칭 규칙의 근거):
 
@@ -158,8 +163,11 @@ root 셸 스크립트로 완전히 지울 수 없는 흔적이 있을 수 있다
 | `ASTxLocalCA` (O=AhnLab ASTx) | 2026-12-02 | 맥마다 생성. 시스템 전체 신뢰로 설정됨 |
 | `INTEREZEN CA` | 2026-11-25 | 맥마다 생성으로 추정 |
 | `Initech Root Authority - CrossWeb EX` | 2024-12-02 | 고정. SHA-1 `D7:E9:EC:DC:DD:80:92:E4:40:09:BB:94:63:9B:AC:AF:59:BB:2F:45` |
+| `localhost` (O=INITECH, OU=PKI_DEV) | 2024-12-02 | 위 Initech CA가 발급한 하위 인증서. SHA-1 `39:3E:15:05:9B:4C:27:14:F2:E8:57:3F:1D:9A:47:C4:5B:E8:7F:14`. issuer DN 일치로 함께 지운다 |
 | `Softforum Application Root Authority` | 2015-05-07 | 고정. SHA-1 `62:49:E1:6C:CB:A1:F2:07:70:CF:86:EF:C5:94:50:12:40:57:45:58` |
 | `Hancom Secure Root Authority` | 2016-04-19 | 고정. SHA-1 `05:7B:95:35:B8:C2:D1:65:D6:50:51:D0:12:28:CA:CA:4E:35:BC:36` |
+
+같은 시스템 키체인에 있는 자체 서명 `localhost` 인증서(CN=localhost만 있음)는 위 CA들과 무관하므로 그대로 둔다.
 
 "맥마다 생성"은 발급일이 설치일과 겹친다는 데서 나온 추정이다. 다른 맥 한 대에서 지문을 비교해 확정한다 [빌더].
 
@@ -195,7 +203,7 @@ root 셸 스크립트로 완전히 지울 수 없는 흔적이 있을 수 있다
 2. **ASTx 자기 보호.** 프로세스를 죽였을 때 다시 살아나거나 삭제를 막는지 확인한다.
 3. **서명 없는 앱에서 osascript 관리자 비밀번호 창이 정상 동작하는지.** quarantine 상태 포함.
 4. **백그라운드 항목(BTM) 기록.** plist를 지운 뒤 시스템 설정 → 로그인 항목에 흔적이 남는지 확인한다. 전체 초기화(`sfltool resetbtm`)는 다른 앱에도 영향을 주므로 쓰지 않는다.
-5. **시스템 키체인 인증서 삭제가 root 스크립트에서 추가 확인 없이 되는지.**
+5. **시스템 키체인 인증서 삭제가 root 스크립트에서 추가 확인 없이 되는지.** → 결과(2026-12-06): 인증서 삭제는 되지만 관리자 영역 신뢰 설정 제거는 root로 안 된다. macOS 확인 창이 필요하다. 3번은 터미널에서 정상, 4번은 기록이 남는다(재시동 후 재확인). 자세한 내용은 `docs/notes/2026-12-06-risk-spike.md`.
 
 ## 8. 이후 기능 (1차 이후)
 - 다시 설치되면 알림, 주기적 검사(메뉴 막대 상주).
