@@ -21,11 +21,13 @@ public enum SafetyGuard {
 
         guard path.hasPrefix("/") else { throw SafetyViolation.notAbsolute }
         if path.contains(where: { "*?[]".contains($0) }) { throw SafetyViolation.containsGlob }
-        if path.split(separator: "/", omittingEmptySubsequences: true).contains(where: { $0 == "." || $0 == ".." }) {
+        let components = path.split(separator: "/", omittingEmptySubsequences: true)
+        if components.contains(where: { $0 == "." || $0 == ".." }) {
             throw SafetyViolation.containsParentReference
         }
 
-        while path.count > 1 && path.hasSuffix("/") { path.removeLast() }
+        // 커널은 `a//b`를 `a/b`로 본다. 중복 `/`와 끝의 `/`를 없앤 경로로 모든 비교를 한다.
+        path = "/" + components.joined(separator: "/")
 
         let lower = path.lowercased()
         let homeLower = home.lowercased()
