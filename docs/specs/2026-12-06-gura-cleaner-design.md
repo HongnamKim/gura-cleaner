@@ -146,10 +146,15 @@ root 셸 스크립트로 완전히 지울 수 없는 흔적이 있을 수 있다
 
 | 프로그램 | 확인된 흔적 |
 |---|---|
-| AhnLab Safe Transaction (ASTx) | `/Applications/AhnLab`, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`, `/Library/Application Support/ahnlab`, `~/Library/Application Support/AhnLab`, 실행 중 프로세스 `astxAgent`와 `/tmp/astxd`, 인증서 `ASTxLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.astx.firewall.*` |
-| INISAFE CrossWeb EX (이니텍) | `/Applications/CrossWebEX`(빈 폴더로 남아 있음), `/Library/LaunchAgents/com.initech.INISAFECrossWebEXSvc.plist`, `/Library/Internet Plug-Ins/npCrossWebEXPlugin.plugin`, `/Library/Internet Plug-Ins/npinilinecrosswebex.plugin`, 인증서 `Initech Root Authority - CrossWeb EX` |
+| AhnLab Safe Transaction (ASTx) | `/Applications/AhnLab`, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`, `/Library/Application Support/ahnlab`, `~/Library/Application Support/AhnLab`, 실행 중 프로세스 `astxAgent`와 `astxd`(아래 launchd 상세 참고), 인증서 `ASTxLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.astx.firewall.*` |
+| INISAFE CrossWeb EX (이니텍) | `/Applications/CrossWebEX`(빈 폴더로 남아 있음), `/Library/LaunchAgents/com.initech.INISAFECrossWebEXSvc.plist`(대상 앱이 지워져 깨진 심볼릭 링크로 남아 있음), `/Library/Internet Plug-Ins/npCrossWebEXPlugin.plugin`, `/Library/Internet Plug-Ins/npinilinecrosswebex.plugin`, 인증서 `Initech Root Authority - CrossWeb EX` |
 | IPinside (인터리젠) | `/Applications/IPinside.app`(데몬 실행 파일 `Contents/MacOS/NWSDaemon` 포함), `/Library/LaunchDaemons/com.interezen.nwsdaemon.plist`, 인증서 `INTEREZEN CA` |
 | SoftForum / AnySign 계열 | `/Applications/SoftForum`(빈 폴더로 남아 있음), 인증서 `Softforum Application Root Authority`, `Hancom Secure Root Authority`(한컴이 소프트포럼을 인수했음 — 연결 여부 확인 필요) |
+
+launchd 상세(구현 계획 작성 시 추가 확인, 2026-12-06):
+- `com.ahnlab.astxd.plist`의 Label은 `com.astx.firewall.Daemon`(system), `com.ahnlab.astxagent.plist`의 Label은 `com.astx.firewall.Agent`(사용자 세션)다. 파일 이름과 Label이 다르다.
+- 프로세스 목록의 `/tmp/astxd`는 실제 파일이 아니라 `/Applications/AhnLab/ASTx/astxd`가 실행 인자로 붙인 이름이다.
+- ASTx는 plist가 `/Applications/AhnLab/ASTx/tmp/` 안에 있는 system 서비스 `com.ahnlab.astx.astxUpdate`도 등록한다.
 
 인증서 상세(5.2.1 매칭 규칙의 근거):
 
