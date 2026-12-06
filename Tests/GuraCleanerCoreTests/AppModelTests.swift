@@ -42,3 +42,12 @@ private let emptyReport = RemovalReport(programs: [])
     let m = AppModel(scan: { count.value += 1; return [] }, remove: { _ in reportA })
     await m.rescan(); await m.finishAndRescan(); #expect(count.value == 2); #expect(m.phase == .ready)
 }
+@Test @MainActor func cannotQuitWhileRemoving() async {
+    // 제거 중에 앱이 끝나면 관리자 암호 창의 osascript가 남아, 암호를 넣는 순간 root 스크립트가 실행된다.
+    let model = Box<AppModel?>(nil), quitDuringRemoval = Box<Bool?>(nil)
+    let m = AppModel(scan: { [resA] }, remove: { _ in quitDuringRemoval.value = await model.value?.canQuit; return reportA })
+    model.value = m
+    #expect(m.canQuit); await m.rescan(); #expect(m.canQuit)
+    m.requestRemoval(); #expect(m.canQuit)
+    await m.confirmRemoval(); #expect(quitDuringRemoval.value == false); #expect(m.canQuit)
+}

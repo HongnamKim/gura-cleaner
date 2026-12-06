@@ -24,6 +24,9 @@ public final class AppModel: ObservableObject {
 
     public var canRemove: Bool { phase == .ready && !selectedIDs.isEmpty }
 
+    /// 제거 중에는 앱을 끝내지 않는다. 앱이 끝나도 관리자 암호 창의 osascript는 남아서, 암호를 넣으면 root 스크립트를 실행한다.
+    public var canQuit: Bool { phase != .removing }
+
     /// 선택한 결과의 인증서 항목마다 관리자·사용자 신뢰 설정 개수를 더한다(macOS 확인 창 수).
     public var trustPromptCount: Int {
         selectedResults.flatMap(\.items).reduce(0) { sum, item in

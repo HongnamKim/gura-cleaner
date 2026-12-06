@@ -3,6 +3,9 @@ import SwiftUI
 import GuraCleanerCore
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// 창이 나타날 때 넣는다. 제거 중에는 ⌘Q·로그아웃 등으로 앱을 끝내지 않는다.
+    var model: AppModel?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // `swift run`으로 실행하면 번들이 없어 Dock과 메뉴 막대가 나타나지 않으므로 직접 설정한다.
         NSApp.setActivationPolicy(.regular)
@@ -10,6 +13,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        model?.canQuit == false ? .terminateCancel : .terminateNow
+    }
 }
 
 @main
@@ -41,6 +48,7 @@ struct GuraCleanerApp: App {
         Window(title, id: "main") {
             ContentView(model: model, title: title, home: home)
                 .frame(minWidth: 560, minHeight: 480)
+                .onAppear { appDelegate.model = model }
                 .task { await model.rescan() }
         }
         .commands {
