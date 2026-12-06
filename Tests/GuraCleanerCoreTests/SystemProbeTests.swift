@@ -17,3 +17,11 @@ import Foundation
 @Test func launchctlProbeFalseForUnknownLabel() {
     #expect(!LaunchctlProbe(uid: getuid()).isLoaded(LaunchdService(label: "io.github.hongnamkim.guracleaner.nonexistent", domain: .system, plistPath: nil)))
 }
+@Test func libprocListsFreshChildProcess() throws {
+    let child = Process()
+    child.executableURL = URL(fileURLWithPath: "/bin/sleep")
+    child.arguments = ["30"]
+    try child.run()
+    defer { child.terminate(); child.waitUntilExit() }
+    #expect(LibprocProcessLister().runningProcesses().contains(RunningProcess(pid: child.processIdentifier, executablePath: "/bin/sleep")))
+}

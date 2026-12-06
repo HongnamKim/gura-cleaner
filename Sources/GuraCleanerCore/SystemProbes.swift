@@ -38,14 +38,20 @@ public struct LibprocProcessLister: ProcessLister {
     public init() {}
 
     public func runningProcesses() -> [RunningProcess] {
-        let bytes = proc_listallpids(nil, 0)
-        guard bytes > 0 else { return [] }
-        var pids = [pid_t](repeating: 0, count: Int(bytes) / MemoryLayout<pid_t>.size + 64)
-        let filled = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
+        // proc_listallpids는 바이트 수가 아니라 PID 개수를 돌려준다. 여유를 두고, 버퍼가 가득 차면 키워서 다시 읽는다.
+        var capacity = Int(proc_listallpids(nil, 0)) * 2 + 64
+        var pids: [pid_t] = []
+        var filled = 0
+        while true {
+            pids = [pid_t](repeating: 0, count: capacity)
+            filled = Int(proc_listallpids(&pids, Int32(capacity * MemoryLayout<pid_t>.size)))
+            if filled < capacity { break }
+            capacity *= 2
+        }
         guard filled > 0 else { return [] }
         var result: [RunningProcess] = []
         var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
-        for pid in pids.prefix(Int(filled)) where pid > 0 {
+        for pid in pids.prefix(filled) where pid > 0 {
             let n = proc_pidpath(pid, &buffer, UInt32(buffer.count))
             guard n > 0 else { continue }   // 다른 사용자의 프로세스 등
             result.append(RunningProcess(pid: pid, executablePath: String(cString: buffer)))
