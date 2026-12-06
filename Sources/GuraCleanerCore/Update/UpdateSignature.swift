@@ -16,6 +16,6 @@ public enum UpdateSignature {
 }
 
 public enum UpdateKeys {
-    /// Task 3에서 실제 공개 키로 바꾼다. 그 전에는 빈 문자열이라 모든 업데이트가 거부된다(안전한 기본값).
-    public static let publicKey = ""
+    /// 소유자의 업데이트 서명 키(로그인 키체인)에 짝이 되는 공개 키. `swift scripts/update-key.swift public-key`의 출력과 같아야 한다.
+    public static let publicKey = "8WMSu0yFITIxTexb2OwA5+aRAvhf5/zuL1vL9+Lwno4="
 }
