@@ -36,3 +36,9 @@ let testCASHA1 = "0869576ACB5E14320312A2D74F8D39B00A9736D1"
     let result = CertificateMatching.findMatches(in: [leaf, ca], matchers: [.sha1("AA"), .selfSignedSubject(caDN)])
     #expect(result == [leaf, ca])
 }
+@Test func multiValuedRDNKeepsAllAttributesAndDoesNotMatchPartialDN() throws {
+    let cert = try CertificateInfo.parse(der: fixture("test-multirdn"), keychain: .system)
+    #expect(cert.subject.attributes.count == 4)
+    #expect(cert.subject.attributes.contains(DNAttribute(oid: "2.5.4.11", value: "Extra")))
+    #expect(!CertificateMatching.matches(cert, .selfSignedSubject(caDN)))
+}

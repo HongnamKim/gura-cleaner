@@ -13,22 +13,37 @@ extension CertificateInfo {
             throw CertificateError.invalidDER
         }
 
-        func name(_ oid: CFString) -> DistinguishedName {
-            let entries = values[oid as String]?[kSecPropertyKeyValue as String] as? [[String: Any]] ?? []
-            let attrs = entries.compactMap { entry -> DNAttribute? in
-                guard let label = entry[kSecPropertyKeyLabel as String] as? String,
-                      let value = entry[kSecPropertyKeyValue as String] as? String else { return nil }
-                return DNAttribute(oid: label, value: value)
+        func flatten(_ entries: [[String: Any]]) throws -> Set<DNAttribute> {
+            var attrs = Set<DNAttribute>()
+            for entry in entries {
+                if let type = entry[kSecPropertyKeyType as String] as? String, type == kSecPropertyTypeSection as String {
+                    guard let nested = entry[kSecPropertyKeyValue as String] as? [[String: Any]] else {
+                        throw CertificateError.invalidDER
+                    }
+                    attrs.formUnion(try flatten(nested))
+                } else if let label = entry[kSecPropertyKeyLabel as String] as? String,
+                          let value = entry[kSecPropertyKeyValue as String] as? String {
+                    attrs.insert(DNAttribute(oid: label, value: value))
+                } else {
+                    throw CertificateError.invalidDER
+                }
             }
-            return DistinguishedName(attributes: Set(attrs))
+            return attrs
+        }
+
+        func name(_ oid: CFString) throws -> DistinguishedName {
+            let entries = values[oid as String]?[kSecPropertyKeyValue as String] as? [[String: Any]] ?? []
+            let attrs = try flatten(entries)
+            guard !attrs.isEmpty else { throw CertificateError.invalidDER }
+            return DistinguishedName(attributes: attrs)
         }
 
         let notBefore = (values[kSecOIDX509V1ValidityNotBefore as String]?[kSecPropertyKeyValue as String] as? NSNumber)
             .map { Date(timeIntervalSinceReferenceDate: $0.doubleValue) }
         let sha1 = Insecure.SHA1.hash(data: der).map { String(format: "%02X", $0) }.joined()
 
-        return CertificateInfo(sha1: sha1, subject: name(kSecOIDX509V1SubjectName),
-                               issuer: name(kSecOIDX509V1IssuerName), notBefore: notBefore, der: der,
+        return CertificateInfo(sha1: sha1, subject: try name(kSecOIDX509V1SubjectName),
+                               issuer: try name(kSecOIDX509V1IssuerName), notBefore: notBefore, der: der,
                                keychain: keychain, adminTrusted: adminTrusted, userTrusted: userTrusted)
     }
 }
