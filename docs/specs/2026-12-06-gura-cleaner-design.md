@@ -163,6 +163,7 @@ A∗∗x 폴더 상세(공식 설치 파일 확인, 2026-12-07):
 - `Application Support` 폴더는 설치 뒤 A∗∗x 프로그램이 만든다. a∗∗xd·a∗∗xAgent·a∗∗xStatus에 적힌 경로는 `/Library/Application Support/Ah∗L∗b/A∗∗x`(로그, 피싱 방지 설정)와 사용자 홈의 `Library/Application Support/Ah∗L∗b/A∗∗x`뿐이다.
 - 같은 설치본의 안∗ 공용 보고 도구(Ah∗∗ep∗∗tLauncher, a∗n∗pt)에는 `/Library/Application Support/ah∗l∗b` 아래 `v∗m∗c`, `v∗∗s`, `v∗∗s`, `v∗∗5`, `epp`, `edr`, `E∗∗M`, `a∗∗ag∗nt` 등 다른 제품 폴더와 숨은 폴더 `.{0D02314D-EC55-4D53-95FD-41183118B518}`(공용 `common.air`)가 적혀 있다. 숨은 폴더도 공용으로 보고 지우지 않는다.
 - A∗∗x를 지운 뒤에는 비었을 수 있는 상위 폴더 `Ah∗L∗b`이 남는다. 다른 제품 것일 수 있어 그대로 둔다.
+- 설치 기록 ID: 하위 패키지 3개 `com.ah∗l∗b.a∗∗xagent.pkg`(LaunchAgent), `com.ah∗l∗b.a∗∗xd.pkg`(LaunchDaemon), `com.ah∗l∗b.a∗∗x.Ah∗L∗b.pkg`(앱 폴더). 이 맥에는 기록이 없었지만, 공식 설치 파일로 설치하면 남는다. 정확한 ID로만 찾고 지운다(`pkgutil --forget`).
 
 인증서 상세(5.2.1 매칭 규칙의 근거):
 

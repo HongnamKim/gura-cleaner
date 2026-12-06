@@ -28,7 +28,8 @@ public enum Catalog {
             certificates: [
                 .selfSignedSubject(DistinguishedName(cn: "ASTxLocalCA", o: "AhnLab ASTx")),
             ],
-            receiptIDs: []
+            // 공식 설치 파일 ASTx.pkg의 하위 패키지 ID(2026-12-07 확인).
+            receiptIDs: ["com.ahnlab.astxagent.pkg", "com.ahnlab.astxd.pkg", "com.ahnlab.astx.AhnLab.pkg"]
         ),
         SecurityProgram(
             id: "initech-crosswebex",
