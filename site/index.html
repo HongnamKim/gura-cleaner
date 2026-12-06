@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구라청소기 — 맥용 보안 프로그램 제거기</title>
+<meta name="description" content="국내 은행·공공기관 보안 프로그램(ASTx, CrossWeb EX, IPinside, AnySign 계열)을 맥에서 흔적까지 지우는 무료 앱">
+<style>
+  :root {
+    --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
+    --card: #ffffff; --accent: #0a66d8; --accent-fg: #ffffff; --warn-bg: #fff8e6; --warn-line: #f2d48a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111113; --fg: #f2f2f4; --muted: #a1a1a6; --line: #2c2c30;
+      --card: #1b1b1e; --accent: #4d9bff; --accent-fg: #0b0b0c; --warn-bg: #2a2416; --warn-line: #5c4a1f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    word-break: keep-all;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 64px 24px 48px; }
+  h1 { font-size: 40px; line-height: 1.2; margin: 0; letter-spacing: -0.02em; }
+  .subtitle { font-size: 20px; color: var(--muted); margin: 8px 0 24px; }
+  .lead { font-size: 18px; margin: 0 0 32px; }
+  .download { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 12px; }
+  .button {
+    display: inline-block; background: var(--accent); color: var(--accent-fg); text-decoration: none;
+    font-weight: 600; font-size: 17px; padding: 12px 24px; border-radius: 10px;
+  }
+  .button:hover { filter: brightness(1.08); }
+  .meta { color: var(--muted); font-size: 14px; }
+  .meta a { color: inherit; }
+  section { margin-top: 48px; }
+  h2 { font-size: 22px; margin: 0 0 12px; letter-spacing: -0.01em; }
+  ul, ol { padding-left: 22px; margin: 0; }
+  li { margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  th { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 14px 16px; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>구라청소기</h1>
+  <p class="subtitle">맥용 보안 프로그램 제거기</p>
+  <p class="lead">은행·공공기관 사이트가 설치한 보안 프로그램을 백그라운드 서비스, 브라우저 플러그인, 루트 인증서까지 한 번에 지웁니다.</p>
+
+  <div class="download">
+    <a class="button" id="download" href="https://github.com/HongnamKim/gura-cleaner/releases/latest">내려받기</a>
+    <span class="meta" id="release-meta">macOS 13 이상 · Apple Silicon·Intel</span>
+  </div>
+  <p class="meta">무료 · 오픈 소스 · <a href="https://github.com/HongnamKim/gura-cleaner">GitHub에서 코드 보기</a></p>
+
+  <section>
+    <h2>지원하는 프로그램</h2>
+    <table>
+      <tr><th>프로그램</th><th>회사</th></tr>
+      <tr><td>AhnLab Safe Transaction (ASTx)</td><td>안랩</td></tr>
+      <tr><td>INISAFE CrossWeb EX</td><td>이니텍</td></tr>
+      <tr><td>IPinside</td><td>인터리젠</td></tr>
+      <tr><td>SoftForum / AnySign 계열</td><td>한컴위드(구 소프트포럼)</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>설치 방법</h2>
+    <ol>
+      <li>위의 “내려받기”로 <code>GuraCleaner-&lt;버전&gt;.zip</code>을 받습니다.</li>
+      <li>압축을 풀고 <code>구라청소기.app</code>을 응용 프로그램 폴더로 옮깁니다.</li>
+      <li>처음 열면 경고가 뜹니다. 시스템 설정 → 개인정보 보호 및 보안으로 가서 아래쪽의 “그래도 열기”를 누른 뒤 앱을 다시 엽니다. 아직 애플 서명이 없어서 생기는 경고입니다.</li>
+      <li>목록에서 지울 프로그램을 고르고 “선택한 프로그램 제거”를 누릅니다. macOS 관리자 비밀번호를 한 번 묻습니다. 시스템이 신뢰하도록 설정된 인증서가 있으면, 그 전에 macOS 확인 창이 인증서마다 한 번씩 뜹니다.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>지우지 않는 것</h2>
+    <ul>
+      <li><strong>공동인증서(<code>~/Library/Preferences/NPKI</code>)는 절대 건드리지 않습니다.</strong></li>
+      <li>앱에 들어 있는 제거 목록의 정확한 경로만 지웁니다. 비슷해 보이는 파일을 추측해서 지우지 않습니다.</li>
+      <li>지울 대상은 인터넷에서 받아오지 않고, 앱에 들어 있는 목록으로만 정합니다.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>알아 둘 점</h2>
+    <div class="note">
+      <ul>
+        <li>은행 사이트에 다시 접속하면 보안 프로그램이 다시 설치될 수 있습니다. 그때 다시 지우면 됩니다.</li>
+        <li>Firefox 자체 인증서 저장소에 추가된 인증서는 지우지 않습니다. Safari와 Chrome은 macOS 키체인을 쓰므로 해당되지 않습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    구라청소기는 윈도우용 구라제거기에 대한 오마주이며, 원작자(BLUEnLIVE)와는 무관한 별개의 프로젝트입니다.<br>
+    <a href="https://github.com/HongnamKim/gura-cleaner">github.com/HongnamKim/gura-cleaner</a>
+  </footer>
+</main>
+<script>
+  // 최신 릴리스의 zip 주소와 버전을 가져온다. 실패하면 릴리스 페이지 링크를 그대로 둔다.
+  fetch("https://api.github.com/repos/HongnamKim/gura-cleaner/releases/latest")
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (release) {
+      var asset = (release.assets || []).find(function (a) { return /\.zip$/.test(a.name); });
+      if (!asset) return;
+      document.getElementById("download").href = asset.browser_download_url;
+      document.getElementById("download").textContent = "내려받기 (" + release.tag_name + ")";
+      var mb = (asset.size / 1048576).toFixed(1);
+      document.getElementById("release-meta").textContent =
+        release.tag_name + " · " + mb + " MB · macOS 13 이상 · Apple Silicon·Intel";
+    })
+    .catch(function () {});
+</script>
+</body>
+</html>
