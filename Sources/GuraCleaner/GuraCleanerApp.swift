@@ -38,7 +38,7 @@ struct GuraCleanerApp: App {
     }
 
     var body: some Scene {
-        WindowGroup(title) {
+        Window(title, id: "main") {
             ContentView(model: model, title: title, home: home)
                 .frame(minWidth: 560, minHeight: 480)
                 .task { await model.rescan() }
