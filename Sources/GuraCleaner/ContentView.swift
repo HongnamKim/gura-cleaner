@@ -8,12 +8,17 @@ extension AppModel {
 
 struct ContentView: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var updateModel: UpdateModel
+    let location: AppLocation
     let title: String
     let home: String
 
     var body: some View {
         VStack(spacing: 0) {
             header
+            if case .elsewhere = location {
+                MoveBanner(model: model, location: location)
+            }
             Divider()
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -40,6 +45,9 @@ struct ContentView: View {
                 Text("맥용 보안 프로그램 제거기").foregroundStyle(.secondary)
             }
             Spacer()
+            if location == .applications {
+                UpdateButton(updateModel: updateModel, model: model)
+            }
             Button("다시 검사") { Task { await model.rescan() } }
                 .disabled(model.isBusy)
         }
