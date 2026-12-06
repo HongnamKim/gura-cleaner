@@ -44,8 +44,16 @@ private func sign(_ data: Data, with key: Curve25519.Signing.PrivateKey) throws 
 }
 
 // Task 3에서 실제 공개 키를 넣으면 이 테스트는 지운다.
-@Test func placeholderKeyRejectsEverything() throws {
+@Test func shippedKeyRejectsOtherKeys() throws {
     let key = Curve25519.Signing.PrivateKey()
     let sig = try sign(sampleData, with: key)
     #expect(!UpdateSignature.isValid(sampleData, signature: sig, publicKey: UpdateKeys.publicKey))
+}
+
+@Test func shippedKeyIsARealKey() throws {
+    // 0으로 채운 키는 위조 서명을 받아들일 수 있으므로, 앱에 넣은 키가 진짜 32바이트 키인지 확인한다.
+    let raw = try #require(Data(base64Encoded: UpdateKeys.publicKey))
+    #expect(raw.count == 32)
+    #expect(raw.contains { $0 != 0 })
+    _ = try Curve25519.Signing.PublicKey(rawRepresentation: raw)
 }
