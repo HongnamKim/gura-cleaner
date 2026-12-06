@@ -12,6 +12,10 @@ func relaunch(at appURL: URL) {
         "sh", String(ProcessInfo.processInfo.processIdentifier), appURL.path,
     ]
     try? process.run()
+    // 창에 시트(업데이트 창)가 붙어 있으면 macOS가 종료를 취소하므로 먼저 닫는다.
+    for window in NSApp.windows {
+        if let sheet = window.attachedSheet { window.endSheet(sheet) }
+    }
     NSApp.terminate(nil)
 }
 
