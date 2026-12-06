@@ -43,7 +43,7 @@ private func sign(_ data: Data, with key: Curve25519.Signing.PrivateKey) throws 
     #expect(!UpdateSignature.isValid(sampleData, signature: short, publicKey: pub))
 }
 
-// Task 3에서 실제 공개 키를 넣으면 이 테스트는 지운다.
+// 앱에 넣은 실제 공개 키가 다른 키의 서명을 받아들이지 않는지 지킨다.
 @Test func shippedKeyRejectsOtherKeys() throws {
     let key = Curve25519.Signing.PrivateKey()
     let sig = try sign(sampleData, with: key)

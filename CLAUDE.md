@@ -14,7 +14,7 @@
 
 - 1차 버전 구현과 실제 맥 검증 완료(`docs/notes/2026-12-06-real-machine-verification.md`).
 - 0.2.0: 인앱 업데이트·DMG 설치(`docs/notes/2026-12-06-update-verification.md`). 서명 키와 릴리스 절차는 `docs/notes/update-signing-key.md`.
-- 남은 일: README 스크린샷, 목록 확장 계획.
+- 남은 일: 0.2.0 릴리스(병합 후), README 스크린샷, 목록 확장 계획.
 
 ## 안전 규칙 (예외 없음)
 
