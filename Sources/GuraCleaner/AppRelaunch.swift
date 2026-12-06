@@ -1,7 +1,8 @@
 import AppKit
 
 /// 지금 앱이 끝나기를 기다렸다가 appURL의 앱을 여는 셸을 띄우고 앱을 끝낸다.
-/// 셸 문장은 고정이고, PID와 경로는 위치 인자로만 넘긴다. 셸을 띄우지 못하면 앱을 그대로 둔다.
+/// 셸 문장은 고정이고, PID와 경로는 위치 인자로만 넘긴다.
+/// 셸을 띄우지 못해도 앱을 끝낸다. 새 앱은 이미 제자리에 있으므로(업데이트는 교체, 옮기기는 복사 완료) 사용자가 다시 열면 된다.
 @MainActor
 func relaunch(at appURL: URL) {
     let process = Process()
@@ -10,11 +11,7 @@ func relaunch(at appURL: URL) {
         "-c", #"while /bin/kill -0 "$1" 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open "$2""#,
         "sh", String(ProcessInfo.processInfo.processIdentifier), appURL.path,
     ]
-    do {
-        try process.run()
-    } catch {
-        return
-    }
+    try? process.run()
     NSApp.terminate(nil)
 }
 
