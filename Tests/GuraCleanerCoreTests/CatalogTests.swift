@@ -24,3 +24,11 @@ import Testing
     let astx = Catalog.programs[0]
     #expect(astx.launchdServices.map(\.label) == ["com.astx.firewall.Daemon", "com.astx.firewall.Agent", "com.ahnlab.astx.astxUpdate"])
 }
+
+@Test func everyCatalogValueIsASCII() {
+    // SafetyGuard의 대소문자 접기는 ASCII 이름을 기준으로 검증했다. 한국어 경로가 필요해지면 이 검사를 완화한다.
+    for p in Catalog.programs {
+        let values = p.paths + p.processPaths + p.launchdServices.map(\.label) + p.launchdServices.compactMap(\.plistPath)
+        for value in values { #expect(value.unicodeScalars.allSatisfy { $0.isASCII }, "\(value)") }
+    }
+}
