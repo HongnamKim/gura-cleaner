@@ -16,7 +16,9 @@ public enum CommandRunner {
         let errBox = Box2<Data>(Data())
         let group = DispatchGroup()
         group.enter()
-        DispatchQueue.global().async {
+        // 전역 큐(DispatchQueue.global)는 group.wait()로 기다리는 호출자들이 스레드를 모두 막으면 이 읽기가 돌지 못해 멈춘다.
+        // 전용 직렬 큐는 overcommit 루트 큐를 대상으로 해서 항상 스레드를 받는다.
+        DispatchQueue(label: "io.github.hongnamkim.guracleaner.command-runner.stderr").async {
             errBox.value = err.fileHandleForReading.readDataToEndOfFile()
             group.leave()
         }

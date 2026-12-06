@@ -6,9 +6,6 @@ import Testing
 private let bundleID = "io.github.hongnamkim.guracleaner"
 
 /// 테스트마다 새 임시 폴더를 쓴다. 끝나면 폴더를 지운다.
-/// 차례로 돌린다: 테스트마다 CommandRunner.run(ditto·codesign)으로 스레드를 막는데, 동시에 돌면 다른 스위트와 함께
-/// 협력 스레드를 모두 막아 CommandRunner의 stderr 읽기(DispatchQueue.global)가 돌지 못하고 멈춘다.
-@Suite(.serialized)
 final class UpdateInstallerTests {
     let root: URL
     let applications: URL
