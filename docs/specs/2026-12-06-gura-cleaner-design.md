@@ -146,10 +146,15 @@ root 셸 스크립트로 완전히 지울 수 없는 흔적이 있을 수 있다
 
 | 프로그램 | 확인된 흔적 |
 |---|---|
-| Ah∗L∗b Safe Transaction (A∗∗x) | `/Applications/Ah∗L∗b`, `/Library/LaunchDaemons/com.ah∗l∗b.a∗∗xd.plist`, `/Library/LaunchAgents/com.ah∗l∗b.a∗∗xagent.plist`, `/Library/Application Support/ah∗l∗b`, `~/Library/Application Support/Ah∗L∗b`, 실행 중 프로세스 `a∗∗xAgent`와 `/tmp/a∗∗xd`, 인증서 `A∗∗xLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.a∗∗x.firewall.*` |
-| IN∗S∗∗E C∗o∗s∗eb EX (이니∗) | `/Applications/C∗o∗s∗ebEX`(빈 폴더로 남아 있음), `/Library/LaunchAgents/com.in∗∗∗ch.IN∗S∗∗EC∗o∗s∗ebEXSvc.plist`, `/Library/Internet Plug-Ins/npC∗o∗s∗ebEXPlugin.plugin`, `/Library/Internet Plug-Ins/npi∗il∗∗ec∗o∗s∗ebex.plugin`, 인증서 `In∗∗∗ch Root Authority - C∗o∗s∗eb EX` |
+| Ah∗L∗b Safe Transaction (A∗∗x) | `/Applications/Ah∗L∗b`, `/Library/LaunchDaemons/com.ah∗l∗b.a∗∗xd.plist`, `/Library/LaunchAgents/com.ah∗l∗b.a∗∗xagent.plist`, `/Library/Application Support/ah∗l∗b`, `~/Library/Application Support/Ah∗L∗b`, 실행 중 프로세스 `a∗∗xAgent`와 `a∗∗xd`(아래 launchd 상세 참고), 인증서 `A∗∗xLocalCA`(시스템 전체 신뢰로 설정됨), 백그라운드 항목 `com.a∗∗x.firewall.*` |
+| IN∗S∗∗E C∗o∗s∗eb EX (이니∗) | `/Applications/C∗o∗s∗ebEX`(빈 폴더로 남아 있음), `/Library/LaunchAgents/com.in∗∗∗ch.IN∗S∗∗EC∗o∗s∗ebEXSvc.plist`(대상 앱이 지워져 깨진 심볼릭 링크로 남아 있음), `/Library/Internet Plug-Ins/npC∗o∗s∗ebEXPlugin.plugin`, `/Library/Internet Plug-Ins/npi∗il∗∗ec∗o∗s∗ebex.plugin`, 인증서 `In∗∗∗ch Root Authority - C∗o∗s∗eb EX` |
 | IPin∗∗∗e (인∗∗젠) | `/Applications/IPin∗∗∗e.app`(데몬 실행 파일 `Contents/MacOS/N∗∗Daemon` 포함), `/Library/LaunchDaemons/com.i∗∗∗re∗en.n∗∗daemon.plist`, 인증서 `I∗∗∗RE∗EN CA` |
 | So∗t∗∗∗um / An∗S∗∗n 계열 | `/Applications/So∗t∗∗∗um`(빈 폴더로 남아 있음), 인증서 `So∗t∗∗∗um Application Root Authority`, `H∗n∗om Secure Root Authority`(한∗이 소프∗∗럼을 인수했음 — 연결 여부 확인 필요) |
+
+launchd 상세(구현 계획 작성 시 추가 확인, 2026-12-06):
+- `com.ah∗l∗b.a∗∗xd.plist`의 Label은 `com.a∗∗x.firewall.Daemon`(system), `com.ah∗l∗b.a∗∗xagent.plist`의 Label은 `com.a∗∗x.firewall.Agent`(사용자 세션)다. 파일 이름과 Label이 다르다.
+- 프로세스 목록의 `/tmp/a∗∗xd`는 실제 파일이 아니라 `/Applications/Ah∗L∗b/A∗∗x/a∗∗xd`가 실행 인자로 붙인 이름이다.
+- A∗∗x는 plist가 `/Applications/Ah∗L∗b/A∗∗x/tmp/` 안에 있는 system 서비스 `com.ah∗l∗b.a∗∗x.a∗∗xUpdate`도 등록한다.
 
 인증서 상세(5.2.1 매칭 규칙의 근거):
 
