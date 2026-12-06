@@ -28,6 +28,35 @@ if git rev-parse -q --verify "refs/tags/v$NEW_VERSION" >/dev/null; then
 fi
 [[ -z "${UPDATE_REPO_OVERRIDE:-}" ]] || fail "UPDATE_REPO_OVERRIDE가 설정되어 있습니다. 정식 릴리스는 기본 저장소로만 만듭니다"
 
+# 태그가 빌드한 커밋을 가리키도록 GitHub 쪽 상태도 확인한다.
+ORIGIN_URL="$(git remote get-url origin)" || fail "origin 원격을 찾지 못했습니다"
+case "$ORIGIN_URL" in
+  "https://github.com/$UPDATE_REPO" | "https://github.com/$UPDATE_REPO.git" | \
+    "git@github.com:$UPDATE_REPO" | "git@github.com:$UPDATE_REPO.git" | \
+    "ssh://git@github.com/$UPDATE_REPO" | "ssh://git@github.com/$UPDATE_REPO.git") ;;
+  *) fail "origin($ORIGIN_URL)이 업데이트 저장소($UPDATE_REPO)가 아닙니다" ;;
+esac
+git fetch origin main --tags || fail "GitHub에서 main과 태그를 가져오지 못했습니다"
+HEAD_COMMIT="$(git rev-parse HEAD)"
+[[ "$HEAD_COMMIT" == "$(git rev-parse origin/main)" ]] ||
+  fail "로컬 main과 GitHub의 main이 다릅니다. 밀어 올리거나 받아 온 뒤 다시 실행하세요"
+# --exit-code: 있으면 0, 없으면 2. 그 밖의 값(연결 실패 등)도 멈춘다.
+rc=0
+git ls-remote --exit-code --tags origin "refs/tags/v$NEW_VERSION" >/dev/null || rc=$?
+if ((rc == 0)); then
+  fail "GitHub에 태그 v$NEW_VERSION이 이미 있습니다"
+elif ((rc != 2)); then
+  fail "GitHub의 태그를 확인하지 못했습니다(종료 코드 $rc)"
+fi
+
+# 설치된 앱이 믿는 공개 키(코드 상수)와 서명할 키체인의 키가 같아야 한다.
+APP_KEY="$(sed -n 's/^[[:space:]]*public static let publicKey = "\([^"]*\)"[[:space:]]*$/\1/p' \
+  Sources/GuraCleanerCore/Update/UpdateSignature.swift)"
+[[ -n "$APP_KEY" ]] || fail "앱의 공개 키(UpdateKeys.publicKey)가 비어 있습니다. 실제 공개 키를 넣은 뒤 릴리스하세요"
+KEYCHAIN_KEY="$(swift scripts/update-key.swift public-key)" || fail "키체인에서 공개 키를 읽지 못했습니다"
+[[ "$APP_KEY" == "$KEYCHAIN_KEY" ]] ||
+  fail "앱의 공개 키(UpdateKeys.publicKey)와 키체인 서명 키의 공개 키가 다릅니다"
+
 ZIP="build/GuraCleaner-$NEW_VERSION.zip"
 DMG="build/GuraCleaner-$NEW_VERSION.dmg"
 
@@ -35,4 +64,4 @@ scripts/build-app.sh
 swift scripts/update-key.swift sign "$ZIP"
 swift scripts/update-key.swift verify "$ZIP"
 gh release create "v$NEW_VERSION" "$DMG" "$ZIP" "$ZIP.sig" \
-  --target main --title "구라청소기 $NEW_VERSION" --notes-file "$NOTES"
+  --repo "$UPDATE_REPO" --target "$HEAD_COMMIT" --title "구라청소기 $NEW_VERSION" --notes-file "$NOTES"
