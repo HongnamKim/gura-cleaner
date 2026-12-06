@@ -95,17 +95,27 @@ public final class RemovalService: Sendable {
             }.first
             if let reason { failed.append(FailedItem(item: item, reason: reason.isEmpty ? "알 수 없는 오류" : reason)) }
         }
+        // 계획한 항목이 다시 검사에서 나오면 계획한 항목으로 한 번만 넣는다.
+        for item in result.items where !failed.contains(where: { $0.item == item })
+            && remaining.contains(where: { isSameItem($0, item) }) {
+            failed.append(FailedItem(item: item, reason: "삭제 후에도 남아 있음"))
+        }
+        // 계획한 항목과 맞지 않는 것(예: 처음 검사 뒤에 뜬 프로세스)은 다시 검사한 그대로 넣는다.
         for item in remaining where !failed.contains(where: { isSameItem($0.item, item) }) {
             failed.append(FailedItem(item: item, reason: "삭제 후에도 남아 있음"))
         }
-        // 다시 검사에서 찾은 항목은 위에서 모두 failed에 넣었다.
-        let removed = result.items.filter { item in !failed.contains { isSameItem($0.item, item) } }
+        // 다시 검사에서 나온 계획 항목은 위에서 모두 failed에 넣었다.
+        let removed = result.items.filter { item in !failed.contains { $0.item == item } }
         return ProgramReport(program: result.program, removed: removed, failed: failed)
     }
 }
 
-/// 다시 검사한 항목과 같은 것인지 본다. 인증서는 신뢰 설정을 지우면 신뢰 값이 바뀌므로 지문과 키체인으로 비교한다.
+/// 다시 검사한 항목과 같은 것인지 본다. 인증서는 신뢰 설정을 지우면 신뢰 값이 바뀌므로 지문과 키체인으로,
+/// 프로세스는 다시 실행되면 PID가 바뀌므로 실행 파일 경로로 비교한다.
 private func isSameItem(_ a: FoundItem, _ b: FoundItem) -> Bool {
-    if case .certificate(let x) = a, case .certificate(let y) = b { return x.sha1 == y.sha1 && x.keychain == y.keychain }
-    return a == b
+    switch (a, b) {
+    case let (.certificate(x), .certificate(y)): return x.sha1 == y.sha1 && x.keychain == y.keychain
+    case let (.process(x), .process(y)): return x.executablePath == y.executablePath
+    default: return a == b
+    }
 }
