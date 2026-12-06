@@ -17,12 +17,13 @@ public enum Catalog {
                 "/Applications/AhnLab/ASTx/astxd",
                 "/Applications/AhnLab/ASTx/astxAgent.app/Contents/MacOS/astxAgent",
             ],
+            // 상위 AhnLab 폴더는 V3·EPP 등 다른 안랩 제품과 함께 쓰므로 ASTx 하위 폴더만 지운다.
             paths: [
-                "/Applications/AhnLab",
+                "/Applications/AhnLab/ASTx",
                 "/Library/LaunchDaemons/com.ahnlab.astxd.plist",
                 "/Library/LaunchAgents/com.ahnlab.astxagent.plist",
-                "/Library/Application Support/ahnlab",
-                "~/Library/Application Support/AhnLab",
+                "/Library/Application Support/AhnLab/ASTx",
+                "~/Library/Application Support/AhnLab/ASTx",
             ],
             certificates: [
                 .selfSignedSubject(DistinguishedName(cn: "ASTxLocalCA", o: "AhnLab ASTx")),
