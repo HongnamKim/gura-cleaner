@@ -7,7 +7,8 @@ import Testing
     let ids = Catalog.programs.map(\.id)
     #expect(ids == ["ahnlab-astx", "initech-crosswebex", "interezen-ipinside", "softforum-anysign",
                     "wizvera-veraport", "wizvera-delfino", "raon-touchen-nxkey", "raon-touchenex", "iniline-crossex-service",
-                    "inca-nprotect", "markany-masafeviewer"])
+                    "inca-nprotect", "markany-masafeviewer", "dreamsecurity-magicline4nx",
+                    "raonwiz-raonk", "ahnlab-aos-firewall"])
     #expect(Set(ids).count == ids.count)
 }
 

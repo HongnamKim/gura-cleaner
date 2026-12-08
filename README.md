@@ -40,8 +40,11 @@
 | To∗∗∗En n∗K∗y (To∗∗∗En EX, Cro∗∗∗X Service 포함) | 라∗시∗어 |
 | nP∗o∗e∗t Online Security V1 | 잉∗인터넷 |
 | M∗Sa∗eViewer | 마∗∗니 |
+| Mag∗∗∗i∗e4NX | 드림시∗∗티 |
+| R∗∗N K | 라∗∗즈 |
+| Ah∗L∗b Online Security 방화벽 | 안∗ |
 
-프로그램마다 무엇을 지우고 무엇을 남기는지는 [삭제 범위](docs/removal-scope.md)에 모두 적어 두었습니다. Mag∗∗∗i∗e4NX, To∗∗∗En n∗∗eb 등은 조사한 뒤 추가할 예정입니다.
+프로그램마다 무엇을 지우고 무엇을 남기는지는 [삭제 범위](docs/removal-scope.md)에 모두 적어 두었습니다. To∗∗∗En n∗∗eb, Xec∗∗eWeb 등은 조사한 뒤 추가할 예정입니다.
 
 ## 지우지 않는 것
 

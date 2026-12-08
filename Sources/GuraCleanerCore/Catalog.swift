@@ -77,9 +77,13 @@ public enum Catalog {
             name: "IPinside",
             vendor: "인터리젠",
             summary: "접속 단말 정보 수집(부정 거래 방지)",
+            // 설치 파일(홈택스 NWS_IPinsideAgent.pkg)은 2026-12-08 가상 맥에서 실측했다.
+            // com.nwsdeamond.launchd는 예전 데몬이다. 설치 전 스크립트가 이 이름으로 내리고 지운다.
             launchdServices: [
                 LaunchdService(label: "com.interezen.nwsdaemon", domain: .system,
                                plistPath: "/Library/LaunchDaemons/com.interezen.nwsdaemon.plist"),
+                LaunchdService(label: "com.nwsdeamond.launchd", domain: .system,
+                               plistPath: "/Library/LaunchDaemons/com.nwsdeamond.launchd.plist"),
             ],
             processPaths: [
                 "/Applications/IPinside.app/Contents/MacOS/NWSDaemon",
@@ -88,15 +92,20 @@ public enum Catalog {
             paths: [
                 "/Applications/IPinside.app",
                 "/Library/LaunchDaemons/com.interezen.nwsdaemon.plist",
+                "/Library/LaunchDaemons/com.nwsdeamond.launchd.plist",
             ],
             certificates: [
+                // 설치 후 스크립트가 openssl로 새로 만든다(825일).
                 .selfSignedSubject(DistinguishedName(cn: "INTEREZEN CA", o: "INTEREZEN", ou: "INTEREZEN",
                                                      l: "SEOUL", st: "SEOUL", c: "KR",
                                                      email: "HJKIM@INTEREZEN.CO.KR")),
+                // 설치 후 스크립트가 지문으로 지우는 예전 인증서: 127.0.0.1 인증서와 3.0.0.19의 CA.
+                .sha1("7A852FB3EC54541E4378F3B18DC96BA2FAE08065"),
+                .sha1("5EB9DDE604DDAC82CE7E1EB55099FE7C3FC7737D"),
             ],
-            receiptIDs: [],
-            // IPinside LWS 포트. 2026-12-06 제거 후에도 개발 맥의 프록시 예외에 남아 있었다(설치 파일은 아직 측정 못 함).
-            proxyBypassEntries: [ProxyBypassEntry("127.0.0.1:21300")]
+            receiptIDs: ["com.interezen.IPinside"],
+            // 설치 후 스크립트가 모든 네트워크 서비스에 두 값을 넣는다.
+            proxyBypassEntries: [ProxyBypassEntry("127.0.0.1:21300"), ProxyBypassEntry("127.0.0.1:21400")]
         ),
         SecurityProgram(
             id: "softforum-anysign",
@@ -329,6 +338,92 @@ public enum Catalog {
             notice: "설치할 때 기본 앱 설정 파일(~/Library/Preferences/com.apple.LaunchServices/"
                 + "com.apple.launchservices.secure.plist)에 .mdm2 파일을 여는 앱을 넣고, 이 파일 권한을 777(누구나 쓰기)로 바꿉니다. "
                 + "보통 권한은 644입니다. 사용자 설정 파일이라 구라청소기는 손대지 않습니다."
+        ),
+        SecurityProgram(
+            id: "dreamsecurity-magicline4nx",
+            name: "MagicLine4NX",
+            vendor: "드림시큐리티",
+            summary: "공동인증서 로그인·전자서명(홈택스·나라장터)",
+            // 설치 파일(홈택스 MagicLine4NX.pkg)은 2026-12-08 가상 맥에서 실측했다. plist는 앱 안의 plist를 가리키는 심볼릭 링크다.
+            // NTSMagicLineNP는 예전 홈택스판이다. 설치 전 스크립트가 이 앱과 plist를 지운다.
+            launchdServices: [
+                LaunchdService(label: "com.dreamsecurity.MagicLine4NX", domain: .user,
+                               plistPath: "/Library/LaunchAgents/com.dreamsecurity.MagicLine4NX.plist"),
+                LaunchdService(label: "com.dreamsecurity.NTSMagicLineNP", domain: .user,
+                               plistPath: "/Library/LaunchAgents/com.dreamsecurity.NTSMagicLineNP.plist"),
+            ],
+            processPaths: ["/Applications/MagicLine4NX/MagicLine4NX.app/Contents/MacOS/MagicLine4NX"],
+            paths: [
+                "/Applications/MagicLine4NX",
+                "/Library/LaunchAgents/com.dreamsecurity.MagicLine4NX.plist",
+                "/Applications/NTSMagicLineNP.app",
+                "/Library/LaunchAgents/com.dreamsecurity.NTSMagicLineNP.plist",
+            ],
+            // Dreamsecurity ROOT CA. 설치 파일에 든 고정 인증서다.
+            certificates: [.sha1("0BAFEC00CC085C92F94FD1F2DECA2374C72EFFDA")],
+            receiptIDs: ["com.dreamsecurity.MagicLine4NX"]
+        ),
+        SecurityProgram(
+            id: "raonwiz-raonk",
+            name: "RAON K",
+            vendor: "라온위즈",
+            summary: "대용량 파일 올리기(홈택스·나라장터)",
+            // 설치 파일(홈택스 raonk-2018.pkg)은 2026-12-08 가상 맥에서 실측했다. plist는 앱 안의 plist를 가리키는 심볼릭 링크다.
+            launchdServices: [
+                LaunchdService(label: "com.raonwiz.raonk", domain: .user,
+                               plistPath: "/Library/LaunchAgents/com.raonwiz.raonk.plist"),
+            ],
+            processPaths: ["/Applications/raonk/raonk.app/Contents/MacOS/raonk"],
+            paths: ["/Applications/raonk", "/Library/LaunchAgents/com.raonwiz.raonk.plist"],
+            // RAON K CA. 앱 안의 raonca.crt를 그대로 넣는 고정 인증서다(2017-07-11 ~ 2027-07-09).
+            certificates: [.sha1("31CB54CD746ADECEEABDBE304FBD7166811C9246")],
+            // 설치 파일 도구의 예시 ID를 그대로 쓴 것이지만, 이 제품의 예전 이름(K Upload)이 붙어 있다.
+            receiptIDs: ["com.mygreatcompany.pkg.kuploadrelease"],
+            // 설치 후 스크립트가 이더넷 주소가 있는 네트워크 서비스마다 넣는 값(스크립트에는 57337이 두 번 들어 있다).
+            proxyBypassEntries: ["127.0.0.1:47317", "127.0.0.1:47337", "127.0.0.1:47139", "127.0.0.1:47159",
+                                 "127.0.0.1:57317", "127.0.0.1:57337", "127.0.0.1:57318", "127.0.0.1:57419",
+                                 "127.0.0.1:57439"].map { ProxyBypassEntry($0) }
+        ),
+        SecurityProgram(
+            id: "ahnlab-aos-firewall",
+            name: "AhnLab Online Security 방화벽",
+            vendor: "안랩",
+            summary: "개인 방화벽(예전 증권·보험 사이트)",
+            // 설치 파일(aosfirewall.dmg, 2017-08 서명)은 2026-12-08 가상 맥에서 실측했다.
+            launchdServices: [
+                LaunchdService(label: "com.aos.firewalld", domain: .system,
+                               plistPath: "/Library/LaunchDaemons/com.aos.firewalld.plist"),
+                LaunchdService(label: "com.aos.firewallAgent", domain: .user,
+                               plistPath: "/Library/LaunchAgents/com.aos.firewallAgent.plist"),
+                // 설치 후 스크립트가 `sudo -u $USER launchctl load`로 올린다. 명령줄 설치에서는 $USER가 root라
+                // 재시동 전까지 시스템 영역에 올라가 있다(가상 맥 제거 검증에서 확인). 그래서 시스템 영역에서도 내린다.
+                LaunchdService(label: "com.aos.firewallAgent", domain: .system,
+                               plistPath: "/Library/LaunchAgents/com.aos.firewallAgent.plist"),
+            ],
+            processPaths: [
+                "/Applications/AhnLab/ASP/Firewall/ahnlabfwd",
+                "/Applications/AhnLab/ASP/Firewall/ahnlabfwAgent",
+            ],
+            // 상위 AhnLab·ASP 폴더는 남긴다(제작사 제거 앱과 같다). 사용자 홈의 두 경로는 제작사 제거 앱이 지우는 경로다.
+            // 로그 두 파일은 데몬 plist의 표준 출력·오류 경로다.
+            paths: [
+                "/Applications/AhnLab/ASP/Firewall",
+                "/Library/Internet Plug-Ins/npaosmgr.plugin",
+                "/Library/LaunchDaemons/com.aos.firewalld.plist",
+                "/Library/LaunchAgents/com.aos.firewallAgent.plist",
+                "~/Library/Application Support/AhnLab/ASP/Firewall",
+                "~/Library/Preferences/com.ahnlab.firewallStatus.plist",
+                "/private/var/log/aos.log",
+                "/private/var/log/aoserr.log",
+            ],
+            certificates: [],
+            receiptIDs: [
+                "com.ahnlab.firewall.ahnlabFirewall.com.aos.firewallAgent.pkg",
+                "com.ahnlab.firewall.ahnlabFirewall.com.aos.firewalld.pkg",
+                "com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.AhnLab.pkg",
+                "com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.npaosmgr.pkg",
+                "com.ahnlab.firewall.aosFirewall.integrity.pkg",
+            ]
         ),
     ]
 }

@@ -17,7 +17,9 @@
 - 0.2.0: 인앱 업데이트·DMG 설치(`docs/notes/2026-12-06-update-verification.md`). 서명 키와 릴리스 절차는 `docs/notes/update-signing-key.md`.
 - 2026-12-08 가상 맥 실측(`docs/notes/2026-12-08-vm-measurement.md`) 반영: C∗o∗s∗eb EX·An∗S∗∗n 목록 보강, 발급 인증서 서명 검증, 방화벽·프록시 예외 정리.
 - 2026-12-08 실측한 5개 제품 목록 추가: V∗∗ap∗rt G3, Wi∗∗N-Del∗∗∗o G3, To∗∗∗En n∗K∗y(To∗∗∗En EX·Cro∗∗∗X Service는 별도 항목), nP∗o∗e∗t Online Security V1, M∗Sa∗eViewer. 되돌릴 수 없는 설치 변경은 화면 안내만 한다. 가상 맥 검증 완료(실측 노트 12장).
-- 남은 일: 0.2.0 릴리스(병합 후), README 스크린샷, 미측정 제품(Mag∗∗∗i∗e4NX, To∗∗∗En n∗∗eb 등) 실측과 목록 확장.
+- 0.3.0 릴리스(2026-12-08): 위 두 작업(방화벽·프록시 정리, 5개 제품)을 담았다.
+- 목록 확장(feat/list-expansion-2): 홈∗스·K∗손보 설치 파일 실측으로 Mag∗∗∗i∗e4NX, R∗∗N K, Ah∗L∗b Online Security 방화벽을 추가하고 IPin∗∗∗e를 보강했다(`docs/notes/2026-12-08-vm-measurement/h∗m∗∗ax-batch.md`). 가상 맥 제거 검증 완료(검증 노트 묶음 10).
+- 남은 일: README 스크린샷, 설치 파일을 못 구한 제품(To∗∗∗En n∗∗eb, Xec∗∗eWeb 등).
 
 ## 안전 규칙 (예외 없음)
 

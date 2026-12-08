@@ -221,3 +221,32 @@ launchd: com.r∗∗n.to∗∗∗en.n∗k∗y(system), com.r∗∗n.agent.to∗�
 /Applications/M∗Sa∗eViewer.app, /Applications/M∗∗∗ro∗er.app, 영수증 com.m∗∗ka∗y.pkg.M∗Sa∗eViewer → 없음
 LaunchServices secure.plist: -rwxrwxrwx (그대로, 안내만)
 ```
+
+## 묶음 10: 홈∗스·K∗손보 설치 파일 4개 제품 (2026-12-08 15:00~15:07)
+
+스크립트 `tools/gui-session8.sh`. 앱 0.3.0 + 목록 확장(유니버설, 임시 서명). gg-r∗∗nk(R∗∗N K 설치 후 재시동)를 복제하고
+IPin∗∗∗e, Mag∗∗∗i∗e4NX, AO∗ 방화벽을 SSH `sudo installer`로 더 설치한 뒤(재시동 없음) 네 제품을 골라 지웠다.
+
+### gg-verify-h∗m∗∗ax 지우기 전 → 뒤
+
+```
+인증서(시스템): R∗∗N K CA 31CB54CD…, I∗∗∗RE∗EN CA 6DAC64CC…(설치 때 생성), D∗∗∗mse∗urity ROOT CA 0BAFEC00… → 모두 없음
+영수증 8개(i∗∗∗re∗en.IPin∗∗∗e, d∗∗∗mse∗urity.Mag∗∗∗i∗e4NX, mygreatcompany.pkg.k∗p∗∗adrelease, ah∗l∗b.firewall.* 5개) → 없음
+launchd: com.i∗∗∗re∗en.n∗∗daemon, com.ao∗.firewalld(system), com.r∗∗nwiz.r∗∗nk, com.d∗∗∗mse∗urity.Mag∗∗∗i∗e4NX(gui) → 없음
+프록시(Ethernet): *.local, 169.254/16, R∗∗N K 10개(57337 중복), 127.0.0.1:21300, 127.0.0.1:21400 → *.local, 169.254/16
+경로 12개 → 모두 없음. 남아야 함: /Applications/Ah∗L∗b, /Applications/Ah∗L∗b/ASP → 있음
+남음: launchd 설정 "com.d∗∗∗mse∗urity.Mag∗∗∗i∗e4NX" => enabled (설치 스크립트의 load -w)
+```
+
+**문제 하나:** `com.ao∗.firewallAgent`가 시스템 영역에 남아 지워진 실행 파일로 다시 떠 있었다(PID 3102, root, 마지막 종료 -15).
+설치 후 스크립트가 `sudo -u $USER launchctl load /Library/LaunchAgents/com.ao∗.firewallAgent.plist`로 올리는데,
+명령줄 설치에서는 `$USER`가 root라 시스템 영역에 올라간다. 목록은 사용자 영역(`gui/501`)에서만 내렸고,
+프로세스를 끄자 launchd가 KeepAlive로 다시 띄웠다. 재시동하면 plist가 없어 사라진다.
+
+고침: 목록에 같은 레이블을 시스템 영역으로도 넣었다. 루트 스크립트와 같은 `bootout`·`killexact` 함수로 SSH에서 확인했다.
+
+```
+gg-ao∗(재시동 뒤, 사용자 영역):     전 system=0 gui=1 → bootout gui/501, system 모두 0 → 후 0/0, 프로세스 없음
+gg-ao∗-sys(명령줄 설치 직후, 시스템 영역): 전 system=1 gui=0 → bootout 모두 0 → 10초 뒤 0/0, 프로세스 없음
+```
+
