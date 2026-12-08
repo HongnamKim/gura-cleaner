@@ -186,3 +186,25 @@ private func pathResult(_ p: String) -> ScanResult {
         rescan: { _ in [ScanResult(program: r.program, items: [p999])] }).remove([r])
     #expect(back.programs[0].removed.isEmpty); #expect(back.programs[0].failed.map(\.item) == [p999])
 }
+
+// root 홈처럼 사용자 권한으로 볼 수 없는 위치는 다시 검사해도 판단할 수 없으므로, 그 단계의 결과로만 판단한다.
+@Test func uncheckedPathIsJudgedByItsStepOnly() async throws {
+    let unchecked = FoundItem.uncheckedPath("/private/var/root/.AnySign4PC")
+    let program = Catalog.programs[3]
+    let r = ScanResult(program: program, items: [.path("/Applications/SoftForum"), unchecked])
+    let svc = service(admin: FakeRunner(), user: FakeRunner(),
+                      rescan: { _ in [ScanResult(program: program, items: [.path("/Applications/SoftForum"), unchecked])] })
+    let report = try await svc.remove([r])
+    #expect(report.programs[0].removed == [unchecked])
+    #expect(report.programs[0].failed.map(\.item) == [.path("/Applications/SoftForum")])
+}
+// 프록시 항목은 다시 검사하면 목록 전체(currentExceptions)가 바뀌어 있다. 서비스와 값으로 같은 항목인지 본다.
+@Test func remainingProxyEntryIsReportedOnceAsFailed() async throws {
+    let before = FoundItem.proxyBypass(ProxyBypassFinding(service: "Wi-Fi", entry: "lx.astxsvc.com", currentExceptions: ["lx.astxsvc.com"]))
+    let after = FoundItem.proxyBypass(ProxyBypassFinding(service: "Wi-Fi", entry: "lx.astxsvc.com", currentExceptions: ["*.local", "lx.astxsvc.com"]))
+    let program = Catalog.programs[0]
+    let svc = service(admin: FakeRunner(), user: FakeRunner(), rescan: { _ in [ScanResult(program: program, items: [after])] })
+    let report = try await svc.remove([ScanResult(program: program, items: [before])])
+    #expect(report.programs[0].removed.isEmpty)
+    #expect(report.programs[0].failed.map(\.item) == [after])
+}
