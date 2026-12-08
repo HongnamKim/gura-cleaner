@@ -326,3 +326,38 @@ launchd gui/501/com.w∗z∗∗ra.v∗∗ap∗rt, 프로세스, 127.0.0.1:16105 
 ```
 - 관리자 신뢰는 SSH 설치라 처음부터 없었다
 - 제거 전후 기록 비교에서 바뀐 것은 위 항목과 애플 쪽 정리(XProtect, 진단 기록)뿐이다
+
+## 묶음 23: K∗yS∗a∗p Biz (2026-12-09 00:58~01:01)
+
+스크립트 `tools/gui-session11.sh`. 앱 0.6.0 + K∗yS∗a∗p Biz 항목(arm64, 임시 서명). gg-ks∗∗z(우∗카드 2.2 SSH 설치 후 재시동, `web-sweep.md` 묶음 22)를
+복제하고 국∗연금 EDI 2.1을 SSH로 더 설치한 뒤, 소유자가 K∗yS∗a∗p Biz, To∗∗∗En EX, Cro∗∗∗X Service를 골라 지우고 비밀번호를 입력했다.
+2.1을 덧설치하면 같은 설치 기록 ID(`com.r∗∗nsecure.KS∗∗z`)의 업그레이드로 처리되어 `K∗yS∗a∗p biz v2.2` 폴더가 먼저 지워진다. 그래서 이 묶음은 2.1 폴더로 확인했다.
+
+```
+경로: K∗yS∗a∗p Biz 4개(/Applications/K∗yS∗a∗p biz v2.1, r∗∗nsecure/biz, /Library/Frameworks/KS∗∗zApp.framework, Cro∗∗∗X/to∗∗∗enex/biz.json),
+      To∗∗∗En EX 5개, Cro∗∗∗X Service 3개 → 모두 없음
+인증서(시스템): i∗iL∗∗E Cro∗∗∗X RootCA2 DC2F16A0… → 없음
+설치 기록: com.r∗∗nsecure.KS∗∗z → 없음
+launchd gui/501/kr.co.i∗il∗∗e.cro∗∗∗x-service, 프로세스 Cro∗∗∗XService ×2 → 모두 없음
+남아야 함: /Library/Application Support/r∗∗nsecure, /Applications/Cro∗∗∗X, /Library/Application Support/i∗iL∗∗E/Cro∗∗∗X,
+          NativeMessagingHosts/com.apple.passwordmanager.json → 모두 있음
+```
+- 제거 전후 기록 비교에서 바뀐 것은 위 항목, 구라청소기 자체 파일(앱·설정), 애플 쪽 정리(IdentityServices)뿐이다
+
+## 묶음 25: To∗∗∗En nx∗ir∗∗∗ll + K∗yS∗a∗p Biz 2.2 (2026-12-09 01:14~01:17)
+
+스크립트 `tools/gui-session12.sh`. 앱 0.6.0 + K∗yS∗a∗p Biz·To∗∗∗En nx∗ir∗∗∗ll 항목(arm64, 임시 서명). gg-n∗∗w(우∗국예금 nx∗ir∗∗∗ll SSH 설치 후 재시동, `web-sweep.md` 묶음 24)를
+복제하고 우∗카드 K∗yS∗a∗p Biz 2.2를 SSH로 더 설치한 뒤, 소유자가 네 항목(To∗∗∗En nx∗ir∗∗∗ll, K∗yS∗a∗p Biz, To∗∗∗En EX, Cro∗∗∗X Service)을 골라 지우고 비밀번호를 입력했다.
+묶음 23에서 확인하지 못한 `K∗yS∗a∗p biz v2.2` 폴더를 여기서 확인했다.
+
+```
+경로: K∗yS∗a∗p Biz 4개(/Applications/K∗yS∗a∗p biz v2.2 포함), nx∗ir∗∗∗ll 5개(/Applications/r∗∗nsecure/To∗∗∗Ennx∗ir∗∗∗ll, /Library/Extensions/T∗∗WNet.kext,
+      /Library/LaunchDaemons/com.o∗xk∗∗∗el.T∗∗WNet.plist, Cro∗∗∗X/to∗∗∗enex/nx∗ir∗∗∗ll, nx∗ir∗∗∗ll.json), To∗∗∗En EX 5개, Cro∗∗∗X Service 3개 → 모두 없음
+launchd: system/com.o∗xk∗∗∗el.T∗∗WNet, gui/501/kr.co.i∗il∗∗e.cro∗∗∗x-service → 없음. 프로세스 Cro∗∗∗XService ×2 → 없음
+설치 기록 4개(com.r∗∗nsecure.KS∗∗z, com.r∗∗nsecure.To∗∗∗En-nx∗ir∗∗∗ll, kr.co.i∗il∗∗e.pkg.Cro∗∗∗XPackage, kr.co.i∗il∗∗e.pkg.Cro∗∗∗XServicePackage) → 없음
+인증서(시스템): i∗iL∗∗E Cro∗∗∗X RootCA2 DC2F16A0… → 없음. 적재된 커널 확장: 처음부터 없음
+남아야 함: /Library/Application Support/r∗∗nsecure, /Applications/r∗∗nsecure, /Applications/Cro∗∗∗X, /Library/Application Support/i∗iL∗∗E/Cro∗∗∗X,
+          NativeMessagingHosts/com.apple.passwordmanager.json → 모두 있음
+남음: launchd 설정 "com.o∗xk∗∗∗el.T∗∗WNet" => enabled (설치 스크립트의 load -w, Mag∗∗∗i∗e4NX와 같다)
+```
+- 제거 전후 기록 비교에서 바뀐 것은 위 항목, 구라청소기 자체 파일(앱·설정), 애플 쪽 기록(사용 시간·추천·홈 에너지)뿐이다

@@ -3,7 +3,7 @@
 구라청소기가 프로그램마다 무엇을 지우고, 무엇을 남기는지 적은 목록이다. 앱에 내장된 제거 목록(`Sources/GuraCleanerCore/Catalog.swift`)과 같은 내용이다.
 
 - **목록을 고칠 때마다 이 문서도 함께 고친다.** 목록의 모든 값(launchd Label과 plist, 프로세스, 경로, 인증서, 설치 기록, 방화벽·프록시 예외)이 이 문서에 그대로 적혀 있는지 테스트(`CatalogTests.removalScopeDocumentListsEveryCatalogValue`)가 확인한다.
-- 마지막 갱신: 2026-12-08 (SKCertService 추가, Veraport 예전 판·4.0.1.0 보강)
+- 마지막 갱신: 2026-12-09 (KeySharp Biz, TouchEn nxFirewall 추가)
 
 ## 모든 프로그램에 공통인 규칙
 
@@ -273,3 +273,36 @@ PC와 스마트폰 사이에 공동인증서를 복사하는 프로그램이다(
 지우지 않는 것: 설치 앱이 공동인증서 폴더에 넣는 기관 루트 인증서 24개(`~/Library/Preferences/NPKI` 아래 CrossCert·KICA·KISA·NCASign·SignKorea·TradeSign·yessign 폴더), 상위 `~/Library/SignKorea`, `~/Library/santiago`(SignKorea 공용 모듈 이름이라 다른 SignKorea 제품도 쓸 수 있다. 비면 빈 폴더로 남는다).
 
 **안내만 하는 것**: 설치할 때 로그인 항목(백그라운드 항목)에 SKCertService를 넣는다. 로그인 항목은 파일을 지워서 뺄 수 없어 화면에 안내한다.
+
+## KeySharp Biz
+
+라온시큐어 · id `raon-keysharpbiz`
+
+공동인증서 전자서명 프로그램이다. 우리카드(`KSbiz_Installer_Mac.pkg` 2.2.0.3110, 2024-08 서명)와 국민연금 EDI(같은 이름, 2.1.0.2961, 2023-02 서명)의 설치 파일로 실측했다. 두 판은 앱 폴더 이름(판 번호)만 다르다. TouchEn EX와 CrossEX Service도 함께 설치한다(각자 항목으로 잡힌다).
+
+| 종류 | 지우는 것 |
+|---|---|
+| 프로세스 | `/Library/Application Support/raonsecure/biz/bizapp.app/Contents/MacOS/bizapp`(CrossEX Service가 필요할 때 띄운다) |
+| 파일·폴더 | `/Applications/KeySharp biz v2.2`, `/Applications/KeySharp biz v2.1`(제작사 제거 앱이 든 폴더), `/Library/Application Support/raonsecure/biz`, `/Library/Frameworks/KSbizApp.framework`, `/Library/Application Support/iniLINE/CrossEX/touchenex/biz.json`(CrossEX Service가 읽는 설정) |
+| 설치 기록 | `com.raonsecure.KSbiz` |
+
+제작사 제거 앱(`UnInstallbiz.app`)도 같은 네 경로를 지우지만 설치 기록은 남긴다.
+
+지우지 않는 것: 함께 설치되는 TouchEn EX와 CrossEX Service(따로 항목이 있다. 루트 인증서 iniLINE CrossEX RootCA2도 CrossEX Service 항목에서 지운다), 공용 폴더 `/Library/Application Support/raonsecure`(다른 라온시큐어 제품도 쓴다).
+
+## TouchEn nxFirewall
+
+라온시큐어 · id `raon-touchen-nxfirewall`
+
+개인 방화벽이다. 우체국예금의 설치 파일(`TEFW_Installer.pkg` 1.0.0.1, Zeroday Security 2020-11 서명, 애플 공증 없음)로 실측했다. TouchEn EX와 CrossEX Service도 함께 설치한다(각자 항목으로 잡힌다).
+
+| 종류 | 지우는 것 |
+|---|---|
+| launchd | `com.osxkernel.TEFWNet`(시스템, `/Library/LaunchDaemons/com.osxkernel.TEFWNet.plist`, 켜질 때 `kextload`를 부른다) |
+| 프로세스 | `/Applications/raonsecure/TouchEnnxFirewall/TouchEn_nxFirewall.app/Contents/MacOS/TouchEn_nxFirewall`(인텔 전용) |
+| 파일·폴더 | `/Applications/raonsecure/TouchEnnxFirewall`, `/Library/Extensions/TEFWNet.kext`(인텔 전용 커널 확장. Apple 실리콘에서는 적재되지 않은 채 남는다), `/Library/LaunchDaemons/com.osxkernel.TEFWNet.plist`, `/Library/Application Support/iniLINE/CrossEX/touchenex/nxfirewall`, `/Library/Application Support/iniLINE/CrossEX/touchenex/nxfirewall.json`(CrossEX Service가 읽는 설정) |
+| 설치 기록 | `com.raonsecure.TouchEn-nxFirewall`, `com.mygreatcompany.pkg.TEFWUninstaller`(제작사 제거 패키지를 돌리면 남는다) |
+
+제작사 제거 패키지(`TEFW_Uninstaller.pkg`)는 앱 폴더와 `nxfirewall.json`만 지운다. LaunchDaemon, 커널 확장, `nxfirewall` 폴더, 설치 기록은 남기고 자기 설치 기록을 하나 더 남긴다.
+
+지우지 않는 것: 함께 설치되는 TouchEn EX와 CrossEX Service(따로 항목이 있다), 상위 `/Applications/raonsecure`(TouchEn nxWeb도 쓴다).
