@@ -183,3 +183,41 @@
 ## 묶음 5 재시동 뒤
 
 프록시 예외 `*.local`, `169.254/16`. 방화벽·launchd·프로세스·인증서에 A∗∗x 항목 없음. `/Library/Application Support/ah∗l∗b`에는 공용 숨은 폴더만 남음.
+
+## 묶음 7: 실측 5개 제품 (2026-12-08 13:38~13:58)
+
+스크립트 `tools/gui-session7.sh`. 앱 0.2.0 + 5개 제품 목록(유니버설, 임시 서명).
+
+### gg-verify-5 지우기 전 → 뒤
+
+```
+인증서(시스템): V∗∗AP∗RT-CA 4BF45227…, 127.0.0.1 80A5CDD2…, DEL∗∗∗O-CA 9F2A27D5…, 127.0.0.1 3E55E280…,
+               i∗iL∗∗E Cro∗∗∗XService RootCA 81540FCC… → 모두 없음, 관리자 신뢰 5개 → 없음
+영수증: Cro∗∗∗XPackage, Cro∗∗∗XServicePackage, r∗∗nsecure.pkg.n∗k∗y, w∗z∗∗ra.del∗∗∗o, w∗z∗∗ra.vp∗0ha∗∗l∗r → 없음
+launchd: com.r∗∗n.to∗∗∗en.n∗k∗y(system), com.r∗∗n.agent.to∗∗∗en.n∗k∗y, com.w∗z∗∗ra.v∗∗ap∗rt, com.w∗z∗∗ra.del∗∗∗o,
+         kr.co.i∗il∗∗e.cro∗∗∗x-service, com.r∗∗n.to∗∗∗en.UserAgent(gui) → 없음
+프로세스: T∗K_Daemon ×2, v∗∗ap∗rt, del∗∗∗o, Cro∗∗∗XService ×2, T∗K_UserAgent → 없음
+프록시(Ethernet): *.local, 169.254/16, 127.0.0.1:16105 → *.local, 169.254/16
+남아야 함: ~/.w∗z∗∗ra, /Library/Application Support/{w∗z∗∗ra,r∗∗nsecure,i∗iL∗∗E/Cro∗∗∗X}, /Applications/Cro∗∗∗X,
+          NativeMessagingHosts/com.apple.passwordmanager.json, ~/Library/Preferences/NPKI → 모두 있음
+/Library/Google: drwxr-xr-x 755 wheel (그대로)
+```
+
+### gg-verify-np∗o∗e∗t 지우기 전 → 뒤
+
+```
+로그인 키체인: I∗∗A Internet Co., Ltd. G3 21015365…, I∗∗A Internet Co., Ltd. PF∗ V2 5AF82F46… → 없음
+  PF∗ V2: subject C=KR, O=I∗∗A Internet Co., Ltd., OU=nP∗o∗e∗t Online Security, Plugin Free Service; issuer G3;
+          CA:FALSE, SAN IP 127.0.0.1, DNS pf∗.np∗o∗e∗t.com, 127.0.0.1. openssl verify(G3 기준) OK
+사용자 신뢰: G3 1개 → 없음
+영수증 32개 → 없음, 프로세스 n∗s∗∗t∗∗mn·no∗∗∗in → 없음
+남음: /Applications/nP∗o∗e∗t(빈 상위 폴더, 설계대로), launchd 설정 "com.np∗o∗e∗t.n∗s∗∗t∗∗mn" => enabled
+시스템 확장 0개
+```
+
+### gg-verify-m∗∗ka∗y 지우기 전 → 뒤
+
+```
+/Applications/M∗Sa∗eViewer.app, /Applications/M∗∗∗ro∗er.app, 영수증 com.m∗∗ka∗y.pkg.M∗Sa∗eViewer → 없음
+LaunchServices secure.plist: -rwxrwxrwx (그대로, 안내만)
+```
