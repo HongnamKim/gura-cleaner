@@ -9,7 +9,7 @@ import Testing
                     "wizvera-veraport", "wizvera-delfino", "raon-touchen-nxkey", "raon-touchenex", "iniline-crossex-service",
                     "inca-nprotect", "markany-masafeviewer", "dreamsecurity-magicline4nx",
                     "raonwiz-raonk", "ahnlab-aos-firewall", "raon-kscertrelay",
-                    "coocon-isasservice", "signkorea-skcertservice"])
+                    "coocon-isasservice", "signkorea-skcertservice", "raon-keysharpbiz", "raon-touchen-nxfirewall"])
     #expect(Set(ids).count == ids.count)
 }
 
