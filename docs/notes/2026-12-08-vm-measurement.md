@@ -219,3 +219,29 @@ Veraport, Delfino, TouchEn nxKey(TouchEn EX·CrossEX Service로 나눔), nProtec
 | IPinside LWS 3.0.0.23(2026-07 서명) | 지금 목록과 같다 |
 | AhnLab Safe Transaction(2022-01 서명) | 목록에 없던 설치 기록 `com.ahnlab.astx.integrity.pkg`. 에이전트가 AOS 방화벽처럼 명령줄 설치에서 시스템 영역에 올라간다. 둘 다 목록에 반영하고, 에이전트 내리기를 가상 맥에서 두 경우 모두 확인했다 |
 
+
+## 16. 증권사 설치 파일 실측 (묶음 16·17)
+
+유안타증권의 SignKorea SKCertService 설치 파일을 화면 설치로 측정했다. pkg가 아니라 설치 앱이라, 가상 맥을 화면 있게 띄우고 데스크톱 앱의 computer use로 클릭했다(비밀번호는 소유자 입력). 상세는 `2026-12-08-vm-measurement/securities-batch.md`에 있다.
+
+| 제품 | 결과 |
+|---|---|
+| SignKorea SKCertService 2.5.33(설치 앱 2024-02 서명) | 관리자 비밀번호 없이 사용자 권한으로 설치. 앱·사용자 폴더 셋·설치마다 만드는 루트(로그인 키체인, 사용자 신뢰)·로그인 항목. 공동인증서 폴더에 기관 루트 24개를 넣는다(지우지 않음). 목록에 넣고 가상 맥에서 제거 검증(`verify-cleaner.md` 묶음 17) |
+
+## 17. 예전 판 비교 (묶음 18·19)
+
+은행 사이트가 아직 내려주는 예전 판 다섯 개를 가상 맥 안에서 받아 풀어 보고, 목록에 없는 흔적이 나온 Veraport만 설치해 측정했다. 상세는 `2026-12-08-vm-measurement/old-versions.md`.
+
+| 제품 | 결과 |
+|---|---|
+| Veraport G3 2022판(하나 기업), NPAPI 플러그인판(부산은행) | 목록에 없는 흔적: 설치 기록 3개, `/Library/Internet Plug-Ins/Veraport.plugin`, 모든 맥에 같은 고정 루트 `WIZVERA-CA-SHA2`와 127.0.0.1 인증서(시스템 키체인). 지금 판 설치 스크립트가 이 인증서를 못 지워 업그레이드한 맥에도 남는다. 목록에 넣고 제거 검증(`verify-cleaner.md` 묶음 19) |
+| Delfino 2023판(하나 기업) | 경로·설치 기록은 목록과 같다. 고정 인증서는 Veraport 2022판과 같은 둘이라 Veraport 항목에서 지운다 |
+| IPinside 3.0.0.12, iSASService 2.3.7(하나 기업) | 목록과 같다 |
+
+## 18. 한국투자증권 Veraport 4.0.1.0 (묶음 20·21)
+
+한국투자증권은 자동화 브라우저를 막아 소유자가 가상 맥 Safari로 직접 설치 안내까지 들어가 설치 파일을 받았다. 상세는 `2026-12-08-vm-measurement/securities-batch.md`.
+
+| 제품 | 결과 |
+|---|---|
+| Veraport 4.0.1.0(2025-10 서명) | 설치 기록·LaunchAgent·인증서 이름·프록시 예외는 목록과 같다. 인증서 파일 폴더가 `~/.wizvera`에서 `/Library/Application Support/wizvera/veraport`로 바뀌어 이 폴더를 목록에 넣고 제거 검증(`verify-cleaner.md` 묶음 21) |
