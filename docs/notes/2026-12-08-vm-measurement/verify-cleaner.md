@@ -277,3 +277,52 @@ i∗∗SService를 사용자 세션에서 실행한 뒤 구라청소기로 지�
 gui 앱 레이블 application.com.coo∗∗n.i∗∗SService… → 없음(프로세스와 함께 사라짐)
 ```
 
+
+## 묶음 17: S∗g∗∗∗rea SK∗∗rtService (2026-12-08 17:30~17:34)
+
+점검 스크립트 `tools/check-sk∗∗rt.sh`. 앱 0.5.0 + SK∗∗rtService 항목(유니버설, 임시 서명). gg-sk∗∗rt(화면 설치·신뢰 입력 후 재시동)를
+gg-verify-sk∗∗rt로 복제해 띄우고, 구라청소기를 사용자 세션에서 열어 SK∗∗rtService를 지웠다. 화면 클릭은 computer use, 비밀번호 창 두 번(사용자 신뢰 지우기, 관리자)은 소유자가 입력했다.
+
+- 찾은 항목: 실행 중인 프로그램(PID 477), 경로 6개, 인증서 Root(발급일 2026-12-07, 신뢰됨). 확인 창 문구 "인증서 신뢰 설정을 지우려고 macOS 확인 창이 먼저 1번 뜹니다"가 실제와 같았다
+- 가상 맥 알림 배너(App Update Required 등)가 확인 창의 버튼을 가려 구라청소기 창을 옮겨서 눌렀다
+
+```
+프로세스 SK∗∗rtService(127.0.0.1:14098), /Applications/SK∗∗rtService.app, ~/Library/SK∗∗rt, ~/Library/S∗g∗∗∗rea/SK∗∗rtSecurityService,
+~/Library/sa∗t∗∗go/{configuration.Sa∗t∗∗go, rootCertificate.der, sslCertificate.der} → 모두 없음
+로그인 키체인 Root(EA717765…) → 없음, 사용자 신뢰 → "No Trust Settings were found"
+남아야 함: ~/Library/S∗g∗∗∗rea, ~/Library/sa∗t∗∗go(빈 폴더), ~/Library/Preferences/NPKI(파일 24개 그대로) → 모두 있음
+백그라운드 항목 SK∗∗rtService(enabled) → 남음(화면 안내 대상)
+```
+
+## 묶음 19: 예전 V∗∗ap∗rt (2026-12-08 18:05~18:17)
+
+점검 스크립트 `tools/check-o∗d∗∗ra.sh`. 앱 0.5.0 + V∗∗ap∗rt 예전 판 보강(유니버설, 임시 서명). gg-o∗d∗∗ra(부∗은행 플러그인판 위에
+하∗ 기업 G3 2022판을 SSH로 설치하고 재시동, `old-versions.md`)를 gg-verify-o∗d∗∗ra로 복제해 화면 있게 띄우고, 구라청소기를 사용자 세션에서 열었다.
+다른 작업이 띄운 Tart 창(gg-os13)이 먼저 떠 있어 computer use가 검증 창을 잡지 못했고, 소유자가 직접 V∗∗ap∗rt G3를 골라 지우고 비밀번호를 입력했다.
+
+```
+/Applications/V∗∗ap∗rt, /Library/LaunchAgents/com.w∗z∗∗ra.v∗∗ap∗rt.plist, /Library/Internet Plug-Ins/V∗∗ap∗rt.plugin(번들) → 모두 없음
+설치 기록 com.w∗z∗∗ra.v∗∗ap∗rt.v∗∗ap∗rt.{vp∗0ha∗∗l∗r,V∗∗ap∗rt,Uninstaller}.pkg → 모두 없음
+시스템 키체인 W∗Z∗∗RA-CA-SHA2(9DE8690D…), 127.0.0.1(4B5FC928…) → 모두 없음
+launchd gui/501/com.w∗z∗∗ra.v∗∗ap∗rt, 프로세스, 127.0.0.1:16105 대기 → 모두 없음
+프록시 예외(Ethernet) ["*.local 169.254/16", "127.0.0.1:16105"] → ["*.local", "169.254/16"]
+남아야 함: /Library/Internet Plug-Ins, /Library/LaunchAgents → 있음
+```
+- 관리자 신뢰는 SSH 설치라 처음부터 없었다. 고정 인증서의 관리자 신뢰를 지우는 경로는 An∗S∗∗n(H∗n∗om With Root Authority, 지문 매칭)에서 이미 확인했다
+- 제거 전후 기록 비교에서 바뀐 것은 위 항목과 애플 업데이트(MRT·XProtect·Rosetta 업데이트 파일)뿐이다
+
+## 묶음 21: V∗∗ap∗rt 4.0.1.0 (2026-12-08 18:29~18:39)
+
+점검 스크립트 `tools/check-k∗s.sh`. 앱 0.5.0 + V∗∗ap∗rt 4.0.1.0 폴더 추가(유니버설, 임시 서명). 측정한 gg-k∗s(`securities-batch.md` 묶음 20, 재시동 뒤)에서
+그대로 구라청소기를 사용자 세션에서 열었다. 다른 작업의 Tart 창(gg-os15)이 떠 있어 소유자가 직접 V∗∗ap∗rt G3를 골라 지우고 비밀번호를 입력했다.
+
+```
+/Applications/V∗∗ap∗rt, /Library/LaunchAgents/com.w∗z∗∗ra.v∗∗ap∗rt.plist, /Library/Application Support/w∗z∗∗ra/v∗∗ap∗rt(파일 3개) → 모두 없음
+설치 기록 com.w∗z∗∗ra.vp∗0ha∗∗l∗r → 없음
+시스템 키체인 V∗∗AP∗RT-CA(E6D9BD43…), 127.0.0.1(99D778ED…) → 모두 없음
+launchd gui/501/com.w∗z∗∗ra.v∗∗ap∗rt, 프로세스, 127.0.0.1:16105 대기 → 모두 없음
+프록시 예외(Ethernet) ["*.local 169.254/16", "127.0.0.1:16105"] → ["*.local", "169.254/16"]
+남아야 함: /Library/Application Support/w∗z∗∗ra → 있음(빈 폴더)
+```
+- 관리자 신뢰는 SSH 설치라 처음부터 없었다
+- 제거 전후 기록 비교에서 바뀐 것은 위 항목과 애플 쪽 정리(XProtect, 진단 기록)뿐이다
