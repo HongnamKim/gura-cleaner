@@ -177,3 +177,62 @@ private func tempDir() -> String {
     let r = ScanResult(program: Catalog.programs[0], items: [.path("/Applications/Evil/\u{301}x")])
     #expect(throws: SafetyViolation.protectedData) { try planner.plan([r]) }
 }
+
+// 프록시 예외는 네트워크 서비스마다 목록 전체를 다시 쓴다. 여러 프로그램이 같은 서비스를 건드려도 한 번만 쓰고,
+// 모든 서비스 내리기·프로세스 종료 뒤(맨 끝)에 쓴다. 서비스가 살아 있으면 자기 항목을 다시 넣을 수 있기 때문이다.
+// 공백으로 합쳐진 항목(Veraport 버그)은 나눠서 되돌리고, 내장 목록 값만 뺀다(2026-12-08 소유자 결정).
+@Test func plannerRewritesEachProxyServiceOnceAtTheEnd() throws {
+    let current = ["*.local 169.254/16 lx.astxsvc.com", "127.0.0.1:21300", "localhost", "lx.astxsvc.com"]
+    let astx = ScanResult(program: Catalog.programs[0], items: [
+        .launchdService(.init(label: "com.astx.firewall.Daemon", domain: .system, plistPath: nil)),
+        .firewallApp("/Applications/AhnLab/ASTx/astxAgent.app"),
+        .proxyBypass(ProxyBypassFinding(service: "Wi-Fi", entry: "lx.astxsvc.com", currentExceptions: current)),
+        .path("/Applications/AhnLab/ASTx")])
+    let ipinside = ScanResult(program: Catalog.programs[2], items: [
+        .proxyBypass(ProxyBypassFinding(service: "Wi-Fi", entry: "127.0.0.1:21300", currentExceptions: current)),
+        .path("/Applications/IPinside.app")])
+    let steps = try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([astx, ipinside])
+    #expect(steps.map(\.step) == [
+        .bootout(target: "system/com.astx.firewall.Daemon"),
+        .removeFirewallApp("/Applications/AhnLab/ASTx/astxAgent.app"),
+        .deletePath("/Applications/AhnLab/ASTx"),
+        .deletePath("/Applications/IPinside.app"),
+        .setProxyBypass(service: "Wi-Fi", entries: ["*.local", "169.254/16", "localhost"]),
+    ])
+    #expect(steps.map(\.index) == Array(0...4))
+}
+@Test func plannerClearsProxyListWhenNothingElseRemains() throws {
+    let r = ScanResult(program: Catalog.programs[0], items: [
+        .proxyBypass(ProxyBypassFinding(service: "Wi-Fi", entry: "lx.astxsvc.com", currentExceptions: ["lx.astxsvc.com"]))])
+    let steps = try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([r])
+    #expect(steps.map(\.step) == [.setProxyBypass(service: "Wi-Fi", entries: [])])
+}
+@Test func plannerDeletesUncheckedPathLikeAnyPath() throws {
+    let r = ScanResult(program: Catalog.programs[3], items: [.uncheckedPath("/private/var/root/.AnySign4PC")])
+    let steps = try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([r])
+    #expect(steps.map(\.step) == [.deletePath("/private/var/root/.AnySign4PC")])
+}
+@Test func plannerRejectsUncheckedPathInProtectedLocation() {
+    let r = ScanResult(program: Catalog.programs[3], items: [.uncheckedPath("/private/var/root/Library/Preferences/NPKI")])
+    #expect(throws: SafetyViolation.self) { try RemovalPlanner(home: "/Users/tester", uid: 501, resolveSymlinks: { $0 }).plan([r]) }
+}
+@Test func scriptCommandsForFirewallAndProxy() throws {
+    let s = try ScriptBuilder.script(for: [
+        planned(0, .removeFirewallApp("/Applications/AhnLab/ASTx/astxAgent.app")),
+        planned(1, .setProxyBypass(service: "USB 10/100/1000 LAN", entries: ["*.local", "169.254/16"])),
+        planned(2, .setProxyBypass(service: "Wi-Fi", entries: [])),
+    ])
+    #expect(s.contains("step 0 /usr/libexec/ApplicationFirewall/socketfilterfw --remove '/Applications/AhnLab/ASTx/astxAgent.app'\n"))
+    #expect(s.contains("step 1 /usr/sbin/networksetup -setproxybypassdomains 'USB 10/100/1000 LAN' '*.local' '169.254/16'\n"))
+    #expect(s.contains("step 2 /usr/sbin/networksetup -setproxybypassdomains 'Wi-Fi' Empty\n"))
+}
+// networksetup은 인자 하나를 항목 하나로 쓰고, "Empty"는 목록 비우기로, "-"로 시작하는 값은 옵션으로 읽을 수 있다.
+@Test func scriptRejectsUnsafeProxyAndFirewallValues() {
+    for entries in [["-x"], ["a b"], [""], ["Empty"], ["empty"], ["a\tb"]] {
+        #expect(throws: ScriptBuildError.self) { try ScriptBuilder.script(for: [planned(0, .setProxyBypass(service: "Wi-Fi", entries: entries))]) }
+    }
+    for service in ["", "-setairportpower"] {
+        #expect(throws: ScriptBuildError.self) { try ScriptBuilder.script(for: [planned(0, .setProxyBypass(service: service, entries: ["a"]))]) }
+    }
+    #expect(throws: ScriptBuildError.self) { try ScriptBuilder.script(for: [planned(0, .removeFirewallApp("Applications/x.app"))]) }
+}

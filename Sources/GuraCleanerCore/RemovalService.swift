@@ -79,13 +79,14 @@ public final class RemovalService: Sendable {
         let remaining = await Task.detached { self.rescan(programs) }.value
         let remainingByProgram = Dictionary(remaining.map { ($0.program.id, $0.items) }, uniquingKeysWith: +)
         return RemovalReport(programs: selected.map { result in
-            report(for: result, steps: steps.filter { $0.programID == result.program.id },
-                   outcomes: outcomes, remaining: remainingByProgram[result.program.id] ?? [])
+            report(for: result, steps: steps, outcomes: outcomes, remaining: remainingByProgram[result.program.id] ?? [])
         })
     }
 
     private func report(for result: ScanResult, steps: [PlannedStep], outcomes: [Int: StepOutcome],
                         remaining: [FoundItem]) -> ProgramReport {
+        // 사용자 권한으로 볼 수 없는 위치는 다시 검사해도 남았는지 알 수 없다. 그 단계의 결과로만 판단한다.
+        let remaining = remaining.filter { if case .uncheckedPath = $0 { return false } else { return true } }
         var removed: [FoundItem] = []
         var failed: [FailedItem] = []
         // 같은 항목은 한 번만 넣는다(예: 같은 실행 파일인 계획 프로세스 둘이 다시 뜬 프로세스 하나와 맞을 때).
@@ -94,7 +95,7 @@ public final class RemovalService: Sendable {
         }
         for item in result.items {
             // 한 항목이 단계 여러 개를 만들 수 있다(인증서: 신뢰 제거 + 삭제). 단계 순서로 첫 실패를 사유로 쓴다.
-            let stepReason = steps.lazy.filter { $0.item == item }.compactMap { planned -> String? in
+            let stepReason = steps.lazy.filter { removes($0, item, of: result.program.id) }.compactMap { planned -> String? in
                 if case .failed(let message) = outcomes[planned.index] { return message.isEmpty ? "알 수 없는 오류" : message }
                 return nil
             }.first
@@ -113,12 +114,21 @@ public final class RemovalService: Sendable {
     }
 }
 
+/// 단계가 이 항목을 지우는 단계인지 본다. 프록시 예외는 여러 프로그램 것을 서비스마다 한 단계로 모아 쓰므로 서비스로 본다.
+private func removes(_ planned: PlannedStep, _ item: FoundItem, of programID: String) -> Bool {
+    if case .proxyBypass(let finding) = item, case .setProxyBypass(let service, _) = planned.step {
+        return finding.service == service
+    }
+    return planned.programID == programID && planned.item == item
+}
+
 /// 다시 검사한 항목과 같은 것인지 본다. 인증서는 신뢰 설정을 지우면 신뢰 값이 바뀌므로 지문과 키체인으로,
-/// 프로세스는 다시 실행되면 PID가 바뀌므로 실행 파일 경로로 비교한다.
+/// 프로세스는 다시 실행되면 PID가 바뀌므로 실행 파일 경로로, 프록시 예외는 목록 전체가 바뀌므로 서비스와 값으로 비교한다.
 private func isSameItem(_ a: FoundItem, _ b: FoundItem) -> Bool {
     switch (a, b) {
     case let (.certificate(x), .certificate(y)): return x.sha1 == y.sha1 && x.keychain == y.keychain
     case let (.process(x), .process(y)): return x.executablePath == y.executablePath
+    case let (.proxyBypass(x), .proxyBypass(y)): return x.service == y.service && x.entry == y.entry
     default: return a == b
     }
 }

@@ -44,6 +44,33 @@ public enum CertificateMatcher: Sendable, Hashable {
     case selfSignedSubject(DistinguishedName)
 }
 
+/// 보안 프로그램이 네트워크 서비스의 프록시 예외 목록에 넣는 값.
+public struct ProxyBypassEntry: Sendable, Hashable {
+    public let value: String
+    /// true면 같은 프로그램의 다른 흔적이 함께 있을 때만 찾는다. 사용자가 직접 넣었을 수도 있는 값이다.
+    public let onlyWithOtherTraces: Bool
+    public init(_ value: String, onlyWithOtherTraces: Bool = false) {
+        self.value = value; self.onlyWithOtherTraces = onlyWithOtherTraces
+    }
+}
+
+/// 네트워크 서비스 하나(현재 위치)의 이름과 프록시 예외 목록.
+public struct NetworkServiceProxy: Sendable, Hashable {
+    public let service: String
+    public let exceptions: [String]
+    public init(service: String, exceptions: [String]) { self.service = service; self.exceptions = exceptions }
+}
+
+/// 프록시 예외 목록에서 찾은 값. 목록을 다시 쓸 때 쓰려고 찾은 때의 목록 전체를 같이 갖는다.
+public struct ProxyBypassFinding: Sendable, Hashable {
+    public let service: String
+    public let entry: String
+    public let currentExceptions: [String]
+    public init(service: String, entry: String, currentExceptions: [String]) {
+        self.service = service; self.entry = entry; self.currentExceptions = currentExceptions
+    }
+}
+
 public struct SecurityProgram: Sendable, Hashable, Identifiable {
     public let id: String
     public let name: String
@@ -54,12 +81,17 @@ public struct SecurityProgram: Sendable, Hashable, Identifiable {
     public let paths: [String]
     public let certificates: [CertificateMatcher]
     public let receiptIDs: [String]
+    /// macOS 방화벽(socketfilterfw)에 예외로 등록된 앱의 정확한 경로.
+    public let firewallApps: [String]
+    public let proxyBypassEntries: [ProxyBypassEntry]
     public init(id: String, name: String, vendor: String, summary: String,
                 launchdServices: [LaunchdService], processPaths: [String], paths: [String],
-                certificates: [CertificateMatcher], receiptIDs: [String]) {
+                certificates: [CertificateMatcher], receiptIDs: [String],
+                firewallApps: [String] = [], proxyBypassEntries: [ProxyBypassEntry] = []) {
         self.id = id; self.name = name; self.vendor = vendor; self.summary = summary
         self.launchdServices = launchdServices; self.processPaths = processPaths; self.paths = paths
         self.certificates = certificates; self.receiptIDs = receiptIDs
+        self.firewallApps = firewallApps; self.proxyBypassEntries = proxyBypassEntries
     }
 }
 
@@ -101,7 +133,10 @@ public struct RunningProcess: Sendable, Hashable {
 
 public enum FoundItem: Sendable, Hashable {
     case launchdService(LaunchdService), process(RunningProcess), path(String),
-         certificate(CertificateInfo), receipt(String)
+         certificate(CertificateInfo), receipt(String),
+         /// 사용자 권한으로는 있는지 볼 수 없는 위치(root 홈 등)의 목록 경로. 다른 흔적이 있을 때만 넣는다.
+         uncheckedPath(String),
+         firewallApp(String), proxyBypass(ProxyBypassFinding)
 }
 
 public struct ScanResult: Sendable, Hashable, Identifiable {
