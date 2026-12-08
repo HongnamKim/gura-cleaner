@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>구라청소기 — 맥용 보안 프로그램 제거기</title>
-<meta name="description" content="국내 은행·공공기관 보안 프로그램(ASTx, CrossWeb EX, IPinside, AnySign 계열)을 맥에서 흔적까지 지우는 무료 앱">
+<meta name="description" content="국내 은행·공공기관 사이트가 설치하게 하는 보안 프로그램(ASTx, Veraport, TouchEn nxKey, nProtect 등)을 맥에서 흔적까지 지우는 무료 앱">
 <style>
   :root {
     --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
@@ -52,7 +52,7 @@
 <main>
   <h1>구라청소기</h1>
   <p class="subtitle">맥용 보안 프로그램 제거기</p>
-  <p class="lead">은행·공공기관 사이트가 설치한 보안 프로그램을 백그라운드 서비스, 브라우저 플러그인, 루트 인증서까지 한 번에 지웁니다.</p>
+  <p class="lead">은행·공공기관 사이트가 설치한 보안 프로그램과 필수 프로그램을 백그라운드 서비스, 브라우저 플러그인, 루트 인증서, 방화벽·프록시 예외까지 한 번에 지웁니다.</p>
 
   <div class="download">
     <a class="button" id="download" href="https://github.com/HongnamKim/gura-cleaner/releases/latest">내려받기</a>
@@ -68,7 +68,21 @@
       <tr><td>INISAFE CrossWeb EX</td><td>이니텍</td></tr>
       <tr><td>IPinside</td><td>인터리젠</td></tr>
       <tr><td>SoftForum / AnySign 계열</td><td>한컴위드(구 소프트포럼)</td></tr>
+      <tr><td>Veraport G3</td><td>위즈베라</td></tr>
+      <tr><td>WizIN-Delfino G3</td><td>위즈베라</td></tr>
+      <tr><td>TouchEn nxKey (TouchEn EX, CrossEX Service 포함)</td><td>라온시큐어</td></tr>
+      <tr><td>nProtect Online Security V1</td><td>잉카인터넷</td></tr>
+      <tr><td>MaSafeViewer</td><td>마크애니</td></tr>
+      <tr><td>MagicLine4NX</td><td>드림시큐리티</td></tr>
+      <tr><td>RAON K</td><td>라온위즈</td></tr>
+      <tr><td>AhnLab Online Security 방화벽</td><td>안랩</td></tr>
+      <tr><td>KSCertRelay nx</td><td>라온시큐어</td></tr>
+      <tr><td>iSASService (기업뱅킹 조회 도구)</td><td>쿠콘</td></tr>
+      <tr><td>SKCertService</td><td>코스콤(SignKorea)</td></tr>
+      <tr><td>KeySharp Biz</td><td>라온시큐어</td></tr>
+      <tr><td>TouchEn nxFirewall</td><td>라온시큐어</td></tr>
     </table>
+    <p class="meta">프로그램마다 무엇을 지우고 무엇을 남기는지는 <a href="https://github.com/HongnamKim/gura-cleaner/blob/main/docs/removal-scope.md">삭제 범위 문서</a>에 모두 적어 두었습니다.</p>
   </section>
 
   <section>
@@ -87,6 +101,8 @@
       <li><strong>공동인증서(<code>~/Library/Preferences/NPKI</code>)는 절대 건드리지 않습니다.</strong></li>
       <li>앱에 들어 있는 제거 목록의 정확한 경로만 지웁니다. 비슷해 보이는 파일을 추측해서 지우지 않습니다.</li>
       <li>지울 대상은 인터넷에서 받아오지 않고, 앱에 들어 있는 목록으로만 정합니다.</li>
+      <li>프록시 예외 목록에서는 보안 프로그램이 넣은 정확한 값만 뺍니다. 사용자가 넣은 다른 항목은 그대로 둡니다.</li>
+      <li>설치가 바꾼 것 중 파일을 지워서는 되돌릴 수 없는 것(로그인 항목, 폴더 소유자·권한 변경 등)은 그대로 두고 화면에 안내합니다.</li>
     </ul>
   </section>
 
