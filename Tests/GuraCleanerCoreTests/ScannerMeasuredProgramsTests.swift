@@ -25,6 +25,39 @@ extension ScannerTests {
         ] + files.map { .path($0) } + [.certificate(ca), .receipt("com.wizvera.vp20handler")])
     }
 
+    // Veraport 4.0.1.0(한국투자증권 veraport-g3.pkg, 2025-10 서명)은 CA와 127.0.0.1 인증서 파일을 ~/.wizvera가 아니라
+    // /Library/Application Support/wizvera/veraport에 둔다. 상위 wizvera 폴더는 Delfino 등과 함께 쓴다.
+    @Test func veraport4CertificateFolderIsFound() {
+        let plist = "/Library/LaunchAgents/com.wizvera.veraport.plist"
+        let paths = ["/Applications/Veraport", plist, "/Library/Application Support/wizvera/veraport"]
+        paths.forEach(make)
+        let r = scanner(receipts: FakeReceipts(["com.wizvera.vp20handler"])).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["wizvera-veraport"])
+        let service = LaunchdService(label: "com.wizvera.veraport", domain: .user, plistPath: plist)
+        let expected: [FoundItem] = [.launchdService(service)] + paths.map { .path($0) } + [.receipt("com.wizvera.vp20handler")]
+        #expect(r.first?.items == expected)
+    }
+
+    // 예전 Veraport(부산은행 NPAPI 플러그인판 위에 하나 기업 G3 2022판). 고정 루트 WIZVERA-CA-SHA2와 그 CA가 발급한
+    // 127.0.0.1 인증서를 시스템 키체인에 넣는다. 하나 기업 Delfino 2023판도 같은 둘을 넣지만 Veraport 항목에서만 지운다.
+    @Test func oldVeraportTracesAreFound() {
+        let plist = "/Library/LaunchAgents/com.wizvera.veraport.plist"
+        let paths = ["/Applications/Veraport", plist, "/Library/Internet Plug-Ins/Veraport.plugin"]
+        paths.forEach(make)
+        let rootDN = DistinguishedName(cn: "WIZVERA-CA-SHA2", o: "WIZVERA", c: "KR")
+        let root = info(subject: rootDN, issuer: rootDN, sha1: "9DE8690DAECF18B1A4ACD2B7CEE9B35FBBA2DDC4", adminTrusted: true)
+        let local = info(subject: DistinguishedName(cn: "127.0.0.1", o: "WIZVERA", ou: "Security", c: "KR"), issuer: rootDN,
+                         sha1: "4B5FC928A208F9FFFBB0367EC8B3D7F60101BEEB", adminTrusted: true)
+        let receipts = ["com.wizvera.veraport.veraport.vp20handler.pkg", "com.wizvera.veraport.veraport.Veraport.pkg",
+                        "com.wizvera.veraport.veraport.Uninstaller.pkg"]
+        let r = scanner(certs: FakeCerts([root, local]), receipts: FakeReceipts(Set(receipts))).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["wizvera-veraport"])
+        let service = LaunchdService(label: "com.wizvera.veraport", domain: .user, plistPath: plist)
+        let expected: [FoundItem] = [.launchdService(service)] + paths.map { .path($0) }
+            + [.certificate(root), .certificate(local)] + receipts.map { .receipt($0) }
+        #expect(r.first?.items == expected)
+    }
+
     @Test func otherFilesInWizveraHomeFolderAreNotTouched() {
         make("/Users/tester/.wizvera/keysharpbiz.dat")
         #expect(scanner().scan(Catalog.programs).isEmpty)
@@ -286,6 +319,36 @@ extension ScannerTests {
         let r = scanner(processes: FakeProcesses([process]), receipts: FakeReceipts(["com.coocon.iSASService"])).scan(Catalog.programs)
         #expect(r.map(\.program.id) == ["coocon-isasservice"])
         #expect(r.first?.items == [.process(process), .path("/Applications/iSASService.app"), .receipt("com.coocon.iSASService")])
+    }
+
+    // SignKorea SKCertService(유안타증권 SKCertServiceSetup.dmg, 설치 앱 2024-02 서명, 2026-12-08 실측). pkg가 아니라 설치 앱이
+    // 사용자 권한으로 넣어 설치 기록이 없다. 루트 CA는 설치마다 새로 만들어 로그인 키체인에 넣고 사용자 신뢰를 건다.
+    // 127.0.0.1 인증서는 ~/Library/santiago에 파일로만 있다. santiago는 SignKorea 공용 모듈 이름이라 만든 파일만 지운다.
+    @Test func skCertServiceTracesAreFound() {
+        let paths = ["/Applications/SKCertService.app", "/Users/tester/Library/SKCert",
+                     "/Users/tester/Library/SignKorea/SKCertSecurityService",
+                     "/Users/tester/Library/santiago/configuration.Santiago",
+                     "/Users/tester/Library/santiago/rootCertificate.der",
+                     "/Users/tester/Library/santiago/sslCertificate.der"]
+        paths.forEach(make)
+        let dn = DistinguishedName(cn: "Root", o: "Personal", ou: "SignKorea NA", c: "KR")
+        let root = info(subject: dn, issuer: dn, sha1: "EA71776581818CF70BB74D883CD656703F353571",
+                        keychain: .login(path: "/Users/tester/Library/Keychains/login.keychain-db"), userTrusted: true)
+        let process = RunningProcess(pid: 95, executablePath: "/Applications/SKCertService.app/Contents/MacOS/SKCertService")
+        let r = scanner(processes: FakeProcesses([process]), certs: FakeCerts([root])).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["signkorea-skcertservice"])
+        #expect(r.first?.items == [.process(process)] + paths.map { .path($0) } + [.certificate(root)])
+    }
+
+    // 설치 앱이 공동인증서 폴더에 넣는 기관 루트 인증서와 다른 SignKorea 제품의 폴더는 SKCertService로 잡지 않는다.
+    // 이름만 Root인 다른 자체 서명 인증서도 잡지 않는다.
+    @Test func skCertServiceDoesNotTakeNPKIOrSharedSignKoreaFolders() {
+        make("/Users/tester/Library/Preferences/NPKI/SignKorea/279696BEF384DC5901622423E2187BD3418D2D42_4098.der")
+        make("/Users/tester/Library/SignKorea/OtherProduct")
+        make("/Users/tester/Library/santiago/other.json")
+        let dn = DistinguishedName(cn: "Root")
+        let other = info(subject: dn, issuer: dn, sha1: "1111111111111111111111111111111111111111")
+        #expect(scanner(certs: FakeCerts([other])).scan(Catalog.programs).isEmpty)
     }
 
     // 우리은행 www.wooribank.com/download/ASTX2/astx.dmg(2022-01 서명, 2026-12-08 실측)는 설치 기록이 하나 더 있고,
