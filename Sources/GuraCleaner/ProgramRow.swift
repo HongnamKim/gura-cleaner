@@ -29,6 +29,9 @@ struct ProgramRow: View {
                         Text("흔적 \(result.items.count)개").foregroundStyle(.secondary)
                     }
                     Text(result.program.summary).font(.callout).foregroundStyle(.secondary)
+                    if let notice = result.program.notice {
+                        Label(notice, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange)
+                    }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { isExpanded.toggle() }

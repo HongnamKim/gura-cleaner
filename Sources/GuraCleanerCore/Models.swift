@@ -84,14 +84,16 @@ public struct SecurityProgram: Sendable, Hashable, Identifiable {
     /// macOS 방화벽(socketfilterfw)에 예외로 등록된 앱의 정확한 경로.
     public let firewallApps: [String]
     public let proxyBypassEntries: [ProxyBypassEntry]
+    /// 설치가 바꾼 것 중 지워서 되돌릴 수 없어 화면에 안내만 하는 내용.
+    public let notice: String?
     public init(id: String, name: String, vendor: String, summary: String,
                 launchdServices: [LaunchdService], processPaths: [String], paths: [String],
                 certificates: [CertificateMatcher], receiptIDs: [String],
-                firewallApps: [String] = [], proxyBypassEntries: [ProxyBypassEntry] = []) {
+                firewallApps: [String] = [], proxyBypassEntries: [ProxyBypassEntry] = [], notice: String? = nil) {
         self.id = id; self.name = name; self.vendor = vendor; self.summary = summary
         self.launchdServices = launchdServices; self.processPaths = processPaths; self.paths = paths
         self.certificates = certificates; self.receiptIDs = receiptIDs
-        self.firewallApps = firewallApps; self.proxyBypassEntries = proxyBypassEntries
+        self.firewallApps = firewallApps; self.proxyBypassEntries = proxyBypassEntries; self.notice = notice
     }
 }
 

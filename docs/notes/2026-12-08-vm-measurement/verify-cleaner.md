@@ -183,3 +183,41 @@
 ## 묶음 5 재시동 뒤
 
 프록시 예외 `*.local`, `169.254/16`. 방화벽·launchd·프로세스·인증서에 ASTx 항목 없음. `/Library/Application Support/ahnlab`에는 공용 숨은 폴더만 남음.
+
+## 묶음 7: 실측 5개 제품 (2026-12-08 13:38~13:58)
+
+스크립트 `tools/gui-session7.sh`. 앱 0.2.0 + 5개 제품 목록(유니버설, 임시 서명).
+
+### gg-verify-5 지우기 전 → 뒤
+
+```
+인증서(시스템): VERAPORT-CA 4BF45227…, 127.0.0.1 80A5CDD2…, DELFINO-CA 9F2A27D5…, 127.0.0.1 3E55E280…,
+               iniLINE CrossEXService RootCA 81540FCC… → 모두 없음, 관리자 신뢰 5개 → 없음
+영수증: CrossEXPackage, CrossEXServicePackage, raonsecure.pkg.nxkey, wizvera.delfino, wizvera.vp20handler → 없음
+launchd: com.raon.touchen.nxkey(system), com.raon.agent.touchen.nxkey, com.wizvera.veraport, com.wizvera.delfino,
+         kr.co.iniline.crossex-service, com.raon.touchen.UserAgent(gui) → 없음
+프로세스: TEK_Daemon ×2, veraport, delfino, CrossEXService ×2, TEK_UserAgent → 없음
+프록시(Ethernet): *.local, 169.254/16, 127.0.0.1:16105 → *.local, 169.254/16
+남아야 함: ~/.wizvera, /Library/Application Support/{wizvera,raonsecure,iniLINE/CrossEX}, /Applications/CrossEX,
+          NativeMessagingHosts/com.apple.passwordmanager.json, ~/Library/Preferences/NPKI → 모두 있음
+/Library/Google: drwxr-xr-x 755 wheel (그대로)
+```
+
+### gg-verify-nprotect 지우기 전 → 뒤
+
+```
+로그인 키체인: INCA Internet Co., Ltd. G3 21015365…, INCA Internet Co., Ltd. PFS V2 5AF82F46… → 없음
+  PFS V2: subject C=KR, O=INCA Internet Co., Ltd., OU=nProtect Online Security, Plugin Free Service; issuer G3;
+          CA:FALSE, SAN IP 127.0.0.1, DNS pfs.nprotect.com, 127.0.0.1. openssl verify(G3 기준) OK
+사용자 신뢰: G3 1개 → 없음
+영수증 32개 → 없음, 프로세스 nosintgdmn·nosmain → 없음
+남음: /Applications/nProtect(빈 상위 폴더, 설계대로), launchd 설정 "com.nprotect.nosintgdmn" => enabled
+시스템 확장 0개
+```
+
+### gg-verify-markany 지우기 전 → 뒤
+
+```
+/Applications/MaSafeViewer.app, /Applications/MDMBroker.app, 영수증 com.markany.pkg.MaSafeViewer → 없음
+LaunchServices secure.plist: -rwxrwxrwx (그대로, 안내만)
+```
