@@ -3,7 +3,7 @@
 구라청소기가 프로그램마다 무엇을 지우고, 무엇을 남기는지 적은 목록이다. 앱에 내장된 제거 목록(`Sources/GuraCleanerCore/Catalog.swift`)과 같은 내용이다.
 
 - **목록을 고칠 때마다 이 문서도 함께 고친다.** 목록의 모든 값(launchd Label과 plist, 프로세스, 경로, 인증서, 설치 기록, 방화벽·프록시 예외)이 이 문서에 그대로 적혀 있는지 테스트(`CatalogTests.removalScopeDocumentListsEveryCatalogValue`)가 확인한다.
-- 마지막 갱신: 2026-12-08 (Veraport G3, WizIN-Delfino G3, TouchEn nxKey·TouchEn EX·CrossEX Service, nProtect Online Security V1, MaSafeViewer 추가)
+- 마지막 갱신: 2026-12-08 (IPinside 설치 파일 실측 반영, MagicLine4NX·RAON K·AhnLab Online Security 방화벽 추가)
 
 ## 모든 프로그램에 공통인 규칙
 
@@ -54,13 +54,14 @@
 
 | 종류 | 지우는 것 |
 |---|---|
-| launchd | `com.interezen.nwsdaemon`(시스템, `/Library/LaunchDaemons/com.interezen.nwsdaemon.plist`) |
+| launchd | `com.interezen.nwsdaemon`(시스템, `/Library/LaunchDaemons/com.interezen.nwsdaemon.plist`), 예전 데몬 `com.nwsdeamond.launchd`(시스템, `/Library/LaunchDaemons/com.nwsdeamond.launchd.plist`, 설치 전 스크립트가 지우는 것) |
 | 프로세스 | `/Applications/IPinside.app/Contents/MacOS/NWSDaemon`, `/Applications/IPinside.app/Contents/MacOS/IPinside` |
-| 파일·폴더 | `/Applications/IPinside.app`, `/Library/LaunchDaemons/com.interezen.nwsdaemon.plist` |
-| 인증서 | `INTEREZEN CA`(O=INTEREZEN, OU=INTEREZEN, L=SEOUL, ST=SEOUL, C=KR, 이메일 HJKIM@INTEREZEN.CO.KR, 설치마다 생성)와 그 CA가 발급한 인증서 |
-| 프록시 예외 | `127.0.0.1:21300` |
+| 파일·폴더 | `/Applications/IPinside.app`, `/Library/LaunchDaemons/com.interezen.nwsdaemon.plist`, `/Library/LaunchDaemons/com.nwsdeamond.launchd.plist` |
+| 인증서 | `INTEREZEN CA`(O=INTEREZEN, OU=INTEREZEN, L=SEOUL, ST=SEOUL, C=KR, 이메일 HJKIM@INTEREZEN.CO.KR, 설치마다 생성, 825일)와 그 CA가 발급한 인증서, 설치 후 스크립트가 지문으로 지우는 예전 인증서 `7A852FB3EC54541E4378F3B18DC96BA2FAE08065`(127.0.0.1)·`5EB9DDE604DDAC82CE7E1EB55099FE7C3FC7737D`(3.0.0.19의 CA) |
+| 설치 기록 | `com.interezen.IPinside` |
+| 프록시 예외 | `127.0.0.1:21300`, `127.0.0.1:21400` |
 
-설치 파일은 아직 가상 맥에서 측정하지 못했다.
+지우지 않는 것: 파이어폭스 인증서 저장소에 넣은 CA(측정하지 못했다).
 
 ## SoftForum (AnySign)
 
@@ -178,3 +179,54 @@ TouchEn nx 제품이 쓰는 로컬 연결 서비스(127.0.0.1:34581)다. 제작�
 | 설치 기록 | `com.markany.pkg.MaSafeViewer` |
 
 **안내만 하는 것**: 설치할 때 기본 앱 설정 파일 `~/Library/Preferences/com.apple.LaunchServices/com.apple.launchservices.secure.plist`에 `.mdm2` 파일을 여는 앱을 넣고, 이 파일 권한을 777(누구나 쓰기)로 바꾼다(보통 644). 사용자의 기본 앱 설정이 함께 들어 있는 파일이라 손대지 않고 화면에 안내한다.
+
+## MagicLine4NX
+
+드림시큐리티 · id `dreamsecurity-magicline4nx`
+
+홈택스·나라장터가 쓰는 공동인증서 프로그램이다. 홈택스 설치 파일(`MagicLine4NX.pkg`, 2023-12 서명)로 실측했다.
+
+| 종류 | 지우는 것 |
+|---|---|
+| launchd | `com.dreamsecurity.MagicLine4NX`(사용자, `/Library/LaunchAgents/com.dreamsecurity.MagicLine4NX.plist`, 앱 안 plist를 가리키는 심볼릭 링크), 예전 홈택스판 `com.dreamsecurity.NTSMagicLineNP`(사용자, `/Library/LaunchAgents/com.dreamsecurity.NTSMagicLineNP.plist`) |
+| 프로세스 | `/Applications/MagicLine4NX/MagicLine4NX.app/Contents/MacOS/MagicLine4NX` |
+| 파일·폴더 | `/Applications/MagicLine4NX`, `/Library/LaunchAgents/com.dreamsecurity.MagicLine4NX.plist`, 예전 홈택스판 `/Applications/NTSMagicLineNP.app`, `/Library/LaunchAgents/com.dreamsecurity.NTSMagicLineNP.plist`(설치 전 스크립트가 지우는 것) |
+| 인증서 | Dreamsecurity ROOT CA `0BAFEC00CC085C92F94FD1F2DECA2374C72EFFDA`(고정) |
+| 설치 기록 | `com.dreamsecurity.MagicLine4NX` |
+
+지우지 않는 것: 파이어폭스 인증서 저장소에 넣은 CA(측정하지 못했다).
+남는 것: 사용자 launchd 설정의 `com.dreamsecurity.MagicLine4NX => enabled` 기록 한 줄(지우는 명령이 없다).
+참고: 홈택스의 다른 드림시큐리티 모듈(NTSMagicXMLSecurityNP, NTSFileCryptNP, 2017년판)은 지금 macOS에 설치되지 않는다(시스템 볼륨에 쓰려다 실패). 그래서 목록에 넣지 않았다.
+
+## RAON K
+
+라온위즈 · id `raonwiz-raonk`
+
+홈택스·나라장터가 쓰는 대용량 파일 올리기 프로그램이다. 홈택스 설치 파일(`raonk-2018.pkg`, 2017-12 서명, 애플 공증 없음)로 실측했다.
+
+| 종류 | 지우는 것 |
+|---|---|
+| launchd | `com.raonwiz.raonk`(사용자, `/Library/LaunchAgents/com.raonwiz.raonk.plist`, 앱 안 plist를 가리키는 심볼릭 링크) |
+| 프로세스 | `/Applications/raonk/raonk.app/Contents/MacOS/raonk` |
+| 파일·폴더 | `/Applications/raonk`, `/Library/LaunchAgents/com.raonwiz.raonk.plist` |
+| 인증서 | RAON K CA `31CB54CD746ADECEEABDBE304FBD7166811C9246`(고정, 2017-07-11 ~ 2027-07-09) |
+| 설치 기록 | `com.mygreatcompany.pkg.kuploadrelease` |
+| 프록시 예외 | `127.0.0.1:47317`, `127.0.0.1:47337`, `127.0.0.1:47139`, `127.0.0.1:47159`, `127.0.0.1:57317`, `127.0.0.1:57337`, `127.0.0.1:57318`, `127.0.0.1:57419`, `127.0.0.1:57439` |
+
+지우지 않는 것: 파이어폭스 인증서 저장소에 넣은 CA(측정하지 못했다).
+
+## AhnLab Online Security 방화벽
+
+안랩 · id `ahnlab-aos-firewall`
+
+예전 증권·보험 사이트가 쓰던 개인 방화벽이다. KB손보 안내의 설치 파일(`aosfirewall.dmg`, 2017-08 서명, 애플 공증 없음)로 실측했다. 지금 macOS에도 설치되고 데몬이 돈다.
+
+| 종류 | 지우는 것 |
+|---|---|
+| launchd | `com.aos.firewalld`(시스템, `/Library/LaunchDaemons/com.aos.firewalld.plist`), `com.aos.firewallAgent`(사용자, `/Library/LaunchAgents/com.aos.firewallAgent.plist`. 명령줄로 설치하면 재시동 전까지 시스템 영역에 올라가 있어 두 영역에서 모두 내린다) |
+| 프로세스 | `/Applications/AhnLab/ASP/Firewall/ahnlabfwd`(프로세스 목록에는 `/tmp/ahnlabfwd`로 보인다), `/Applications/AhnLab/ASP/Firewall/ahnlabfwAgent` |
+| 파일·폴더 | `/Applications/AhnLab/ASP/Firewall`, `/Library/Internet Plug-Ins/npaosmgr.plugin`, `/Library/LaunchDaemons/com.aos.firewalld.plist`, `/Library/LaunchAgents/com.aos.firewallAgent.plist`, `~/Library/Application Support/AhnLab/ASP/Firewall`, `~/Library/Preferences/com.ahnlab.firewallStatus.plist`(이 둘은 제작사 제거 앱이 지우는 경로), `/private/var/log/aos.log`, `/private/var/log/aoserr.log`(데몬의 출력 파일) |
+| 설치 기록 | `com.ahnlab.firewall.ahnlabFirewall.com.aos.firewallAgent.pkg`, `com.ahnlab.firewall.ahnlabFirewall.com.aos.firewalld.pkg`, `com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.AhnLab.pkg`, `com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.npaosmgr.pkg`, `com.ahnlab.firewall.aosFirewall.integrity.pkg` |
+
+지우지 않는 것: 상위 `/Applications/AhnLab`, `/Applications/AhnLab/ASP`, `~/Library/Application Support/AhnLab`(ASTx 등 다른 안랩 제품과 공용. 제작사 제거 앱도 남긴다).
+

@@ -176,3 +176,24 @@ Veraport, Delfino, TouchEn nxKey(TouchEn EX·CrossEX Service로 나눔), nProtec
 - 세 곳 모두 안내 문구가 검사 화면에 보였다(사용자 확인).
 - nxKey를 깐 적 없는 가상 맥의 `/Library/Google`은 `root:wheel`이었다. nxKey가 소유자를 root에서 UID 755로 바꾼다는 것이 확인됐다.
 - 지우기 전후 파일 비교에서 목록 밖으로 지워진 것은 Spotlight·Trial·XProtect 갱신 같은 macOS 자체 변경뿐이었다.
+
+## 13. 홈택스 설치 파일 실측 (묶음 8)
+
+홈택스 "프로그램 설치안내" 페이지의 맥 설치 파일 다섯 개를 밤사이와 같은 SSH 설치로 측정했다. 상세는 `2026-12-08-vm-measurement/hometax-batch.md`에 있다.
+
+| 제품 | 결과 |
+|---|---|
+| IPinside LWS | 지금 목록에 없던 영수증 `com.interezen.IPinside`, 프록시 예외 `127.0.0.1:21400`, 예전 데몬 `com.nwsdeamond.launchd`, 설치 후 스크립트가 지문으로 지우는 예전 인증서 둘을 찾았다. `INTEREZEN CA`는 설치마다 openssl로 새로 만든다(목록의 DN 규칙과 맞음) |
+| MagicLine4NX | 앱 폴더, LaunchAgent, 영수증, 고정 루트 Dreamsecurity ROOT CA(`0BAFEC00…`, fake-root 값과 같음). 예전 홈택스판 NTSMagicLineNP를 설치 전 스크립트가 지운다 |
+| RAON K | 앱 폴더, LaunchAgent, 영수증(설치 도구 예시 ID `com.mygreatcompany.pkg.kuploadrelease`), 고정 루트 RAON K CA, **프록시 예외 10개** |
+| NTSMagicXMLSecurityNP, NTSFileCryptNP | 2017년판, 서명 인증서 만료. 시스템 볼륨에 쓰려다 설치 실패. 지금 macOS에는 깔리지 않아 목록에서 뺐다 |
+
+이어서 묶음 9로 두 설치 파일을 더 측정했다.
+
+| 제품 | 결과 |
+|---|---|
+| AhnLab Online Security 방화벽(`aosfirewall.dmg`, KB손보 안내) | 2017-08 서명, 공증 없음. 지금 macOS에 설치되고 데몬 `com.aos.firewalld`(root)와 에이전트 `com.aos.firewallAgent`가 돈다. 설치 기록 5개, 웹 플러그인 `npaosmgr.plugin`. 인증서·프록시·방화벽 예외 변경 없음. 제작사 제거 앱이 지우는 사용자 홈 경로 둘도 목록에 넣었다 |
+| MagicLine4NX 나라장터판(`MagicLine4NX_230913.pkg`) | 2023-07 서명. 경로·레이블·설치 기록·루트 인증서가 홈택스판과 같다. 따로 항목을 둘 필요가 없다 |
+
+- 네 제품(IPinside 보강, MagicLine4NX, RAON K, AOS 방화벽)을 목록에 넣고 `docs/removal-scope.md`를 갱신했다. 제거 검증은 `verify-cleaner.md` 묶음 10에 적었다. 네 제품 모두 지워졌고, 명령줄로 설치한 AOS 에이전트가 시스템 영역에 올라가는 경우를 찾아 목록에 반영했다.
+
