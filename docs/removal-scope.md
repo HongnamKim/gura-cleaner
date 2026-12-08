@@ -3,7 +3,7 @@
 구라청소기가 프로그램마다 무엇을 지우고, 무엇을 남기는지 적은 목록이다. 앱에 내장된 제거 목록(`Sources/GuraCleanerCore/Catalog.swift`)과 같은 내용이다.
 
 - **목록을 고칠 때마다 이 문서도 함께 고친다.** 목록의 모든 값(launchd Label과 plist, 프로세스, 경로, 인증서, 설치 기록, 방화벽·프록시 예외)이 이 문서에 그대로 적혀 있는지 테스트(`CatalogTests.removalScopeDocumentListsEveryCatalogValue`)가 확인한다.
-- 마지막 갱신: 2026-12-08 (IPinside 설치 파일 실측 반영, MagicLine4NX·RAON K·AhnLab Online Security 방화벽 추가)
+- 마지막 갱신: 2026-12-08 (KSCertRelay nx, iSASService 추가, ASTx 우리은행판 반영)
 
 ## 모든 프로그램에 공통인 규칙
 
@@ -22,11 +22,11 @@
 
 | 종류 | 지우는 것 |
 |---|---|
-| launchd | `com.astx.firewall.Daemon`(시스템, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`), `com.astx.firewall.Agent`(사용자, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`), `com.ahnlab.astx.astxUpdate`(시스템, plist는 앱 폴더 안) |
+| launchd | `com.astx.firewall.Daemon`(시스템, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`), `com.astx.firewall.Agent`(사용자, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`. 명령줄로 설치하면 재시동 전까지 시스템 영역에 올라가 있어 두 영역에서 모두 내린다), `com.ahnlab.astx.astxUpdate`(시스템, plist는 앱 폴더 안) |
 | 프로세스 | `/Applications/AhnLab/ASTx/astxd`, `/Applications/AhnLab/ASTx/astxAgent.app/Contents/MacOS/astxAgent` |
 | 파일·폴더 | `/Applications/AhnLab/ASTx`, `/Library/LaunchDaemons/com.ahnlab.astxd.plist`, `/Library/LaunchAgents/com.ahnlab.astxagent.plist`, `/Library/Application Support/AhnLab/ASTx`, `~/Library/Application Support/AhnLab/ASTx` |
 | 인증서 | `ASTxLocalCA`(O=AhnLab ASTx, 설치마다 생성)와 그 CA가 발급한 인증서, 예전 공용 루트 ASTxRoot2 `E6E5C1EB1E19E4F89A0C37DDCDA50C8B6EDDDD8F` |
-| 설치 기록 | `com.ahnlab.astxagent.pkg`, `com.ahnlab.astxd.pkg`, `com.ahnlab.astx.AhnLab.pkg` |
+| 설치 기록 | `com.ahnlab.astxagent.pkg`, `com.ahnlab.astxd.pkg`, `com.ahnlab.astx.AhnLab.pkg`, `com.ahnlab.astx.integrity.pkg`(우리은행 2022판) |
 | 방화벽 예외 | `/Applications/AhnLab/ASTx/astxAgent.app` |
 | 프록시 예외 | `lx.astxsvc.com` |
 
@@ -229,4 +229,32 @@ TouchEn nx 제품이 쓰는 로컬 연결 서비스(127.0.0.1:34581)다. 제작�
 | 설치 기록 | `com.ahnlab.firewall.ahnlabFirewall.com.aos.firewallAgent.pkg`, `com.ahnlab.firewall.ahnlabFirewall.com.aos.firewalld.pkg`, `com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.AhnLab.pkg`, `com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.npaosmgr.pkg`, `com.ahnlab.firewall.aosFirewall.integrity.pkg` |
 
 지우지 않는 것: 상위 `/Applications/AhnLab`, `/Applications/AhnLab/ASP`, `~/Library/Application Support/AhnLab`(ASTx 등 다른 안랩 제품과 공용. 제작사 제거 앱도 남긴다).
+
+## KSCertRelay nx
+
+라온시큐어 · id `raon-kscertrelay`
+
+PC와 스마트폰 사이에 공동인증서를 복사하는 프로그램이다(KeySharp CertRelay). 하나은행 기업 사이트(2023-02 서명)와 개인 사이트(2024-10 서명)의 설치 파일(`KSCertRelay_nx_Installer.pkg`)로 실측했다. 개인 사이트판은 TouchEn EX도 함께 설치한다(TouchEn EX 항목으로 잡힌다).
+
+| 종류 | 지우는 것 |
+|---|---|
+| 프로세스 | `/Library/Application Support/raonsecure/nxwirelesscert/KSCertRelay.app/Contents/MacOS/KSCertRelay`, `/Library/Application Support/raonsecure/nxwirelesscert/KSCertRelayQr.app/Contents/MacOS/KSCertRelayQr` |
+| 파일·폴더 | `/Applications/KSCertRelay`, `/Library/Application Support/raonsecure/nxwirelesscert`, `/Library/Application Support/iniLINE/CrossEX/touchenex/nxwirelesscert.json`(CrossEX Service가 읽는 설정) |
+| 설치 기록 | `com.raonsecure.KSCertRelayInstaller` |
+
+지우지 않는 것: 함께 설치되는 CrossEX Service(따로 항목이 있다. 루트 인증서 iniLINE CrossEX RootCA2도 그 항목에서 지운다), 공용 폴더 `/Library/Application Support/raonsecure`, `/Applications/CrossEX/touchenex`, `/Library/Application Support/iniLINE/CrossEX/touchenex`(TouchEn nx 제품들이 함께 쓴다).
+
+## iSASService
+
+쿠콘 · id `coocon-isasservice`
+
+기업뱅킹이 설치를 요구하는 계좌 조회(스크래핑) 도구다. 보안 프로그램은 아니지만 은행 사이트가 필수로 설치하게 해서 넣었다. 하나은행 기업 사이트의 설치 파일(`iSASService_2.7.0.pkg`, 2023-09 서명)로 실측했다.
+
+| 종류 | 지우는 것 |
+|---|---|
+| 프로세스 | `/Applications/iSASService.app/Contents/MacOS/iSASService`(실행하면 모든 주소의 35751 포트에서 대기) |
+| 파일·폴더 | `/Applications/iSASService.app` |
+| 설치 기록 | `com.coocon.iSASService` |
+
+**안내만 하는 것**: 설치 후 스크립트가 `osascript`로 로그인 항목에 이 앱을 넣는다. 로그인 항목은 파일을 지워서 뺄 수 없어 화면에 안내한다(가상 맥 SSH 설치에서는 이 단계가 동작하지 않아 측정하지 못했다).
 

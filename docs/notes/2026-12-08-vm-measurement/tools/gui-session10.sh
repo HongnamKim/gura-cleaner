@@ -1,0 +1,67 @@
+#!/bin/sh
+# 묶음 14: 쿠콘 iSASService를 새 구라청소기가 지우는지, 로그인 항목 안내가 보이는지 검증한다.
+# gg-isas-run(SSH 설치 후 앱을 한 번 연 상태)을 창으로 다시 띄우고 iSASService를 실행한 뒤 구라청소기를 연다.
+# 사용법: gui-session10.sh <구라청소기.app 경로>
+set -u
+app="$1"
+here=$(cd "$(dirname "$0")/.." && pwd)
+v="$here/bin/vm.sh"; vm=gg-isas-run; out="$here/runs/verify-isas"; mkdir -p "$out"
+log() { echo "[$(date +%H:%M:%S)] $*"; }
+g() { "$v" ssh "$vm" "$@" </dev/null 2>/dev/null; }
+wait_ssh() { ip=$(tart ip --wait 240 "$vm") || return 1; i=0; while [ $i -lt 80 ]; do nc -z -G 2 "$ip" 22 2>/dev/null && return 0; sleep 3; i=$((i+1)); done; return 1; }
+sa() { g "pgrep -x SecurityAgent >/dev/null"; }
+
+left() {
+  g '
+echo "## 프록시 예외"
+networksetup -listallnetworkservices | tail -n +2 | while IFS= read -r s; do s=${s#\*}; echo "[$s]"; networksetup -getproxybypassdomains "$s" | sed "s/^/  | /"; done
+echo "## 경로"
+for p in /Applications/iSASService.app "-- 남아야 함" /Users/admin/Library/Preferences/NPKI; do
+  case "$p" in --*) echo "$p"; continue;; esac
+  if sudo test -e "$p" || sudo test -L "$p"; then echo "  있음 $p"; else echo "  없음 $p"; fi
+done
+echo "## pf"
+sudo pfctl -s Anchors 2>/dev/null | sed "s/^/  /"
+echo "## 시스템 키체인 인증서"
+security find-certificate -a -Z /Library/Keychains/System.keychain | awk "/^SHA-1/{h=\$3} /\"labl\"/{print \"  \" h \" \" \$0}" | sed "s/<blob>=//"
+echo "## 관리자 신뢰"
+security dump-trust-settings -d 2>&1 | grep -E "^Cert [0-9]|Number of|No Trust"
+echo "## 설치 기록"
+pkgutil --pkgs | grep -iE "coocon" | sed "s/^/  /"
+echo "## launchd"
+sudo launchctl print system 2>/dev/null | grep -iE "coocon|isas" | sed "s/^/  /"
+launchctl print gui/501 2>/dev/null | grep -iE "coocon|isas" | sed "s/^/  /"
+echo "## 프로세스"
+ps axo pid,command | grep -i isasservice | grep -v grep | sed "s/^/  /"
+'
+}
+
+record() { # prev step
+  "$v" snap "$vm" "$2" "$out" >/dev/null </dev/null
+  [ -n "$1" ] && "$here/bin/snap-diff.sh" "$out/$1" "$out/$2" > "$out/diff-$1--$2.txt"
+  left > "$out/$2-left.txt" 2>&1
+}
+
+log "$vm 을 창으로 다시 띄웁니다"
+tart stop "$vm" >/dev/null 2>&1; sleep 3
+(nohup tart run "$vm" > "$here/run-$vm.log" 2>&1 &)
+wait_ssh || { log "SSH 실패"; exit 1; }; sleep 40
+g "sudo launchctl asuser 501 sudo -u admin open /Applications/iSASService.app"; sleep 20
+record "" 0-before
+log "지우기 전 상태:"; sed 's/^/    /' "$out/0-before-left.txt" | head -70
+tar -C "$(dirname "$app")" -cf - "$(basename "$app")" | "$v" ssh "$vm" "cd /Applications && rm -rf '/Applications/$(basename "$app")' && tar -xf -"
+log ">>> [$vm] 구라청소기를 엽니다. iSASService 를 골라 제거해 주세요. 로그인 항목 안내 문구가 보이는지도 봐 주세요."
+log "    비밀번호 창에 admin 을 입력합니다. 결과 화면을 확인한 뒤 구라청소기를 종료(Cmd+Q)해 주세요."
+g "sudo launchctl asuser 501 sudo -u admin open '/Applications/$(basename "$app")'"
+seen=0; shown=0; i=0
+while [ $i -lt 600 ]; do
+  if g "pgrep -f 'MacOS/GuraCleaner' >/dev/null"; then seen=1
+    if sa; then [ $shown = 0 ] && log "    확인/비밀번호 창이 떠 있습니다"; shown=1; else shown=0; fi
+  elif [ $seen = 1 ] || [ $i -gt 15 ]; then break; fi
+  sleep 4; i=$((i+1))
+done
+log "    구라청소기 종료됨. 10초 뒤 기록합니다"; sleep 10
+record 0-before 1-after
+log "지운 뒤 상태:"; sed 's/^/    /' "$out/1-after-left.txt" | head -80
+tart stop "$vm" >/dev/null 2>&1
+log "묶음 14 끝"

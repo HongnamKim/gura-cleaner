@@ -197,3 +197,25 @@ Veraport, Delfino, TouchEn nxKey(TouchEn EX·CrossEX Service로 나눔), nProtec
 
 - 네 제품(IPinside 보강, MagicLine4NX, RAON K, AOS 방화벽)을 목록에 넣고 `docs/removal-scope.md`를 갱신했다. 제거 검증은 `verify-cleaner.md` 묶음 10에 적었다. 네 제품 모두 지워졌고, 명령줄로 설치한 AOS 에이전트가 시스템 영역에 올라가는 경우를 찾아 목록에 반영했다.
 
+## 14. 하나은행 설치 파일 실측 (묶음 11·12)
+
+하나은행 기업·개인 사이트의 보안 프로그램 설치 페이지에 적힌 맥 설치 파일을 같은 방식으로 측정했다. 상세는 `2026-12-08-vm-measurement/hana-batch.md`에 있다.
+
+| 제품 | 결과 |
+|---|---|
+| KSCertRelay nx(라온시큐어) | 목록에 넣었다. 앱 폴더, `raonsecure/nxwirelesscert`, CrossEX 설정 `nxwirelesscert.json`, 설치 기록. CrossEX Service를 함께 설치하고, 2024판은 TouchEn EX까지 설치한다. 둘 다 기존 항목으로 잡힌다 |
+| IPinside 예전판 3.0.0.19 | 지금 목록으로 모두 잡힌다(프록시 예외는 21300 하나) |
+| 쿠콘 iSASService | 앱과 설치 기록뿐. 보안 프로그램은 아니지만 소유자가 범위를 필수 설치 프로그램으로 넓혀 목록에 넣었다. 설치 때 넣는 로그인 항목은 화면 안내 |
+| XecureWeb, ePageSAFER 맥판 | 설치 파일 주소가 404 |
+
+- 제거 검증: KSCertRelay nx 2024판(TouchEn EX·CrossEX Service 포함)을 구라청소기로 지웠다. 세 항목 모두 지워지고 공용 폴더는 남았다(`verify-cleaner.md` 묶음 13).
+
+## 15. 우리은행 설치 파일 실측 (묶음 15)
+
+우리은행 통합 설치 안내의 맥 설치 파일 둘을 측정했다. 상세는 `2026-12-08-vm-measurement/woori-batch.md`에 있다.
+
+| 제품 | 결과 |
+|---|---|
+| IPinside LWS 3.0.0.23(2026-07 서명) | 지금 목록과 같다 |
+| AhnLab Safe Transaction(2022-01 서명) | 목록에 없던 설치 기록 `com.ahnlab.astx.integrity.pkg`. 에이전트가 AOS 방화벽처럼 명령줄 설치에서 시스템 영역에 올라간다. 둘 다 목록에 반영하고, 에이전트 내리기를 가상 맥에서 두 경우 모두 확인했다 |
+
