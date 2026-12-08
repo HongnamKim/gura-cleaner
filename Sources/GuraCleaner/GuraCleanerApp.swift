@@ -35,7 +35,8 @@ struct GuraCleanerApp: App {
         let scanner = GuraCleanerCore.Scanner(
             home: home, fileSystem: LocalFileSystem(), processes: LibprocProcessLister(),
             launchd: LaunchctlProbe(uid: uid), certificates: SecurityCLICertificateSource(home: home),
-            receipts: PkgutilReceiptSource())
+            receipts: PkgutilReceiptSource(), firewall: SocketFilterFirewallSource(),
+            proxy: SystemConfigurationProxySource())
         let service = RemovalService(
             planner: RemovalPlanner(home: home, uid: uid), rescan: { scanner.scan($0) },
             trustEditor: SecurityTrustSettingsEditor(), adminRunner: AdminAppleScriptRunner(),

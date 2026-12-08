@@ -67,3 +67,30 @@ private func exportedTrustList(_ sha1s: [String]) throws -> Data {
     #expect(caCert?.adminTrusted == true); #expect(caCert?.userTrusted == true)
     #expect(leafCert?.adminTrusted == false); #expect(leafCert?.userTrusted == false)
 }
+
+// 2026-12-08 가상 맥의 `socketfilterfw --listapps` 출력(경로 뒤에 공백이 붙는다).
+@Test func firewallListParsesAppPaths() {
+    let output = """
+    Firewall is disabled. (State = 0)
+    Total number of apps = 2 
+    1 : /usr/libexec/remoted 
+                 (Allow incoming connections)
+    2 : /Applications/AhnLab/ASTx/astxAgent.app 
+                 (Allow incoming connections)
+    """
+    #expect(FirewallOutputParser.apps(output) == ["/usr/libexec/remoted", "/Applications/AhnLab/ASTx/astxAgent.app"])
+}
+// 이 맥의 현재 네트워크 위치를 읽기만 한다. 보안 프로그램과 구라청소기가 쓰는 networksetup과 같은 이름·목록이어야 한다.
+// networksetup -listallnetworkservices는 Thunderbolt 브리지 소속 "Ethernet Adapter (enN)" 같은 서비스를 숨기지만,
+// 이름으로는 읽고 쓸 수 있다(2026-12-08 확인). 그래서 목록에 보이는 서비스가 모두 들어 있는지만 본다.
+@Test func proxySourceMatchesNetworksetup() {
+    let listed = CommandRunner.run("/usr/sbin/networksetup", ["-listallnetworkservices"]).stdout
+        .split(separator: "\n").dropFirst().map { $0.hasPrefix("*") ? String($0.dropFirst()) : String($0) }
+    let services = SystemConfigurationProxySource().services()
+    #expect(Set(listed).isSubset(of: Set(services.map(\.service))))
+    for s in services {
+        let out = CommandRunner.run("/usr/sbin/networksetup", ["-getproxybypassdomains", s.service]).stdout
+        let expected = out.hasPrefix("There aren't any") ? [] : out.split(separator: "\n").map(String.init)
+        #expect(s.exceptions == expected, "\(s.service)")
+    }
+}
