@@ -115,7 +115,7 @@
 
 #### 5.2.1 인증서 매칭 — **[제안]**
 일부 루트 인증서는 설치할 때 맥마다 새로 만들어진다. 이 맥의 `ASTxLocalCA`는 2026-12-02, `INTEREZEN CA`는 2026-11-25에 발급됐다(5.5). 이런 인증서는 SHA-1 지문이 맥마다 달라서 지문을 앱에 미리 넣어 둘 수 없다. 그래서 매칭 규칙을 이렇게 정한다.
-- **고정 인증서**(모든 맥에서 같은 것: Softforum, Hancom Secure, Hancom With, ASTxRoot2, iniLINE CrossEX RootCA2)는 SHA-1 지문으로 매칭한다.
+- **고정 인증서**(모든 맥에서 같은 것: Softforum, Hancom Secure, Hancom With, ASTxRoot2, iniLINE CrossEX RootCA2, Dreamsecurity ROOT CA, RAON K CA, IPinside 예전 인증서 둘)는 SHA-1 지문으로 매칭한다.
 - **맥마다 생성되는 인증서**(ASTx, IPinside, CrossWeb EX, Veraport, Delfino, CrossEX Service, nProtect)는 **subject 전체(DN 모든 필드)가 정확히 일치하고, 자체 서명(subject = issuer)인 경우에만** 매칭한다. CN 이름 하나만 보고 지우지 않는다.
 - 찾는 위치는 시스템 키체인과 로그인 키체인이다. 해당 인증서의 신뢰 설정도 관리자/사용자 영역 모두에서 지운다. 신뢰 설정은 root 스크립트로 지울 수 없어서(7장 5번) 앱이 Security API로 직접 지우고, 이때 macOS가 확인 창을 띄운다. 신뢰 제거에 실패하면 그 인증서는 지우지 않는다. 인증서만 지우면 신뢰 항목이 숨은 채 남아, 같은 인증서가 다시 나타날 때 곧바로 신뢰되기 때문이다. 같은 라벨의 개인 키는 1차 버전에서 지우지 않는다. 라벨만 보고 지우게 되어, 지문이나 DN 전체 일치로만 매칭한다는 위 규칙(프로젝트 안전 규칙 5)과 맞지 않기 때문이다. 이 맥에서는 발견되지 않았다.
 - 이 CA가 발급한 하위 인증서(흔히 `localhost`, `127.0.0.1`)는 **issuer DN이 위 CA와 정확히 일치하고, 같은 실행에서 찾은 그 CA의 공개키로 서명이 검증될 때만** 지운다(**[결정]** 2026-12-08 소유자, 프로젝트 안전 규칙 5). 같은 DN의 다른 키로 만든 인증서는 지우지 않는다. 서명 검증은 신뢰 평가를 쓰지 않고 공개키로 직접 한다. 하위 인증서 자신에게 걸린 신뢰 설정만으로 평가가 통과할 수 있기 때문이다. 이름이 `localhost`라는 이유만으로는 지우지 않는다. 이 맥의 시스템 키체인에는 Initech CA가 발급한 `localhost` 인증서가 있고, issuer DN이 일치하므로 함께 지운다(5.5). 같은 키체인의 자체 서명 `localhost` 인증서는 위 CA들과 무관하므로 그대로 둔다.
@@ -197,11 +197,11 @@ ASTx 폴더 상세(공식 설치 파일 확인, 2026-12-07):
 - ASTx: 방화벽 앱 예외 `/Applications/AhnLab/ASTx/astxAgent.app`, 프록시 예외 `lx.astxsvc.com`. 제작사 제거 앱도 둘 다 지운다.
 - IPinside: 프록시 예외 `127.0.0.1:21300`(이 맥에 남아 있던 값. 설치 파일은 아직 측정하지 못했다).
 
-가상 맥 실측으로 추가한 프로그램(2026-12-08): Veraport G3, WizIN-Delfino G3(위즈베라), TouchEn nxKey(라온시큐어), nProtect Online Security V1(잉카인터넷), MaSafeViewer(마크애니). TouchEn nxKey 설치 파일이 함께 까는 TouchEn EX와 CrossEX Service는 다른 TouchEn nx 제품도 쓰고 제작사 제거 앱도 따로 있어 별도 항목으로 나눴다. 프로그램별로 지우는 것과 남기는 것은 `docs/removal-scope.md`에 둔다. 목록을 고치면 이 문서도 고친다(테스트로 확인).
+가상 맥 실측으로 추가한 프로그램(2026-12-08): Veraport G3, WizIN-Delfino G3(위즈베라), TouchEn nxKey(라온시큐어), nProtect Online Security V1(잉카인터넷), MaSafeViewer(마크애니). TouchEn nxKey 설치 파일이 함께 까는 TouchEn EX와 CrossEX Service는 다른 TouchEn nx 제품도 쓰고 제작사 제거 앱도 따로 있어 별도 항목으로 나눴다. 같은 날 홈택스 설치 안내 페이지의 설치 파일로 MagicLine4NX(드림시큐리티)와 RAON K(라온위즈)를 추가하고, IPinside를 설치 파일 기준으로 보강했다(설치 기록, 프록시 예외 `127.0.0.1:21400`, 예전 데몬과 예전 인증서). 예전 증권·보험 사이트의 AhnLab Online Security 방화벽(2017년판)도 지금 macOS에 설치되고 데몬이 돌아서 넣었다. 홈택스의 NTS 모듈 둘(2017년판)은 지금 macOS에 설치되지 않아 넣지 않았다. 프로그램별로 지우는 것과 남기는 것은 `docs/removal-scope.md`에 둔다. 목록을 고치면 이 문서도 고친다(테스트로 확인).
 
 이 맥의 pkg 설치 기록에는 위 프로그램이 하나도 없다. 그래서 설치 기록만으로는 탐지할 수 없고, 경로 기반으로 탐지해야 한다.
 
-**[빌더]** 목록 확장: MagicLine4NX(드림시큐리티), TouchEn nxWeb, KSCertRelay 등 주요 은행·공공기관이 맥에서 요구하는 프로그램을 조사해 추가한다. 출처는 은행·정부24·홈택스의 "Mac 보안 프로그램 설치" 안내 페이지와 실제 설치 결과다. 실제로 설치해 보고 흔적을 기록하는 방식을 권장한다.
+**[빌더]** 목록 확장: TouchEn nxWeb, XecureWeb, KSCertRelay 등 주요 은행·공공기관이 맥에서 요구하는 프로그램을 조사해 추가한다. 출처는 은행·정부24·홈택스의 "Mac 보안 프로그램 설치" 안내 페이지와 실제 설치 결과다. 실제로 설치해 보고 흔적을 기록하는 방식을 권장한다.
 
 ### 5.6 배포
 - **[결정]** GitHub 공개 저장소(`HongnamKim/gura-cleaner`)로 처음부터 공개한다.

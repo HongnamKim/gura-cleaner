@@ -40,8 +40,11 @@
 | TouchEn nxKey (TouchEn EX, CrossEX Service 포함) | 라온시큐어 |
 | nProtect Online Security V1 | 잉카인터넷 |
 | MaSafeViewer | 마크애니 |
+| MagicLine4NX | 드림시큐리티 |
+| RAON K | 라온위즈 |
+| AhnLab Online Security 방화벽 | 안랩 |
 
-프로그램마다 무엇을 지우고 무엇을 남기는지는 [삭제 범위](docs/removal-scope.md)에 모두 적어 두었습니다. MagicLine4NX, TouchEn nxWeb 등은 조사한 뒤 추가할 예정입니다.
+프로그램마다 무엇을 지우고 무엇을 남기는지는 [삭제 범위](docs/removal-scope.md)에 모두 적어 두었습니다. TouchEn nxWeb, XecureWeb 등은 조사한 뒤 추가할 예정입니다.
 
 ## 지우지 않는 것
 

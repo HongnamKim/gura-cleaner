@@ -148,4 +148,97 @@ extension ScannerTests {
         #expect(r.first?.items == [.path("/Applications/MaSafeViewer.app"), .path("/Applications/MDMBroker.app"),
                                    .receipt("com.markany.pkg.MaSafeViewer")])
     }
+
+    // IPinside LWS(홈택스 NWS_IPinsideAgent.pkg, 2025-09 서명, 2026-12-08 실측). 설치 후 스크립트가 프록시 예외 두 값을 넣는다.
+    // 설치 전 스크립트가 지우는 예전 데몬, 설치 후 스크립트가 지문으로 지우는 예전 인증서도 IPinside 흔적으로 본다.
+    @Test func ipinsideInstallerTracesAreFound() {
+        let daemon = "/Library/LaunchDaemons/com.interezen.nwsdaemon.plist"
+        let oldDaemon = "/Library/LaunchDaemons/com.nwsdeamond.launchd.plist"
+        ["/Applications/IPinside.app", daemon, oldDaemon].forEach(make)
+        let eth = NetworkServiceProxy(service: "Ethernet", exceptions: ["*.local", "169.254/16", "127.0.0.1:21300", "127.0.0.1:21400"])
+        let oldLeaf = info(subject: DistinguishedName(cn: "127.0.0.1", o: "INTEREZEN"), issuer: DistinguishedName(cn: "INTEREZEN CA"),
+                           sha1: "7A852FB3EC54541E4378F3B18DC96BA2FAE08065")
+        let r = scanner(certs: FakeCerts([oldLeaf]), receipts: FakeReceipts(["com.interezen.IPinside"]), proxy: FakeProxy([eth]))
+            .scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["interezen-ipinside"])
+        #expect(r.first?.items == [
+            .launchdService(LaunchdService(label: "com.interezen.nwsdaemon", domain: .system, plistPath: daemon)),
+            .launchdService(LaunchdService(label: "com.nwsdeamond.launchd", domain: .system, plistPath: oldDaemon)),
+            .proxyBypass(ProxyBypassFinding(service: "Ethernet", entry: "127.0.0.1:21300", currentExceptions: eth.exceptions)),
+            .proxyBypass(ProxyBypassFinding(service: "Ethernet", entry: "127.0.0.1:21400", currentExceptions: eth.exceptions)),
+            .path("/Applications/IPinside.app"), .path(daemon), .path(oldDaemon),
+            .certificate(oldLeaf), .receipt("com.interezen.IPinside"),
+        ])
+    }
+
+    // MagicLine4NX(홈택스 MagicLine4NX.pkg, 2023-12 서명, 2026-12-08 실측). 루트 Dreamsecurity ROOT CA는 고정 인증서다.
+    // 설치 전 스크립트가 지우는 예전 홈택스판 NTSMagicLineNP도 MagicLine4NX 흔적으로 본다.
+    @Test func magicLine4NXTracesAreFound() {
+        let agent = "/Library/LaunchAgents/com.dreamsecurity.MagicLine4NX.plist"
+        let oldAgent = "/Library/LaunchAgents/com.dreamsecurity.NTSMagicLineNP.plist"
+        let paths = ["/Applications/MagicLine4NX", agent, "/Applications/NTSMagicLineNP.app", oldAgent]
+        paths.forEach(make)
+        let dn = DistinguishedName(cn: "Dreamsecurity ROOT CA", o: "Dreamsecurity Inc.", c: "KR")
+        let root = info(subject: dn, issuer: dn, sha1: "0BAFEC00CC085C92F94FD1F2DECA2374C72EFFDA")
+        let process = RunningProcess(pid: 80, executablePath: "/Applications/MagicLine4NX/MagicLine4NX.app/Contents/MacOS/MagicLine4NX")
+        let r = scanner(processes: FakeProcesses([process]), certs: FakeCerts([root]),
+                        receipts: FakeReceipts(["com.dreamsecurity.MagicLine4NX"])).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["dreamsecurity-magicline4nx"])
+        #expect(r.first?.items == [
+            .launchdService(LaunchdService(label: "com.dreamsecurity.MagicLine4NX", domain: .user, plistPath: agent)),
+            .launchdService(LaunchdService(label: "com.dreamsecurity.NTSMagicLineNP", domain: .user, plistPath: oldAgent)),
+            .process(process),
+        ] + paths.map { .path($0) } + [.certificate(root), .receipt("com.dreamsecurity.MagicLine4NX")])
+    }
+
+    // RAON K(홈택스 raonk-2018.pkg, 2017-12 서명, 2026-12-08 실측). 설치 후 스크립트가 프록시 예외 9개 값을 넣는다.
+    @Test func raonKTracesAreFound() {
+        let agent = "/Library/LaunchAgents/com.raonwiz.raonk.plist"
+        ["/Applications/raonk", agent].forEach(make)
+        let dn = DistinguishedName(cn: "RAON K CA", o: "RAONWIZ Inc.", ou: "Research and Development Division", c: "KR")
+        let root = info(subject: dn, issuer: dn, sha1: "31CB54CD746ADECEEABDBE304FBD7166811C9246")
+        let ports = ["47317", "47337", "47139", "47159", "57317", "57337", "57318", "57337", "57419", "57439"]
+        let eth = NetworkServiceProxy(service: "Ethernet", exceptions: ["*.local", "169.254/16"] + ports.map { "127.0.0.1:" + $0 })
+        let r = scanner(certs: FakeCerts([root]), receipts: FakeReceipts(["com.mygreatcompany.pkg.kuploadrelease"]),
+                        proxy: FakeProxy([eth])).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["raonwiz-raonk"])
+        let distinct = ["47317", "47337", "47139", "47159", "57317", "57337", "57318", "57419", "57439"]
+        #expect(r.first?.items == [
+            .launchdService(LaunchdService(label: "com.raonwiz.raonk", domain: .user, plistPath: agent)),
+        ] + distinct.map { .proxyBypass(ProxyBypassFinding(service: "Ethernet", entry: "127.0.0.1:" + $0, currentExceptions: eth.exceptions)) }
+          + [.path("/Applications/raonk"), .path(agent), .certificate(root), .receipt("com.mygreatcompany.pkg.kuploadrelease")])
+    }
+
+    // AhnLab Online Security 방화벽(aosfirewall.dmg, 2017-08 서명, 2026-12-08 실측). 상위 AhnLab 폴더는 ASTx와 함께 쓴다.
+    // 사용자 홈의 두 경로는 제작사 제거 앱이 지우는 경로다.
+    // 에이전트는 설치 후 스크립트가 `sudo -u $USER launchctl load`로 올린다. 명령줄 설치에서는 $USER가 root라
+    // 재시동 전까지 시스템 영역에 올라가 있다(2026-12-08 가상 맥 제거 검증에서 확인). 그래서 두 영역에서 모두 내린다.
+    @Test func aosFirewallTracesAreFound() {
+        let daemon = "/Library/LaunchDaemons/com.aos.firewalld.plist"
+        let agent = "/Library/LaunchAgents/com.aos.firewallAgent.plist"
+        let paths = ["/Applications/AhnLab/ASP/Firewall", "/Library/Internet Plug-Ins/npaosmgr.plugin", daemon, agent,
+                     "/Users/tester/Library/Application Support/AhnLab/ASP/Firewall",
+                     "/Users/tester/Library/Preferences/com.ahnlab.firewallStatus.plist",
+                     "/private/var/log/aos.log", "/private/var/log/aoserr.log"]
+        paths.forEach(make)
+        let processes = [RunningProcess(pid: 90, executablePath: "/Applications/AhnLab/ASP/Firewall/ahnlabfwd"),
+                         RunningProcess(pid: 91, executablePath: "/Applications/AhnLab/ASP/Firewall/ahnlabfwAgent")]
+        let receipts = ["com.ahnlab.firewall.ahnlabFirewall.com.aos.firewallAgent.pkg",
+                        "com.ahnlab.firewall.ahnlabFirewall.com.aos.firewalld.pkg",
+                        "com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.AhnLab.pkg",
+                        "com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.npaosmgr.pkg",
+                        "com.ahnlab.firewall.aosFirewall.integrity.pkg"]
+        let r = scanner(processes: FakeProcesses(processes), receipts: FakeReceipts(Set(receipts))).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["ahnlab-aos-firewall"])
+        #expect(r.first?.items == [
+            .launchdService(LaunchdService(label: "com.aos.firewalld", domain: .system, plistPath: daemon)),
+            .launchdService(LaunchdService(label: "com.aos.firewallAgent", domain: .user, plistPath: agent)),
+            .launchdService(LaunchdService(label: "com.aos.firewallAgent", domain: .system, plistPath: agent)),
+        ] + processes.map { .process($0) } + paths.map { .path($0) } + receipts.map { .receipt($0) })
+    }
+
+    @Test func astxAndAOSDoNotTakeEachOthersFolders() {
+        make("/Applications/AhnLab/ASTx")
+        #expect(scanner().scan(Catalog.programs).map(\.program.id) == ["ahnlab-astx"])
+    }
 }
