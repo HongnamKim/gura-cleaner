@@ -3,7 +3,7 @@
 구라청소기가 프로그램마다 무엇을 지우고, 무엇을 남기는지 적은 목록이다. 앱에 내장된 제거 목록(`Sources/GuraCleanerCore/Catalog.swift`)과 같은 내용이다.
 
 - **목록을 고칠 때마다 이 문서도 함께 고친다.** 목록의 모든 값(launchd Label과 plist, 프로세스, 경로, 인증서, 설치 기록, 방화벽·프록시 예외)이 이 문서에 그대로 적혀 있는지 테스트(`CatalogTests.removalScopeDocumentListsEveryCatalogValue`)가 확인한다.
-- 마지막 갱신: 2026-12-08 (KSCertRelay nx, iSASService 추가, ASTx 우리은행판 반영)
+- 마지막 갱신: 2026-12-08 (SKCertService 추가, Veraport 예전 판·4.0.1.0 보강)
 
 ## 모든 프로그램에 공통인 규칙
 
@@ -87,12 +87,12 @@
 |---|---|
 | launchd | `com.wizvera.veraport`(사용자, `/Library/LaunchAgents/com.wizvera.veraport.plist`, 앱 안 plist를 가리키는 심볼릭 링크) |
 | 프로세스 | `/Applications/Veraport/veraport.app/Contents/MacOS/veraport` |
-| 파일·폴더 | `/Applications/Veraport`, `/Library/LaunchAgents/com.wizvera.veraport.plist`, `~/.wizvera/veraport.crt`, `~/.wizvera/veraport.dat`, `~/.wizvera/veraport_ca.crt` |
-| 인증서 | `VERAPORT-CA`(O=WIZVERA, C=KR, 설치마다 생성)와 그 CA가 발급한 `127.0.0.1` |
-| 설치 기록 | `com.wizvera.vp20handler` |
+| 파일·폴더 | `/Applications/Veraport`, `/Library/LaunchAgents/com.wizvera.veraport.plist`, `/Library/Internet Plug-Ins/Veraport.plugin`(예전 NPAPI 플러그인, 또는 G3 2022판이 만든 빈 파일), `/Library/Application Support/wizvera/veraport`(4.0.1.0의 인증서 파일 폴더), `~/.wizvera/veraport.crt`, `~/.wizvera/veraport.dat`, `~/.wizvera/veraport_ca.crt` |
+| 인증서 | `VERAPORT-CA`(O=WIZVERA, C=KR, 설치마다 생성)와 그 CA가 발급한 `127.0.0.1`. 예전 판이 모든 맥에 같은 값으로 넣는 고정 루트 `WIZVERA-CA-SHA2` `9DE8690DAECF18B1A4ACD2B7CEE9B35FBBA2DDC4`와 그 CA가 발급한 `127.0.0.1` `4B5FC928A208F9FFFBB0367EC8B3D7F60101BEEB`(Delfino 2023판도 같은 둘을 넣는다. 이 항목에서 지운다) |
+| 설치 기록 | `com.wizvera.vp20handler`, 예전 판 `com.wizvera.veraport.veraport.vp20handler.pkg`(G3 2022), `com.wizvera.veraport.veraport.Veraport.pkg`, `com.wizvera.veraport.veraport.Uninstaller.pkg`(NPAPI 플러그인판) |
 | 프록시 예외 | `127.0.0.1:16105`(이 값을 넣을 때 기존 항목을 한 문자열로 합친다. 나눠서 되돌린다) |
 
-지우지 않는 것: `~/.wizvera` 폴더 자체와 그 안의 다른 파일(다른 위즈베라 제품이 쓸 수 있다), 파이어폭스 인증서 저장소에 넣은 CA(측정하지 못했다).
+지우지 않는 것: `~/.wizvera` 폴더 자체와 그 안의 다른 파일(다른 위즈베라 제품이 쓸 수 있다), 상위 `/Library/Application Support/wizvera`(Delfino 등과 공용), 파이어폭스 인증서 저장소에 넣은 CA(측정하지 못했다).
 
 ## WizIN-Delfino G3
 
@@ -106,7 +106,7 @@
 | 인증서 | `DELFINO-CA`(O=WIZVERA, C=KR, 설치마다 생성)와 그 CA가 발급한 `127.0.0.1` |
 | 설치 기록 | `com.wizvera.delfino` |
 
-지우지 않는 것: 상위 `/Library/Application Support/wizvera`(다른 위즈베라 제품과 공용), 파이어폭스 인증서 저장소에 넣은 CA(측정하지 못했다).
+지우지 않는 것: 상위 `/Library/Application Support/wizvera`(다른 위즈베라 제품과 공용), 파이어폭스 인증서 저장소에 넣은 CA(측정하지 못했다). 예전 판(2023)이 넣는 고정 루트 `WIZVERA-CA-SHA2`와 그 `127.0.0.1` 인증서는 Veraport와 같은 인증서라 Veraport 항목에서 지운다.
 
 ## TouchEn nxKey
 
@@ -258,3 +258,18 @@ PC와 스마트폰 사이에 공동인증서를 복사하는 프로그램이다(
 
 **안내만 하는 것**: 설치 후 스크립트가 `osascript`로 로그인 항목에 이 앱을 넣는다. 로그인 항목은 파일을 지워서 뺄 수 없어 화면에 안내한다(가상 맥 SSH 설치에서는 이 단계가 동작하지 않아 측정하지 못했다).
 
+## SKCertService
+
+코스콤(SignKorea) · id `signkorea-skcertservice`
+
+증권사가 공동인증서 로그인·전자서명에 쓰는 프로그램이다. 유안타증권의 설치 파일(`SKCertServiceSetup.dmg`, 설치 앱 2024-02 서명, 애플 공증)로 실측했다. dmg 안은 pkg가 아니라 설치 앱이고, 관리자 비밀번호 없이 사용자 권한으로 설치한다. 그래서 설치 기록이 없다.
+
+| 종류 | 지우는 것 |
+|---|---|
+| 프로세스 | `/Applications/SKCertService.app/Contents/MacOS/SKCertService`(`127.0.0.1:14098`에서 대기) |
+| 파일·폴더 | `/Applications/SKCertService.app`, `~/Library/SKCert`(설정·로그), `~/Library/SignKorea/SKCertSecurityService`(로그), `~/Library/santiago/configuration.Santiago`, `~/Library/santiago/rootCertificate.der`, `~/Library/santiago/sslCertificate.der`(로컬 서버 설정과 인증서) |
+| 인증서 | `Root`(OU=SignKorea NA, O=Personal, C=KR, 설치마다 생성, 1년)와 그 CA가 발급한 인증서. 로그인 키체인에 넣고 사용자 신뢰를 건다(비밀번호 창). 이 CA가 발급한 `127.0.0.1` 인증서는 키체인에 넣지 않고 `~/Library/santiago`에 파일로만 둔다 |
+
+지우지 않는 것: 설치 앱이 공동인증서 폴더에 넣는 기관 루트 인증서 24개(`~/Library/Preferences/NPKI` 아래 CrossCert·KICA·KISA·NCASign·SignKorea·TradeSign·yessign 폴더), 상위 `~/Library/SignKorea`, `~/Library/santiago`(SignKorea 공용 모듈 이름이라 다른 SignKorea 제품도 쓸 수 있다. 비면 빈 폴더로 남는다).
+
+**안내만 하는 것**: 설치할 때 로그인 항목(백그라운드 항목)에 SKCertService를 넣는다. 로그인 항목은 파일을 지워서 뺄 수 없어 화면에 안내한다.

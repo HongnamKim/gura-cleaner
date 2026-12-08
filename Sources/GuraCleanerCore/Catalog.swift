@@ -157,16 +157,33 @@ public enum Catalog {
             ],
             processPaths: ["/Applications/Veraport/veraport.app/Contents/MacOS/veraport"],
             // ~/.wizvera는 다른 위즈베라 제품도 쓸 수 있어 Veraport가 만든 파일만 지운다.
+            // Veraport.plugin은 예전 NPAPI 플러그인판이 넣은 번들이거나, G3 2022판이 touch로 만든 빈 파일이다.
+            // 4.0.1.0(2025-10)은 인증서 파일을 wizvera/veraport에 둔다. 상위 wizvera는 Delfino 등과 함께 쓴다.
             paths: [
                 "/Applications/Veraport",
                 "/Library/LaunchAgents/com.wizvera.veraport.plist",
+                "/Library/Internet Plug-Ins/Veraport.plugin",
+                "/Library/Application Support/wizvera/veraport",
                 "~/.wizvera/veraport.crt",
                 "~/.wizvera/veraport.dat",
                 "~/.wizvera/veraport_ca.crt",
             ],
-            // CA는 설치마다 새로 만든다. 이 CA가 발급한 127.0.0.1 인증서는 발급 인증서 규칙으로 함께 찾는다.
-            certificates: [.selfSignedSubject(DistinguishedName(cn: "VERAPORT-CA", o: "WIZVERA", c: "KR"))],
-            receiptIDs: ["com.wizvera.vp20handler"],
+            // 지금 판의 CA는 설치마다 새로 만든다. 이 CA가 발급한 127.0.0.1 인증서는 발급 인증서 규칙으로 함께 찾는다.
+            // 예전 판(G3 2022, 하나 기업 2026-12-08 배포본)은 모든 맥에 같은 루트 WIZVERA-CA-SHA2와 127.0.0.1 인증서를
+            // 시스템 키체인에 넣는다. 지금 판 설치 스크립트는 이 둘을 지우지 못한다. Delfino 2023판도 같은 둘을 넣지만
+            // 한 항목에서만 지운다(CrossEX RootCA2와 같은 방식).
+            certificates: [
+                .selfSignedSubject(DistinguishedName(cn: "VERAPORT-CA", o: "WIZVERA", c: "KR")),
+                .sha1("9DE8690DAECF18B1A4ACD2B7CEE9B35FBBA2DDC4"),
+                .sha1("4B5FC928A208F9FFFBB0367EC8B3D7F60101BEEB"),
+            ],
+            // 뒤의 셋은 예전 판: G3 2022판, NPAPI 플러그인판(플러그인·제거 앱).
+            receiptIDs: [
+                "com.wizvera.vp20handler",
+                "com.wizvera.veraport.veraport.vp20handler.pkg",
+                "com.wizvera.veraport.veraport.Veraport.pkg",
+                "com.wizvera.veraport.veraport.Uninstaller.pkg",
+            ],
             // 이 값을 넣을 때 기존 예외를 한 문자열로 합친다. 합친 문자열은 나눠서 이 값만 뺀다.
             proxyBypassEntries: [ProxyBypassEntry("127.0.0.1:16105")]
         ),
@@ -466,6 +483,34 @@ public enum Catalog {
             receiptIDs: ["com.coocon.iSASService"],
             // 설치 후 스크립트가 osascript로 로그인 항목을 넣는다. 로그인 항목은 파일을 지워서 뺄 수 없다.
             notice: "설치할 때 로그인 항목에 iSASService를 넣습니다. 구라청소기는 로그인 항목을 고치지 않습니다. "
+                + "지운 뒤에도 시스템 설정 > 일반 > 로그인 항목에 남아 있으면 거기서 빼 주세요."
+        ),
+        SecurityProgram(
+            id: "signkorea-skcertservice",
+            name: "SKCertService",
+            vendor: "코스콤(SignKorea)",
+            summary: "공동인증서 로그인·전자서명(증권사)",
+            // 설치 파일(유안타증권 SKCertServiceSetup.dmg, 설치 앱 2024-02 서명)은 2026-12-08 가상 맥에서 실측했다.
+            // pkg가 아니라 설치 앱이 사용자 권한으로 넣어 설치 기록이 없다. 실행하면 127.0.0.1:14098에서 대기한다.
+            launchdServices: [],
+            processPaths: ["/Applications/SKCertService.app/Contents/MacOS/SKCertService"],
+            // ~/Library/SignKorea와 ~/Library/santiago(SignKorea 공용 모듈 이름)는 다른 SignKorea 제품도 쓸 수 있어
+            // 이 제품이 만든 하위 폴더와 파일만 지운다.
+            paths: [
+                "/Applications/SKCertService.app",
+                "~/Library/SKCert",
+                "~/Library/SignKorea/SKCertSecurityService",
+                "~/Library/santiago/configuration.Santiago",
+                "~/Library/santiago/rootCertificate.der",
+                "~/Library/santiago/sslCertificate.der",
+            ],
+            // 루트 CA는 설치마다 새로 만들어 로그인 키체인에 넣고 사용자 신뢰를 건다. 이 CA가 발급한 127.0.0.1 인증서는
+            // ~/Library/santiago에 파일로만 있다.
+            certificates: [
+                .selfSignedSubject(DistinguishedName(cn: "Root", o: "Personal", ou: "SignKorea NA", c: "KR")),
+            ],
+            receiptIDs: [],
+            notice: "설치할 때 로그인 항목에 SKCertService를 넣습니다. 구라청소기는 로그인 항목을 고치지 않습니다. "
                 + "지운 뒤에도 시스템 설정 > 일반 > 로그인 항목에 남아 있으면 거기서 빼 주세요."
         ),
     ]
