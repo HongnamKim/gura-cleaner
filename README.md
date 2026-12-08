@@ -7,6 +7,8 @@
 
 **[내려받기 페이지](https://hongnamkim.github.io/gura-cleaner/)** · [Releases](https://github.com/HongnamKim/gura-cleaner/releases/latest)
 
+![구라청소기 검사 화면: 설치된 보안 프로그램 5개를 찾아 모두 선택한 모습](docs/images/main.png)
+
 ## 무엇을 하나요
 
 국내 은행·공공기관 사이트를 이용하면 맥에 보안 프로그램이 설치됩니다. 이 프로그램들은 앱을 휴지통에 버려도 완전히 지워지지 않고 다음과 같은 흔적을 남깁니다.
