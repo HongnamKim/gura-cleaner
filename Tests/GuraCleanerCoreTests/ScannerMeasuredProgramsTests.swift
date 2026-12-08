@@ -362,4 +362,65 @@ extension ScannerTests {
         #expect(items.contains(.launchdService(LaunchdService(label: "com.astx.firewall.Agent", domain: .system, plistPath: agent))))
         #expect(items.contains(.receipt("com.ahnlab.astx.integrity.pkg")))
     }
+
+    // 라온시큐어 KeySharp Biz(우리카드 KSbiz_Installer_Mac.pkg 2.2.0.3110 2024-08 서명, 국민연금 EDI 2.1.0.2961 2023-02 서명,
+    // 2026-12-09 실측). 앱 폴더 이름에 판 번호가 들어간다. 설치 파일이 TouchEn EX와 CrossEX Service를 함께 설치하고,
+    // CrossEX Service가 biz.json을 읽어 bizapp을 띄운다.
+    @Test func keySharpBizTracesAreFound() {
+        let paths = ["/Applications/KeySharp biz v2.2", "/Applications/KeySharp biz v2.1",
+                     "/Library/Application Support/raonsecure/biz", "/Library/Frameworks/KSbizApp.framework",
+                     "/Library/Application Support/iniLINE/CrossEX/touchenex/biz.json"]
+        paths.forEach(make)
+        let process = RunningProcess(pid: 100, executablePath:
+            "/Library/Application Support/raonsecure/biz/bizapp.app/Contents/MacOS/bizapp")
+        let r = scanner(processes: FakeProcesses([process]), receipts: FakeReceipts(["com.raonsecure.KSbiz"])).scan(Catalog.programs)
+        let biz = r.first { $0.program.id == "raon-keysharpbiz" }
+        #expect(biz?.items == [.process(process)] + paths.map { .path($0) } + [.receipt("com.raonsecure.KSbiz")])
+    }
+
+    // 실제 설치 상태: TouchEn EX·CrossEX Service·KeySharp Biz 세 항목으로 나뉘고, 공용 폴더(raonsecure)는 어느 항목도 잡지 않는다.
+    // 예전 공용 루트(iniLINE CrossEX RootCA2)는 CrossEX Service 항목으로 간다.
+    @Test func keySharpBizInstallIsSplitIntoThreePrograms() {
+        let bizPaths = ["/Applications/KeySharp biz v2.2", "/Library/Application Support/raonsecure/biz",
+                        "/Library/Frameworks/KSbizApp.framework", "/Library/Application Support/iniLINE/CrossEX/touchenex/biz.json"]
+        let touchEnEXPaths = ["/Applications/CrossEX/touchenex", "/Library/Application Support/iniLINE/CrossEX/touchenex",
+                              "/Library/Google/Chrome/NativeMessagingHosts/kr.co.raon.touchenex.json",
+                              "/Library/Application Support/Mozilla/NativeMessagingHosts/kr.co.raon.touchenex.firefox.json",
+                              "/Library/Internet Plug-Ins/npraontouchenex.plugin"]
+        let servicePaths = ["/Applications/CrossEX/crossex", "/Library/Application Support/iniLINE/CrossEX/crossex",
+                            "/Users/tester/Library/LaunchAgents/kr.co.iniline.crossex-service.plist"]
+        (bizPaths + touchEnEXPaths + servicePaths).forEach(make)
+        let dn = DistinguishedName(cn: "iniLINE CrossEX RootCA2", o: "iniLINE Co., Ltd.", c: "KR")
+        let root = info(subject: dn, issuer: dn, sha1: "DC2F16A0E1AF8FAF0D3E93EAC9ACA7315A409C79")
+        let r = scanner(certs: FakeCerts([root]), receipts: FakeReceipts(["com.raonsecure.KSbiz"])).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["raon-touchenex", "iniline-crossex-service", "raon-keysharpbiz"])
+        #expect(r.first?.items == touchEnEXPaths.map { .path($0) })
+        #expect(r.dropFirst().first?.items.contains(.certificate(root)) == true)
+        #expect(r.last?.items == bizPaths.map { .path($0) } + [.receipt("com.raonsecure.KSbiz")])
+    }
+
+    // 라온시큐어 TouchEn nxFirewall(우체국예금 TEFW_Installer.pkg 1.0.0.1, Zeroday Security 2020-11 서명·공증 없음, 2026-12-09 실측).
+    // 인텔 전용 커널 확장을 /Library/Extensions에 복사하고 LaunchDaemon이 kextload를 부르지만, Apple 실리콘에서는 적재되지 않는다.
+    // 제작사 제거 패키지는 앱 폴더만 지우고 LaunchDaemon·커널 확장·nxfirewall 폴더·설치 기록을 남기며, 자기 설치 기록을 하나 더 남긴다.
+    @Test func touchEnNxFirewallTracesAreFound() {
+        let plist = "/Library/LaunchDaemons/com.osxkernel.TEFWNet.plist"
+        let paths = ["/Applications/raonsecure/TouchEnnxFirewall", "/Library/Extensions/TEFWNet.kext", plist,
+                     "/Library/Application Support/iniLINE/CrossEX/touchenex/nxfirewall",
+                     "/Library/Application Support/iniLINE/CrossEX/touchenex/nxfirewall.json"]
+        paths.forEach(make)
+        let receipts = ["com.raonsecure.TouchEn-nxFirewall", "com.mygreatcompany.pkg.TEFWUninstaller"]
+        let r = scanner(receipts: FakeReceipts(Set(receipts))).scan(Catalog.programs)
+        let fw = r.first { $0.program.id == "raon-touchen-nxfirewall" }
+        #expect(fw?.items == [.launchdService(LaunchdService(label: "com.osxkernel.TEFWNet", domain: .system, plistPath: plist))]
+            + paths.map { .path($0) } + receipts.map { .receipt($0) })
+    }
+
+    // 제작사 제거 패키지를 돌린 뒤 남는 것만으로도 찾는다. 공용 폴더 /Applications/raonsecure는 잡지 않는다.
+    @Test func touchEnNxFirewallLeftoversAfterVendorUninstallAreFound() {
+        make("/Applications/raonsecure/TouchEnnxWeb")
+        ["/Library/Extensions/TEFWNet.kext", "/Library/LaunchDaemons/com.osxkernel.TEFWNet.plist"].forEach(make)
+        let r = scanner().scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["raon-touchen-nxfirewall"])
+        #expect(r.first?.items.contains(.path("/Applications/raonsecure/TouchEnnxWeb")) == false)
+    }
 }

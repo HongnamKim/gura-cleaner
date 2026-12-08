@@ -513,5 +513,50 @@ public enum Catalog {
             notice: "설치할 때 로그인 항목에 SKCertService를 넣습니다. 구라청소기는 로그인 항목을 고치지 않습니다. "
                 + "지운 뒤에도 시스템 설정 > 일반 > 로그인 항목에 남아 있으면 거기서 빼 주세요."
         ),
+        SecurityProgram(
+            id: "raon-keysharpbiz",
+            name: "KeySharp Biz",
+            vendor: "라온시큐어",
+            summary: "공동인증서 전자서명",
+            // 설치 파일(우리카드 KSbiz_Installer_Mac.pkg 2.2.0.3110, 국민연금 EDI 2.1.0.2961)은 2026-12-09 가상 맥에서 실측했다.
+            // 앱 폴더 이름에 판 번호가 들어간다. TouchEn EX와 CrossEX Service를 함께 설치하고(따로 항목이 있다),
+            // CrossEX Service가 biz.json을 읽어 bizapp을 띄운다. 공용 폴더 raonsecure는 다른 라온시큐어 제품도 쓴다.
+            launchdServices: [],
+            processPaths: ["/Library/Application Support/raonsecure/biz/bizapp.app/Contents/MacOS/bizapp"],
+            paths: [
+                "/Applications/KeySharp biz v2.2",
+                "/Applications/KeySharp biz v2.1",
+                "/Library/Application Support/raonsecure/biz",
+                "/Library/Frameworks/KSbizApp.framework",
+                "/Library/Application Support/iniLINE/CrossEX/touchenex/biz.json",
+            ],
+            certificates: [],
+            receiptIDs: ["com.raonsecure.KSbiz"]
+        ),
+        SecurityProgram(
+            id: "raon-touchen-nxfirewall",
+            name: "TouchEn nxFirewall",
+            vendor: "라온시큐어",
+            summary: "개인 방화벽",
+            // 설치 파일(우체국예금 TEFW_Installer.pkg 1.0.0.1, 2020-11 서명, 공증 없음)은 2026-12-09 가상 맥에서 실측했다.
+            // 인텔 전용 커널 확장을 /Library/Extensions에 복사하고 LaunchDaemon이 kextload를 부르지만 Apple 실리콘에서는 적재되지 않아,
+            // TouchEn nxKey처럼 파일로 지운다. TouchEn EX와 CrossEX Service를 함께 설치한다(따로 항목이 있다).
+            // 상위 /Applications/raonsecure는 다른 라온시큐어 제품(TouchEn nxWeb)도 쓴다.
+            launchdServices: [
+                LaunchdService(label: "com.osxkernel.TEFWNet", domain: .system,
+                               plistPath: "/Library/LaunchDaemons/com.osxkernel.TEFWNet.plist"),
+            ],
+            processPaths: ["/Applications/raonsecure/TouchEnnxFirewall/TouchEn_nxFirewall.app/Contents/MacOS/TouchEn_nxFirewall"],
+            paths: [
+                "/Applications/raonsecure/TouchEnnxFirewall",
+                "/Library/Extensions/TEFWNet.kext",
+                "/Library/LaunchDaemons/com.osxkernel.TEFWNet.plist",
+                "/Library/Application Support/iniLINE/CrossEX/touchenex/nxfirewall",
+                "/Library/Application Support/iniLINE/CrossEX/touchenex/nxfirewall.json",
+            ],
+            certificates: [],
+            // 제작사 제거 패키지(TEFW_Uninstaller.pkg)를 돌리면 그 설치 기록이 하나 더 남는다.
+            receiptIDs: ["com.raonsecure.TouchEn-nxFirewall", "com.mygreatcompany.pkg.TEFWUninstaller"]
+        ),
     ]
 }
