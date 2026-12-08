@@ -11,6 +11,10 @@ public enum Catalog {
                                plistPath: "/Library/LaunchDaemons/com.ahnlab.astxd.plist"),
                 LaunchdService(label: "com.astx.firewall.Agent", domain: .user,
                                plistPath: "/Library/LaunchAgents/com.ahnlab.astxagent.plist"),
+                // 설치 후 스크립트가 `sudo -u $USER launchctl load`로 올린다. 명령줄 설치에서는 $USER가 root라
+                // 재시동 전까지 시스템 영역에 있다(2026-12-08 우리은행 astx.dmg 실측). 그래서 시스템 영역에서도 내린다.
+                LaunchdService(label: "com.astx.firewall.Agent", domain: .system,
+                               plistPath: "/Library/LaunchAgents/com.ahnlab.astxagent.plist"),
                 LaunchdService(label: "com.ahnlab.astx.astxUpdate", domain: .system, plistPath: nil),
             ],
             processPaths: [
@@ -31,7 +35,9 @@ public enum Catalog {
                 .sha1("E6E5C1EB1E19E4F89A0C37DDCDA50C8B6EDDDD8F"),
             ],
             // 공식 설치 파일 ASTx.pkg의 하위 패키지 ID(2026-12-07 확인).
-            receiptIDs: ["com.ahnlab.astxagent.pkg", "com.ahnlab.astxd.pkg", "com.ahnlab.astx.AhnLab.pkg"],
+            // integrity는 우리은행 astx.dmg(2022-01 서명)에만 있었다.
+            receiptIDs: ["com.ahnlab.astxagent.pkg", "com.ahnlab.astxd.pkg", "com.ahnlab.astx.AhnLab.pkg",
+                         "com.ahnlab.astx.integrity.pkg"],
             // 설치 후 스크립트가 방화벽 예외를 넣고(socketfilterfw --add), 모든 네트워크 서비스의 프록시 예외에 값을 넣는다.
             // 제작사 제거 앱도 둘 다 지운다(2026-12-08 가상 맥 실측).
             firewallApps: ["/Applications/AhnLab/ASTx/astxAgent.app"],
@@ -424,6 +430,43 @@ public enum Catalog {
                 "com.ahnlab.firewall.ahnlabOnlineSecurityFirewall.npaosmgr.pkg",
                 "com.ahnlab.firewall.aosFirewall.integrity.pkg",
             ]
+        ),
+        SecurityProgram(
+            id: "raon-kscertrelay",
+            name: "KSCertRelay nx",
+            vendor: "라온시큐어",
+            summary: "공동인증서 복사(PC↔스마트폰)",
+            // 설치 파일(하나은행 기업 사이트 KSCertRelay_nx_Installer.pkg)은 2026-12-08 가상 맥에서 실측했다.
+            // CrossEX Service를 함께 설치하고, 그 서비스가 nxwirelesscert.json을 읽어 이 앱을 띄운다.
+            // CrossEX Service와 공용 폴더(raonsecure, CrossEX/touchenex)는 따로 항목이 있거나 다른 제품도 쓴다.
+            launchdServices: [],
+            processPaths: [
+                "/Library/Application Support/raonsecure/nxwirelesscert/KSCertRelay.app/Contents/MacOS/KSCertRelay",
+                "/Library/Application Support/raonsecure/nxwirelesscert/KSCertRelayQr.app/Contents/MacOS/KSCertRelayQr",
+            ],
+            paths: [
+                "/Applications/KSCertRelay",
+                "/Library/Application Support/raonsecure/nxwirelesscert",
+                "/Library/Application Support/iniLINE/CrossEX/touchenex/nxwirelesscert.json",
+            ],
+            certificates: [],
+            receiptIDs: ["com.raonsecure.KSCertRelayInstaller"]
+        ),
+        SecurityProgram(
+            id: "coocon-isasservice",
+            name: "iSASService",
+            vendor: "쿠콘",
+            summary: "기업뱅킹 계좌 조회(스크래핑)",
+            // 설치 파일(하나은행 기업 사이트 iSASService_2.7.0.pkg)은 2026-12-08 가상 맥에서 실측했다.
+            // 실행하면 이 프로세스가 *:35751에서 대기한다. 실행해도 새 파일은 만들지 않았다.
+            launchdServices: [],
+            processPaths: ["/Applications/iSASService.app/Contents/MacOS/iSASService"],
+            paths: ["/Applications/iSASService.app"],
+            certificates: [],
+            receiptIDs: ["com.coocon.iSASService"],
+            // 설치 후 스크립트가 osascript로 로그인 항목을 넣는다. 로그인 항목은 파일을 지워서 뺄 수 없다.
+            notice: "설치할 때 로그인 항목에 iSASService를 넣습니다. 구라청소기는 로그인 항목을 고치지 않습니다. "
+                + "지운 뒤에도 시스템 설정 > 일반 > 로그인 항목에 남아 있으면 거기서 빼 주세요."
         ),
     ]
 }

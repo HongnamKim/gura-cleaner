@@ -250,3 +250,30 @@ gg-ao∗(재시동 뒤, 사용자 영역):     전 system=0 gui=1 → bootout gu
 gg-ao∗-sys(명령줄 설치 직후, 시스템 영역): 전 system=1 gui=0 → bootout 모두 0 → 10초 뒤 0/0, 프로세스 없음
 ```
 
+## 묶음 13: KSC∗∗∗∗elay nx 2024판 (2026-12-08 16:06~16:08)
+
+스크립트 `tools/gui-session9.sh`. 앱 0.4.0 + KSC∗∗∗∗elay nx 항목(유니버설, 임시 서명). gg-ksc∗∗∗∗elay-2024(하∗은행 개인 사이트판 SSH 설치 후 재시동)를
+복제해 KSC∗∗∗∗elay nx, To∗∗∗En EX, Cro∗∗∗X Service 세 항목을 골라 지웠다.
+
+### gg-verify-ks 지우기 전 → 뒤
+
+```
+경로: KSC∗∗∗∗elay 3개(/Applications/KSC∗∗∗∗elay, r∗∗nsecure/nx∗∗∗ele∗scert, Cro∗∗∗X/to∗∗∗enex/nx∗∗∗ele∗scert.json),
+      To∗∗∗En EX 5개, Cro∗∗∗X Service 3개 → 모두 없음
+인증서(시스템): i∗iL∗∗E Cro∗∗∗X RootCA2 DC2F16A0… → 없음
+영수증: com.r∗∗nsecure.KSC∗∗∗∗elayInstaller, kr.co.i∗il∗∗e.pkg.Cro∗∗∗XPackage, kr.co.i∗il∗∗e.pkg.Cro∗∗∗XServicePackage → 없음
+프로세스: Cro∗∗∗XService ×2 → 없음
+남아야 함: /Library/Application Support/r∗∗nsecure, /Applications/Cro∗∗∗X, /Library/Application Support/i∗iL∗∗E/Cro∗∗∗X,
+          NativeMessagingHosts/com.apple.passwordmanager.json → 모두 있음
+```
+
+## 묶음 14: 쿠∗ i∗∗SService (2026-12-08 16:14~16:17)
+
+스크립트 `tools/gui-session10.sh`. 앱 0.4.0 + i∗∗SService 항목. gg-i∗∗s-run(SSH 설치 후 앱을 한 번 연 상태)을 창으로 다시 띄우고
+i∗∗SService를 사용자 세션에서 실행한 뒤 구라청소기로 지웠다.
+
+```
+프로세스 i∗∗SService(PID 373, *:35751 대기), /Applications/i∗∗SService.app, 영수증 com.coo∗∗n.i∗∗SService → 모두 없음
+gui 앱 레이블 application.com.coo∗∗n.i∗∗SService… → 없음(프로세스와 함께 사라짐)
+```
+

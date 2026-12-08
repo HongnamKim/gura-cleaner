@@ -8,17 +8,19 @@ import Testing
     #expect(ids == ["ahnlab-astx", "initech-crosswebex", "interezen-ipinside", "softforum-anysign",
                     "wizvera-veraport", "wizvera-delfino", "raon-touchen-nxkey", "raon-touchenex", "iniline-crossex-service",
                     "inca-nprotect", "markany-masafeviewer", "dreamsecurity-magicline4nx",
-                    "raonwiz-raonk", "ahnlab-aos-firewall"])
+                    "raonwiz-raonk", "ahnlab-aos-firewall", "raon-kscertrelay",
+                    "coocon-isasservice"])
     #expect(Set(ids).count == ids.count)
 }
 
 // 지워서 되돌릴 수 없는 설치 변경은 되돌리지 않고 화면에 안내만 한다(2026-12-08 소유자 결정).
 @Test func changesWeDoNotRevertAreShownAsNotices() {
     let notices = Dictionary(uniqueKeysWithValues: Catalog.programs.compactMap { p in p.notice.map { (p.id, $0) } })
-    #expect(Set(notices.keys) == ["raon-touchen-nxkey", "inca-nprotect", "markany-masafeviewer"])
+    #expect(Set(notices.keys) == ["raon-touchen-nxkey", "inca-nprotect", "markany-masafeviewer", "coocon-isasservice"])
     #expect(notices["raon-touchen-nxkey"]?.contains("/Library/Google") == true)
     #expect(notices["inca-nprotect"]?.contains("시스템 확장") == true)
     #expect(notices["markany-masafeviewer"]?.contains("LaunchServices") == true)
+    #expect(notices["coocon-isasservice"]?.contains("로그인 항목") == true)
 }
 
 // docs/removal-scope.md는 사용자가 보는 삭제 범위 목록이다. 목록을 고치면 문서도 고쳐야 이 테스트가 통과한다.
@@ -62,7 +64,9 @@ import Testing
 
 @Test func astxUsesLabelsFromPlistNotFileNames() {
     let astx = Catalog.programs[0]
-    #expect(astx.launchdServices.map(\.label) == ["com.astx.firewall.Daemon", "com.astx.firewall.Agent", "com.ahnlab.astx.astxUpdate"])
+    // 에이전트는 사용자 영역과 시스템 영역(명령줄 설치 직후)에서 모두 내린다.
+    #expect(astx.launchdServices.map(\.label) == ["com.astx.firewall.Daemon", "com.astx.firewall.Agent", "com.astx.firewall.Agent",
+                                                  "com.ahnlab.astx.astxUpdate"])
 }
 
 @Test func everyCatalogValueIsASCII() {
