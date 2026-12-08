@@ -35,8 +35,13 @@
 | IN∗S∗∗E C∗o∗s∗eb EX | 이니∗ |
 | IPin∗∗∗e | 인∗∗젠 |
 | So∗t∗∗∗um / An∗S∗∗n 계열 | 한∗위드(구 소프∗∗럼) |
+| V∗∗ap∗rt G3 | 위∗∗라 |
+| Wi∗∗N-Del∗∗∗o G3 | 위∗∗라 |
+| To∗∗∗En n∗K∗y (To∗∗∗En EX, Cro∗∗∗X Service 포함) | 라∗시∗어 |
+| nP∗o∗e∗t Online Security V1 | 잉∗인터넷 |
+| M∗Sa∗eViewer | 마∗∗니 |
 
-To∗∗∗En n∗K∗y, nP∗o∗e∗t Online Security, V∗∗ap∗rt, Mag∗∗∗i∗e4NX 등은 조사한 뒤 추가할 예정입니다.
+프로그램마다 무엇을 지우고 무엇을 남기는지는 [삭제 범위](docs/removal-scope.md)에 모두 적어 두었습니다. Mag∗∗∗i∗e4NX, To∗∗∗En n∗∗eb 등은 조사한 뒤 추가할 예정입니다.
 
 ## 지우지 않는 것
 
@@ -44,6 +49,7 @@ To∗∗∗En n∗K∗y, nP∗o∗e∗t Online Security, V∗∗ap∗rt, Mag∗�
 - 앱에 들어 있는 제거 목록의 정확한 경로만 지웁니다. 비슷해 보이는 파일을 추측해서 지우지 않습니다.
 - 프록시 예외 목록에서는 보안 프로그램이 넣은 정확한 값만 뺍니다. 사용자가 넣은 다른 항목은 그대로 둡니다.
 - 지울 대상은 인터넷에서 받아오지 않고, 앱에 들어 있는 목록으로만 정합니다.
+- 설치가 바꾼 것 중 파일을 지워서는 되돌릴 수 없는 것(예: To∗∗∗En n∗K∗y가 바꾼 `/Library/Google` 소유자, M∗Sa∗eViewer가 바꾼 기본 앱 설정 파일 권한)은 그대로 두고 화면에 안내합니다.
 
 ## 설치 방법
 

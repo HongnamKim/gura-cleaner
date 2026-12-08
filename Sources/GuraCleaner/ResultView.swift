@@ -26,6 +26,9 @@ struct ResultView: View {
                             let failed = program.failed[index]
                             Text(verbatim: "\(failed.item.displayText(home: home)) — \(failed.reason)")
                         }
+                        if let notice = program.program.notice {
+                            Label(notice, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+                        }
                     }
                 }
             }
