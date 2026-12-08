@@ -4,7 +4,7 @@
 
 ## 프로젝트
 
-맥용 국내 금융·공공기관 보안 프로그램 제거기다. 윈도우용 구라제거기에 대한 오마주이며 원작자(BLUEnLIVE)와는 무관하다.
+맥용 국내 금융·공공기관 보안 프로그램 제거기다. 대상은 은행·금융기관·공공기관 사이트가 필수로 설치하게 하는 프로그램 전체다(보안 프로그램이 아닌 조회·출력 도구 포함, 2026-12-08 결정). 윈도우용 구라제거기에 대한 오마주이며 원작자(BLUEnLIVE)와는 무관하다.
 
 - 기술: Swift + SwiftUI 네이티브 앱(Swift Package 기반), macOS 13 이상, 유니버설 빌드
 - 화면과 문서는 한국어로 쓴다.
@@ -19,7 +19,9 @@
 - 2026-12-08 실측한 5개 제품 목록 추가: V∗∗ap∗rt G3, Wi∗∗N-Del∗∗∗o G3, To∗∗∗En n∗K∗y(To∗∗∗En EX·Cro∗∗∗X Service는 별도 항목), nP∗o∗e∗t Online Security V1, M∗Sa∗eViewer. 되돌릴 수 없는 설치 변경은 화면 안내만 한다. 가상 맥 검증 완료(실측 노트 12장).
 - 0.3.0 릴리스(2026-12-08): 위 두 작업(방화벽·프록시 정리, 5개 제품)을 담았다.
 - 목록 확장(feat/list-expansion-2): 홈∗스·K∗손보 설치 파일 실측으로 Mag∗∗∗i∗e4NX, R∗∗N K, Ah∗L∗b Online Security 방화벽을 추가하고 IPin∗∗∗e를 보강했다(`docs/notes/2026-12-08-vm-measurement/h∗m∗∗ax-batch.md`). 가상 맥 제거 검증 완료(검증 노트 묶음 10).
-- 남은 일: README 스크린샷, 설치 파일을 못 구한 제품(To∗∗∗En n∗∗eb, Xec∗∗eWeb 등).
+- 0.4.0 릴리스(2026-12-08): 위 목록 확장을 담았다.
+- 목록 확장(feat/list-expansion-3): 하∗은행 설치 파일 실측으로 KSC∗∗∗∗elay nx와 i∗∗SService 추가, 둘 다 가상 맥 제거 검증 완료(`docs/notes/2026-12-08-vm-measurement/h∗∗a-batch.md`). 우∗은행 A∗∗x로 설치 기록·에이전트 영역 보강(`w∗o∗i-batch.md`).
+- 남은 일: 설치 파일을 못 구한 제품(To∗∗∗En n∗∗eb 등).
 
 ## 안전 규칙 (예외 없음)
 
