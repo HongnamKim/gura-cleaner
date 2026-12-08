@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 유니버설(arm64 + x86_64) 앱 번들과 zip, DMG를 만든다. 어느 위치에서 실행해도 된다.
+# Apple 실리콘(arm64) 앱 번들과 zip, DMG를 만든다. 인텔 맥은 지원하지 않는다(2026-12-08 결정). 어느 위치에서 실행해도 된다.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -14,7 +14,7 @@ DMG="build/GuraCleaner-$VERSION.dmg"
 ICONSET="build/AppIcon.iconset"
 DMG_STAGE="build/dmg-stage"
 DMG_RW="build/dmg-rw.dmg"
-ARCHS=(--arch arm64 --arch x86_64)
+ARCHS=(--arch arm64)
 
 # 이 스크립트가 붙인 쓰기용 이미지만 떼어 낸다(이전 실행이 남긴 것 포함). 다른 이미지는 건드리지 않는다.
 detach_rw() {
