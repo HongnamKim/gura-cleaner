@@ -162,3 +162,17 @@ gg-base를 복제한 가상 맥 하나(gg-gui)에 화면 설치기로 6개 제�
 - **복제본을 부팅하면 지운 앱의 방화벽 예외가 사라졌다.** 묶음 2에서 예전 구라청소기가 앱만 지우고 남긴 `astxAgent.app` 예외가 다음 부팅에 없어졌다. macOS가 부팅 때 없는 앱의 항목을 정리하는 것으로 보인다(앱이 남아 있는 gg-astx 복제본에서는 예외가 유지됨).
 - **gg-gui-cleaner 계열은 재시동 뒤 프록시 예외 목록이 빈 목록으로 바뀌어 있었다.** 원본과 같은 MAC 주소로 복제해도 같았다. 설정 파일은 묶음 2 다음 부팅 약 1분 뒤에 바뀌었고, 어느 프로그램이 썼는지는 찾지 못했다. 그래서 gg-verify-merge에서는 묶음 1에서 잰 상태를 `networksetup`으로 다시 넣고 시험했다.
 - 가상 맥 안에서는 화면 캡처가 막혀 앱의 결과 화면은 기록하지 못했다. 판정은 지우기 전후 상태 기록으로 했다.
+
+## 12. 실측 5개 제품 목록 추가 검증 (묶음 7)
+
+Veraport, Delfino, TouchEn nxKey(TouchEn EX·CrossEX Service로 나눔), nProtect, MaSafeViewer를 목록에 넣은 앱을 설치 상태 복제본 세 곳에서 돌렸다. 삭제 범위는 `docs/removal-scope.md`에 있다. 상세 기록은 `2026-12-08-vm-measurement/verify-cleaner.md` 끝에 있다.
+
+| 가상 맥 | 지운 프로그램 | 결과 |
+|---|---|---|
+| gg-verify-5 (gg-verify-merge 복제) | Veraport, Delfino, TouchEn nxKey, TouchEn EX, CrossEX Service | 목록 경로 27개(커널 확장 `TKVHD.kext`, `~/.wizvera`의 Veraport 파일 3개 포함), 인증서 5개(CA 3개 + 서명 검증으로 찾은 127.0.0.1 둘)와 관리자 신뢰, 영수증 5개, launchd 6개, 프로세스 7개 모두 지움. 프록시 예외는 `127.0.0.1:16105`만 빠지고 `*.local`, `169.254/16` 유지. 공용 상위 폴더(`~/.wizvera`, `wizvera`, `raonsecure`, `CrossEX` 둘), NPKI, 애플 암호 연결 파일은 그대로. `/Library/Google`은 UID 755 소유 그대로(안내만) |
+| gg-verify-nprotect (gg-gui-nprotect 복제) | nProtect | 앱 폴더, LaunchDaemon, 영수증 32개, 데몬·nosmain 프로세스, 로그인 키체인 G3와 사용자 신뢰를 지움. **G3가 발급한 `INCA Internet Co., Ltd. PFS V2`(127.0.0.1·pfs.nprotect.com 서버 인증서)가 로그인 키체인에 함께 있었고, G3 공개키로 서명이 검증되어 함께 지워졌다.** 상위 `/Applications/nProtect`는 남김. 시스템 launchd 설정에 `com.nprotect.nosintgdmn => enabled` 한 줄이 남음(지우는 명령 없음). 화면 설치에서는 `com.nprotect.nosmsgbox.plist`가 생기지 않았다 |
+| gg-verify-markany (gg-markany 복제) | MaSafeViewer | 앱 둘과 영수증을 지움. LaunchServices 설정 파일은 777 그대로(안내만) |
+
+- 세 곳 모두 안내 문구가 검사 화면에 보였다(사용자 확인).
+- nxKey를 깐 적 없는 가상 맥의 `/Library/Google`은 `root:wheel`이었다. nxKey가 소유자를 root에서 UID 755로 바꾼다는 것이 확인됐다.
+- 지우기 전후 파일 비교에서 목록 밖으로 지워진 것은 Spotlight·Trial·XProtect 갱신 같은 macOS 자체 변경뿐이었다.

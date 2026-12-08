@@ -35,8 +35,13 @@
 | INISAFE CrossWeb EX | 이니텍 |
 | IPinside | 인터리젠 |
 | SoftForum / AnySign 계열 | 한컴위드(구 소프트포럼) |
+| Veraport G3 | 위즈베라 |
+| WizIN-Delfino G3 | 위즈베라 |
+| TouchEn nxKey (TouchEn EX, CrossEX Service 포함) | 라온시큐어 |
+| nProtect Online Security V1 | 잉카인터넷 |
+| MaSafeViewer | 마크애니 |
 
-TouchEn nxKey, nProtect Online Security, Veraport, MagicLine4NX 등은 조사한 뒤 추가할 예정입니다.
+프로그램마다 무엇을 지우고 무엇을 남기는지는 [삭제 범위](docs/removal-scope.md)에 모두 적어 두었습니다. MagicLine4NX, TouchEn nxWeb 등은 조사한 뒤 추가할 예정입니다.
 
 ## 지우지 않는 것
 
@@ -44,6 +49,7 @@ TouchEn nxKey, nProtect Online Security, Veraport, MagicLine4NX 등은 조사한
 - 앱에 들어 있는 제거 목록의 정확한 경로만 지웁니다. 비슷해 보이는 파일을 추측해서 지우지 않습니다.
 - 프록시 예외 목록에서는 보안 프로그램이 넣은 정확한 값만 뺍니다. 사용자가 넣은 다른 항목은 그대로 둡니다.
 - 지울 대상은 인터넷에서 받아오지 않고, 앱에 들어 있는 목록으로만 정합니다.
+- 설치가 바꾼 것 중 파일을 지워서는 되돌릴 수 없는 것(예: TouchEn nxKey가 바꾼 `/Library/Google` 소유자, MaSafeViewer가 바꾼 기본 앱 설정 파일 권한)은 그대로 두고 화면에 안내합니다.
 
 ## 설치 방법
 

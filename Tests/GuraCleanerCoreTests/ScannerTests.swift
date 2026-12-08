@@ -167,7 +167,7 @@ struct ScannerTests {
     @Test func sharedCrossEXFoldersAreNotTakenForCrossWebEX() {
         make("/Library/Application Support/iniLINE/CrossEX/crossex")
         make("/Library/Application Support/iniLINE/CrossEX/touchenex")
-        #expect(scanner().scan(Catalog.programs).isEmpty)
+        #expect(scanner().scan(Catalog.programs).map(\.program.id) == ["raon-touchenex", "iniline-crossex-service"])
     }
 
     // CrossWeb EX는 설치할 때 KISA 루트 인증서를 공동인증서 폴더에 복사한다(2026-12-08 실측). 그래도 그 폴더는 지우지 않는다.
@@ -203,7 +203,7 @@ struct ScannerTests {
         let lan = NetworkServiceProxy(service: "USB 10/100/1000 LAN", exceptions: ["*.local 169.254/16 lx.astxsvc.com", "127.0.0.1:16105"])
         let bridge = NetworkServiceProxy(service: "Thunderbolt Bridge", exceptions: ["*.local", "169.254/16"])
         let r = scanner(firewall: FakeFirewall(["/usr/libexec/remoted", agent]), proxy: FakeProxy([wifi, lan, bridge])).scan(Catalog.programs)
-        #expect(r.map(\.program.id) == ["ahnlab-astx"])
+        #expect(r.map(\.program.id) == ["ahnlab-astx", "wizvera-veraport"])
         #expect(r.first?.items == [
             .firewallApp(agent),
             .proxyBypass(ProxyBypassFinding(service: "Wi-Fi", entry: "lx.astxsvc.com", currentExceptions: wifi.exceptions)),
