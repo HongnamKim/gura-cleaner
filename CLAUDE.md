@@ -28,6 +28,7 @@
 - 한∗∗자증권 V∗∗ap∗rt 4.0.1.0(feat/list-expansion-4): 인증서 파일 폴더 `/Library/Application Support/w∗z∗∗ra/v∗∗ap∗rt` 추가, 가상 맥 제거 검증 완료(`securities-batch.md` 묶음 20).
 - 0.6.0 릴리스(2026-12-08): 위 목록 확장(feat/list-expansion-4)을 담았다.
 - 목록 확장(feat/list-expansion-5): 가상 맥 Safari WebDriver로 금융·공공 사이트를 훑어(`docs/notes/2026-12-08-vm-measurement/web-sweep.md`) K∗yS∗a∗p Biz(우∗카드·국∗연금 EDI)와 To∗∗∗En nx∗ir∗∗∗ll(우∗국예금)을 추가했다. To∗∗∗En n∗∗eb 맥 파일은 서버에 없다(404).
+- 0.7.0 릴리스(2026-12-09): 위 목록 확장(feat/list-expansion-5)을 담았다.
 - 남은 일: 웹 방화벽이 명령줄 받기를 막아 못 본 파일(전∗∗송 An∗S∗∗n4PC 1.1.5.3, 신∗·광∗ I∗∗Cert∗t∗l, 현∗해상 다이렉트)과 로그인 뒤 화면. 받으려면 소유자가 가상 맥 Safari로 직접 받는다.
 
 ## 안전 규칙 (예외 없음)
