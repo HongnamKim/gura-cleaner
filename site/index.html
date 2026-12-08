@@ -56,7 +56,7 @@
 
   <div class="download">
     <a class="button" id="download" href="https://github.com/HongnamKim/gura-cleaner/releases/latest">내려받기</a>
-    <span class="meta" id="release-meta">macOS 13 이상 · Apple Silicon·Intel</span>
+    <span class="meta" id="release-meta">macOS 13 이상 · Apple Silicon</span>
   </div>
   <p class="meta">무료 · 오픈 소스 · <a href="https://github.com/HongnamKim/gura-cleaner">GitHub에서 코드 보기</a></p>
 
@@ -118,7 +118,7 @@
       document.getElementById("download").textContent = "내려받기 (" + release.tag_name + ")";
       var mb = (asset.size / 1048576).toFixed(1);
       document.getElementById("release-meta").textContent =
-        release.tag_name + " · " + mb + " MB · macOS 13 이상 · Apple Silicon·Intel";
+        release.tag_name + " · " + mb + " MB · macOS 13 이상 · Apple Silicon";
     })
     .catch(function () {});
 </script>

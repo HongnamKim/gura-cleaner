@@ -80,6 +80,13 @@ private func exportedTrustList(_ sha1s: [String]) throws -> Data {
     """
     #expect(FirewallOutputParser.apps(output) == ["/usr/libexec/remoted", "/Applications/AhnLab/ASTx/astxAgent.app"])
 }
+
+// 2026-12-08 macOS 13.7.4 가상 맥의 출력. 머리글이 다르고, 번호 뒤 콜론 다음에 공백이 두 칸이며, 앱 사이에 빈 줄이 있다.
+@Test func firewallListParsesMacOS13Output() {
+    let output = "ALF: total number of apps = 2 \n\n1 :  /usr/libexec/remoted \n \t ( Allow incoming connections ) \n\n"
+        + "2 :  /Applications/AhnLab/ASTx/astxAgent.app \n \t ( Allow incoming connections ) \n\n"
+    #expect(FirewallOutputParser.apps(output) == ["/usr/libexec/remoted", "/Applications/AhnLab/ASTx/astxAgent.app"])
+}
 // 이 맥의 현재 네트워크 위치를 읽기만 한다. 보안 프로그램과 구라청소기가 쓰는 networksetup과 같은 이름·목록이어야 한다.
 // networksetup -listallnetworkservices는 Thunderbolt 브리지 소속 "Ethernet Adapter (enN)" 같은 서비스를 숨기지만,
 // 이름으로는 읽고 쓸 수 있다(2026-12-08 확인). 그래서 목록에 보이는 서비스가 모두 들어 있는지만 본다.
