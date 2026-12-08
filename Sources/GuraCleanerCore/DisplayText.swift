@@ -26,6 +26,12 @@ extension FoundItem {
             return text
         case .receipt(let id):
             return "설치 기록 \(id)"
+        case .uncheckedPath(let path):
+            return "\(path) (관리자 전용 위치라 미리 확인할 수 없음, 있으면 지움)"
+        case .firewallApp(let path):
+            return "방화벽 예외 \(path)"
+        case .proxyBypass(let finding):
+            return "프록시 예외 \(finding.entry) (\(finding.service))"
         }
     }
 }

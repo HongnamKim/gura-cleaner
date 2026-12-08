@@ -60,6 +60,20 @@ public enum ScriptBuilder {
         case .forgetReceipt(let id):
             guard consists(id.utf8, of: labelChars) else { throw invalid("설치 기록", id) }
             return "/usr/sbin/pkgutil --forget \(try arg(id))"
+        case .removeFirewallApp(let path):
+            guard path.hasPrefix("/") else { throw invalid("방화벽 앱", path) }
+            return "/usr/libexec/ApplicationFirewall/socketfilterfw --remove \(try arg(path))"
+        case .setProxyBypass(let service, let entries):
+            // networksetup은 인자 하나를 항목 하나로 쓴다. "Empty"는 목록 비우기이고, "-"로 시작하면 옵션으로 읽힐 수 있다.
+            guard !service.isEmpty, !service.hasPrefix("-") else { throw invalid("네트워크 서비스", service) }
+            for entry in entries {
+                guard !entry.isEmpty, !entry.hasPrefix("-"), entry.lowercased() != "empty",
+                      !entry.unicodeScalars.contains(where: { $0.properties.isWhitespace }) else {
+                    throw invalid("프록시 예외", entry)
+                }
+            }
+            let list = entries.isEmpty ? "Empty" : try entries.map(arg).joined(separator: " ")
+            return "/usr/sbin/networksetup -setproxybypassdomains \(try arg(service)) \(list)"
         }
     }
 

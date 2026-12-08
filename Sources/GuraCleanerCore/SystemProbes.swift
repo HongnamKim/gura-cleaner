@@ -1,5 +1,6 @@
 import Foundation
 import Darwin
+import SystemConfiguration
 
 public enum CommandRunner {
     /// 실행 파일을 직접 실행한다(셸을 거치지 않는다). 실행 자체가 실패하면 status -1.
@@ -164,5 +165,44 @@ public struct PkgutilReceiptSource: ReceiptSource {
         let out = CommandRunner.run("/usr/sbin/pkgutil", ["--pkgs"])
         guard out.status == 0 else { return [] }
         return Set(out.stdout.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })
+    }
+}
+
+public enum FirewallOutputParser {
+    /// `socketfilterfw --listapps` 출력에서 `<번호> : <경로> ` 줄의 경로만 꺼낸다(끝의 공백은 뗀다).
+    public static func apps(_ output: String) -> [String] {
+        output.split(whereSeparator: \.isNewline).compactMap { line in
+            guard let match = line.wholeMatch(of: #/\s*\d+ : (.+?)\s*/#) else { return nil }
+            return String(match.1)
+        }
+    }
+}
+
+/// macOS 방화벽에 예외로 등록된 앱 목록. 관리자 권한 없이 읽을 수 있다.
+public struct SocketFilterFirewallSource: FirewallSource {
+    public init() {}
+
+    public func allowedApps() -> [String] {
+        let out = CommandRunner.run("/usr/libexec/ApplicationFirewall/socketfilterfw", ["--listapps"])
+        guard out.status == 0 else { return [] }
+        return FirewallOutputParser.apps(out.stdout)
+    }
+}
+
+/// 현재 네트워크 위치의 서비스별 프록시 예외 목록. networksetup이 바꾸는 것과 같은 설정이다.
+public struct SystemConfigurationProxySource: ProxySource {
+    public init() {}
+
+    public func services() -> [NetworkServiceProxy] {
+        guard let prefs = SCPreferencesCreate(nil, "GuraCleaner" as CFString, nil),
+              let set = SCNetworkSetCopyCurrent(prefs),
+              let services = SCNetworkSetCopyServices(set) as? [SCNetworkService] else { return [] }
+        return services.compactMap { service in
+            guard let name = SCNetworkServiceGetName(service) as String? else { return nil }
+            let config = SCNetworkServiceCopyProtocol(service, kSCNetworkProtocolTypeProxies)
+                .flatMap(SCNetworkProtocolGetConfiguration) as? [String: Any]
+            let exceptions = config?[kSCPropNetProxiesExceptionsList as String] as? [String] ?? []
+            return NetworkServiceProxy(service: name, exceptions: exceptions)
+        }
     }
 }
