@@ -21,9 +21,12 @@
 - 목록 확장(feat/list-expansion-2): 홈택스·KB손보 설치 파일 실측으로 MagicLine4NX, RAON K, AhnLab Online Security 방화벽을 추가하고 IPinside를 보강했다(`docs/notes/2026-12-08-vm-measurement/hometax-batch.md`). 가상 맥 제거 검증 완료(검증 노트 묶음 10).
 - 0.4.0 릴리스(2026-12-08): 위 목록 확장을 담았다.
 - 목록 확장(feat/list-expansion-3): 하나은행 설치 파일 실측으로 KSCertRelay nx와 iSASService 추가, 둘 다 가상 맥 제거 검증 완료(`docs/notes/2026-12-08-vm-measurement/hana-batch.md`). 우리은행 ASTx로 설치 기록·에이전트 영역 보강(`woori-batch.md`).
+- 0.5.0 릴리스(2026-12-08): 위 목록 확장과 범위 확대(필수 설치 프로그램 전체)를 담았다.
+- 0.5.1 릴리스(2026-12-08): macOS 13의 방화벽 목록 형식 대응, Apple 실리콘 전용 빌드. macOS 13·15 가상 맥 검증(`docs/notes/2026-12-08-old-macos-check.md`).
 - 목록 확장(feat/list-expansion-4): 유안타증권 설치 앱 화면 실측으로 SignKorea SKCertService 추가, 가상 맥 제거 검증 완료(`docs/notes/2026-12-08-vm-measurement/securities-batch.md`).
 - 예전 판 비교(feat/list-expansion-4): 하나 기업·부산은행이 내려주는 예전 Veraport가 넣는 고정 루트 WIZVERA-CA-SHA2·127.0.0.1 인증서, 플러그인, 설치 기록 3개를 Veraport 항목에 추가, 가상 맥 제거 검증 완료(`docs/notes/2026-12-08-vm-measurement/old-versions.md`).
 - 한국투자증권 Veraport 4.0.1.0(feat/list-expansion-4): 인증서 파일 폴더 `/Library/Application Support/wizvera/veraport` 추가, 가상 맥 제거 검증 완료(`securities-batch.md` 묶음 20).
+- 0.6.0 릴리스(2026-12-08): 위 목록 확장(feat/list-expansion-4)을 담았다.
 - 남은 일: 설치 파일을 못 구한 제품(TouchEn nxWeb 등).
 
 ## 안전 규칙 (예외 없음)
