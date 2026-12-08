@@ -4,7 +4,7 @@
 
 ## 프로젝트
 
-맥용 국내 금융·공공기관 보안 프로그램 제거기다. 윈도우용 구라제거기에 대한 오마주이며 원작자(BLUEnLIVE)와는 무관하다.
+맥용 국내 금융·공공기관 보안 프로그램 제거기다. 대상은 은행·금융기관·공공기관 사이트가 필수로 설치하게 하는 프로그램 전체다(보안 프로그램이 아닌 조회·출력 도구 포함, 2026-12-08 결정). 윈도우용 구라제거기에 대한 오마주이며 원작자(BLUEnLIVE)와는 무관하다.
 
 - 기술: Swift + SwiftUI 네이티브 앱(Swift Package 기반), macOS 13 이상, 유니버설 빌드
 - 화면과 문서는 한국어로 쓴다.
@@ -19,7 +19,9 @@
 - 2026-12-08 실측한 5개 제품 목록 추가: Veraport G3, WizIN-Delfino G3, TouchEn nxKey(TouchEn EX·CrossEX Service는 별도 항목), nProtect Online Security V1, MaSafeViewer. 되돌릴 수 없는 설치 변경은 화면 안내만 한다. 가상 맥 검증 완료(실측 노트 12장).
 - 0.3.0 릴리스(2026-12-08): 위 두 작업(방화벽·프록시 정리, 5개 제품)을 담았다.
 - 목록 확장(feat/list-expansion-2): 홈택스·KB손보 설치 파일 실측으로 MagicLine4NX, RAON K, AhnLab Online Security 방화벽을 추가하고 IPinside를 보강했다(`docs/notes/2026-12-08-vm-measurement/hometax-batch.md`). 가상 맥 제거 검증 완료(검증 노트 묶음 10).
-- 남은 일: README 스크린샷, 설치 파일을 못 구한 제품(TouchEn nxWeb, XecureWeb 등).
+- 0.4.0 릴리스(2026-12-08): 위 목록 확장을 담았다.
+- 목록 확장(feat/list-expansion-3): 하나은행 설치 파일 실측으로 KSCertRelay nx와 iSASService 추가, 둘 다 가상 맥 제거 검증 완료(`docs/notes/2026-12-08-vm-measurement/hana-batch.md`). 우리은행 ASTx로 설치 기록·에이전트 영역 보강(`woori-batch.md`).
+- 남은 일: 설치 파일을 못 구한 제품(TouchEn nxWeb 등).
 
 ## 안전 규칙 (예외 없음)
 

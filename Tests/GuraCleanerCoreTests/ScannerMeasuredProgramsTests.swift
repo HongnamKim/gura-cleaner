@@ -241,4 +241,62 @@ extension ScannerTests {
         make("/Applications/AhnLab/ASTx")
         #expect(scanner().scan(Catalog.programs).map(\.program.id) == ["ahnlab-astx"])
     }
+
+    // KSCertRelay nx(하나은행 기업 사이트 KSCertRelay_nx_Installer.pkg, 2023-02 서명, 2026-12-08 실측).
+    // 설치 파일이 CrossEX Service를 함께 설치한다. CrossEX Service와 공용 폴더(raonsecure, CrossEX/touchenex)는 이 항목에 넣지 않는다.
+    @Test func ksCertRelayTracesAreFound() {
+        let paths = ["/Applications/KSCertRelay", "/Library/Application Support/raonsecure/nxwirelesscert",
+                     "/Library/Application Support/iniLINE/CrossEX/touchenex/nxwirelesscert.json"]
+        paths.forEach(make)
+        let process = RunningProcess(pid: 70, executablePath:
+            "/Library/Application Support/raonsecure/nxwirelesscert/KSCertRelay.app/Contents/MacOS/KSCertRelay")
+        let r = scanner(processes: FakeProcesses([process]), receipts: FakeReceipts(["com.raonsecure.KSCertRelayInstaller"]))
+            .scan(Catalog.programs)
+        let ks = r.first { $0.program.id == "raon-kscertrelay" }
+        #expect(ks?.items == [.process(process)] + paths.map { .path($0) } + [.receipt("com.raonsecure.KSCertRelayInstaller")])
+    }
+
+    // 하나은행 개인 사이트판(2024-10 서명)은 TouchEn EX까지 함께 설치한다. 세 항목으로 나뉘고,
+    // 예전 공용 루트(iniLINE CrossEX RootCA2)는 CrossEX Service 항목으로 간다.
+    @Test func ksCertRelay2024InstallIsSplitIntoThreePrograms() {
+        let ksPaths = ["/Applications/KSCertRelay", "/Library/Application Support/raonsecure/nxwirelesscert",
+                       "/Library/Application Support/iniLINE/CrossEX/touchenex/nxwirelesscert.json"]
+        let touchEnEXPaths = ["/Applications/CrossEX/touchenex", "/Library/Application Support/iniLINE/CrossEX/touchenex",
+                              "/Library/Google/Chrome/NativeMessagingHosts/kr.co.raon.touchenex.json",
+                              "/Library/Application Support/Mozilla/NativeMessagingHosts/kr.co.raon.touchenex.firefox.json",
+                              "/Library/Internet Plug-Ins/npraontouchenex.plugin"]
+        let servicePaths = ["/Applications/CrossEX/crossex", "/Library/Application Support/iniLINE/CrossEX/crossex",
+                            "/Users/tester/Library/LaunchAgents/kr.co.iniline.crossex-service.plist"]
+        (ksPaths + touchEnEXPaths + servicePaths).forEach(make)
+        let dn = DistinguishedName(cn: "iniLINE CrossEX RootCA2", o: "iniLINE Co., Ltd.", c: "KR")
+        let root = info(subject: dn, issuer: dn, sha1: "DC2F16A0E1AF8FAF0D3E93EAC9ACA7315A409C79")
+        let receipts = ["com.raonsecure.KSCertRelayInstaller", "kr.co.iniline.pkg.CrossEXPackage", "kr.co.iniline.pkg.CrossEXServicePackage"]
+        let r = scanner(certs: FakeCerts([root]), receipts: FakeReceipts(Set(receipts))).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["raon-touchenex", "iniline-crossex-service", "raon-kscertrelay"])
+        #expect(r.first?.items == touchEnEXPaths.map { .path($0) } + [.receipt(receipts[1])])
+        #expect(r.dropFirst().first?.items.contains(.certificate(root)) == true)
+        #expect(r.last?.items == ksPaths.map { .path($0) } + [.receipt(receipts[0])])
+    }
+
+    // 쿠콘 iSASService(하나은행 기업 사이트 iSASService_2.7.0.pkg, 2023-09 서명, 2026-12-08 실측). 보안 프로그램은 아니지만
+    // 기업뱅킹이 설치를 요구하는 조회 도구다. 실행하면 프로세스 하나가 *:35751에서 대기하고, 새 파일은 만들지 않았다.
+    @Test func iSASServiceTracesAreFound() {
+        make("/Applications/iSASService.app")
+        let process = RunningProcess(pid: 75, executablePath: "/Applications/iSASService.app/Contents/MacOS/iSASService")
+        let r = scanner(processes: FakeProcesses([process]), receipts: FakeReceipts(["com.coocon.iSASService"])).scan(Catalog.programs)
+        #expect(r.map(\.program.id) == ["coocon-isasservice"])
+        #expect(r.first?.items == [.process(process), .path("/Applications/iSASService.app"), .receipt("com.coocon.iSASService")])
+    }
+
+    // 우리은행 www.wooribank.com/download/ASTX2/astx.dmg(2022-01 서명, 2026-12-08 실측)는 설치 기록이 하나 더 있고,
+    // 에이전트를 `sudo -u $USER launchctl load`로 올린다. 명령줄 설치에서는 재시동 전까지 시스템 영역에 있으므로 두 영역에서 모두 내린다.
+    @Test func astxWooriInstallerTracesAreFound() {
+        let agent = "/Library/LaunchAgents/com.ahnlab.astxagent.plist"
+        ["/Applications/AhnLab/ASTx", agent].forEach(make)
+        let r = scanner(receipts: FakeReceipts(["com.ahnlab.astx.integrity.pkg"])).scan(Catalog.programs)
+        let items = r.first { $0.program.id == "ahnlab-astx" }?.items ?? []
+        #expect(items.contains(.launchdService(LaunchdService(label: "com.astx.firewall.Agent", domain: .user, plistPath: agent))))
+        #expect(items.contains(.launchdService(LaunchdService(label: "com.astx.firewall.Agent", domain: .system, plistPath: agent))))
+        #expect(items.contains(.receipt("com.ahnlab.astx.integrity.pkg")))
+    }
 }

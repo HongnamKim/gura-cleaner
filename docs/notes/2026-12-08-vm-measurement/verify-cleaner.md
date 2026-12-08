@@ -250,3 +250,30 @@ gg-aos(재시동 뒤, 사용자 영역):     전 system=0 gui=1 → bootout gui/
 gg-aos-sys(명령줄 설치 직후, 시스템 영역): 전 system=1 gui=0 → bootout 모두 0 → 10초 뒤 0/0, 프로세스 없음
 ```
 
+## 묶음 13: KSCertRelay nx 2024판 (2026-12-08 16:06~16:08)
+
+스크립트 `tools/gui-session9.sh`. 앱 0.4.0 + KSCertRelay nx 항목(유니버설, 임시 서명). gg-kscertrelay-2024(하나은행 개인 사이트판 SSH 설치 후 재시동)를
+복제해 KSCertRelay nx, TouchEn EX, CrossEX Service 세 항목을 골라 지웠다.
+
+### gg-verify-ks 지우기 전 → 뒤
+
+```
+경로: KSCertRelay 3개(/Applications/KSCertRelay, raonsecure/nxwirelesscert, CrossEX/touchenex/nxwirelesscert.json),
+      TouchEn EX 5개, CrossEX Service 3개 → 모두 없음
+인증서(시스템): iniLINE CrossEX RootCA2 DC2F16A0… → 없음
+영수증: com.raonsecure.KSCertRelayInstaller, kr.co.iniline.pkg.CrossEXPackage, kr.co.iniline.pkg.CrossEXServicePackage → 없음
+프로세스: CrossEXService ×2 → 없음
+남아야 함: /Library/Application Support/raonsecure, /Applications/CrossEX, /Library/Application Support/iniLINE/CrossEX,
+          NativeMessagingHosts/com.apple.passwordmanager.json → 모두 있음
+```
+
+## 묶음 14: 쿠콘 iSASService (2026-12-08 16:14~16:17)
+
+스크립트 `tools/gui-session10.sh`. 앱 0.4.0 + iSASService 항목. gg-isas-run(SSH 설치 후 앱을 한 번 연 상태)을 창으로 다시 띄우고
+iSASService를 사용자 세션에서 실행한 뒤 구라청소기로 지웠다.
+
+```
+프로세스 iSASService(PID 373, *:35751 대기), /Applications/iSASService.app, 영수증 com.coocon.iSASService → 모두 없음
+gui 앱 레이블 application.com.coocon.iSASService… → 없음(프로세스와 함께 사라짐)
+```
+
