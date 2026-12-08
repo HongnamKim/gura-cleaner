@@ -170,9 +170,10 @@ public struct PkgutilReceiptSource: ReceiptSource {
 
 public enum FirewallOutputParser {
     /// `socketfilterfw --listapps` 출력에서 `<번호> : <경로> ` 줄의 경로만 꺼낸다(끝의 공백은 뗀다).
+    /// 콜론 뒤 공백은 macOS 27에서 한 칸, macOS 13에서 두 칸이다.
     public static func apps(_ output: String) -> [String] {
         output.split(whereSeparator: \.isNewline).compactMap { line in
-            guard let match = line.wholeMatch(of: #/\s*\d+ : (.+?)\s*/#) else { return nil }
+            guard let match = line.wholeMatch(of: #/\s*\d+ :\s+(.+?)\s*/#) else { return nil }
             return String(match.1)
         }
     }
