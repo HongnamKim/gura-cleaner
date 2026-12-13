@@ -126,7 +126,7 @@ A를 고른 이유: 이 앱은 root 권한으로 파일을 지우는 서명 없�
 ## 6. 동작 방식
 
 ### 6.1 최신 버전 확인
-- 요청: `GET https://api.github.com/repos/<업데이트 저장소>/releases/latest`. 인증 없이 보내고, User-Agent는 `GuraCleaner/<현재 버전>`이다. 시간 제한은 10초.
+- 요청: `GET https://api.github.com/repos/<업데이트 저장소>/releases/latest`. 인증 없이 보내고, User-Agent는 `GuraCleaner`다. GitHub API가 User-Agent 없는 요청을 거부하므로 앱 이름만 보내고, 버전은 보내지 않는다(2026-12-13 소유자 결정). 시간 제한은 10초.
 - 업데이트 저장소는 빌드할 때 정한다(소유자 결정). `scripts/app.env`의 `UPDATE_REPO`(기본값 `HongnamKim/gura-cleaner`)를 빌드 스크립트가 Info.plist의 `GuraUpdateRepository` 키로 넣고, 앱은 그 값을 읽는다. 실행 중에 환경 변수나 실행 인자로 바꾸는 숨은 설정은 만들지 않는다. 시험 빌드만 임시 시험 저장소를 가리킨다(9장).
   - 이 엔드포인트는 초안과 사전 릴리스를 돌려주지 않는다.
   - 인증 없는 요청은 IP당 시간당 60회까지라서 실행할 때마다 한 번이면 충분하다.
@@ -182,7 +182,7 @@ A를 고른 이유: 이 앱은 root 권한으로 파일을 지우는 서명 없�
 - 이 기능이 들어간 첫 버전은 0.2.0이다. 0.1.0 사용자는 0.2.0을 한 번 직접 받아야 하고, 그 뒤부터 앱 안에서 업데이트된다. 0.2.0 릴리스 노트와 README에 적는다.
 
 ### 6.8 개인정보
-- 앱을 열 때마다 GitHub API에 요청 한 번을 보낸다. GitHub에는 사용자의 IP와 앱 버전(User-Agent)이 전달된다. 그 밖의 정보는 보내지 않는다. README에 적는다.
+- 앱을 열 때마다 GitHub API에 요청 한 번을 보낸다. GitHub은 접속한 IP를 본다. User-Agent로는 앱 이름만 보낸다. 그 밖의 정보는 보내지 않는다. README에 적는다.
 
 ## 7. 안전 규칙과의 관계
 
