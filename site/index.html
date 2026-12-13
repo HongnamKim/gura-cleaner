@@ -32,7 +32,7 @@
   .top nav a { color: var(--fg); text-decoration: none; }
 
   .hero { padding-top: 72px; text-align: center; display: flex; flex-direction: column; align-items: center; }
-  .hero h1 { margin: 24px 0 0; font-size: 60px; line-height: 1.15; letter-spacing: -0.03em; }
+  .hero h1 { margin: 24px 0 0; font-size: 60px; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
   .lead { margin: 20px 0 0; max-width: 640px; font-size: 20px; color: var(--muted); }
   .download { margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .button {
@@ -51,8 +51,8 @@
   h2 { margin: 0; font-size: 36px; letter-spacing: -0.02em; }
   .sub { margin: 12px 0 0; font-size: 18px; color: var(--muted); }
 
-  .cards { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 16px; }
-  .card { flex: 1 1 220px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .cards { margin-top: 36px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
   .card svg { display: block; color: var(--accent); }
   .card h3 { margin: 14px 0 6px; font-size: 18px; }
   .card p { margin: 0; font-size: 15px; color: var(--muted); }
@@ -75,11 +75,16 @@
   footer { margin-top: 120px; padding-top: 28px; padding-bottom: 56px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   footer a { color: inherit; }
 
+  @media (max-width: 1000px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   @media (max-width: 600px) {
     .wrap { padding-left: 20px; padding-right: 20px; }
     .hero h1 { font-size: 36px; }
     h2, .safety h2 { font-size: 28px; }
     .safety { padding: 32px 24px; }
+    .cards { grid-template-columns: 1fr; }
   }
 </style>
 </head>
