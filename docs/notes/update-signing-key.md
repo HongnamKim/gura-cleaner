@@ -47,6 +47,7 @@
 
 ## 릴리스 절차
 
+0. 이 맥에 Developer ID 인증서와 공증 자격(프로필 `notarytool`)이 있어야 한다(`docs/notes/apple-signing.md`). 공증 때문에 인터넷이 필요하다.
 1. `main`에서 `scripts/app.env`의 `VERSION`을 새 버전으로 올려 커밋하고 GitHub에 푸시한다.
 2. 릴리스 노트 파일을 쓴다. 앱의 업데이트 창에 이 내용이 그대로 보인다.
 3. 실행한다.
@@ -61,13 +62,17 @@
    - 태그 `v<버전>`이 내 맥에도 GitHub에도 없다.
    - 앱 코드의 공개 키와 키체인의 키가 짝이 맞다.
 
-   그다음 빌드(앱·zip·DMG) → zip 서명 → 서명 확인 → zip 내용 확인 → GitHub 초안 릴리스(dmg, zip, zip.sig) → 공개 순서로 진행한다.
+   그다음 빌드(앱 서명·공증 → zip·DMG → DMG 서명·공증) → zip 서명 → 서명 확인 → zip 내용·서명·공증 확인 → GitHub 초안 릴리스(dmg, zip, zip.sig) → 공개 순서로 진행한다.
+   - 빌드: 앱을 Developer ID로 서명(hardened runtime, 타임스탬프)하고 공증에 내서 결과를 붙인(staple) 뒤 zip과 DMG를 만든다. DMG도 서명하고 공증 결과를 붙인다. 공증이 거절되면 이유를 보여 주고 멈춘다.
    - zip 내용 확인: zip을 임시 폴더에 풀어 설치된 앱이 업데이트할 때 하는 확인을 먼저 해 본다. 최상위 항목이 `구라청소기.app` 하나인지, 그 앱의 버전이 인자와 같은지, 번들 ID와 `GuraUpdateRepository`가 `app.env`의 값과 같은지, `codesign --verify --deep --strict`를 통과하는지 본다.
+   - 서명·공증 확인: zip 안 앱이 `SIGN_IDENTITY`로 서명됐고 Gatekeeper 검사에서 `source=Notarized Developer ID`이며 공증 결과가 붙어 있는지, DMG에도 공증 결과가 붙어 있고 Gatekeeper 검사에서 `source=Notarized Developer ID`인지 본다. 처음 받은 사람이 경고 없이 열 수 있는지 확인하는 단계다.
    - 릴리스는 초안으로 만들고, 세 파일이 모두 올라간 뒤에 공개한다. 설치된 앱은 공개된 릴리스만 보므로 중간에 실패해도 사용자에게 반쯤 만든 릴리스가 보이지 않는다.
    - 중간에 실패해 초안 릴리스나 태그가 남았으면 초안 릴리스(`gh release delete v<버전> --repo HongnamKim/gura-cleaner`)와 태그 `v<버전>`(GitHub와 내 맥 모두)을 지우고 다시 실행한다.
 4. 실행 중에 뜰 수 있는 창:
    - "…이(가) Finder를 제어하려고 합니다": DMG 창 배치를 꾸미는 단계다. 처음 한 번 "허용"을 누른다. 거부했다면 시스템 설정 → 개인정보 보호 및 보안 → 자동화에서 켠다.
    - 키체인 창: 공개 키 확인, 서명, 서명 확인 때 각각 뜰 수 있다. 위 "키 접근 권한"의 현재 상태에서는 뜨지 않는다.
+   - codesign이 키체인의 키 "Hongnam Kim"을 쓰려 한다는 창: Developer ID 서명 단계다. 처음 한 번 로그인 암호를 넣고 "항상 허용"을 누른다. 오래 두면 서명이 시각 차이로 실패하니 바로 누른다(`docs/notes/apple-signing.md`).
+   - 공증 대기: 앱과 DMG 두 번, 각각 몇 분 걸린다.
 
 ## 바꾸면 안 되는 것
 
@@ -92,4 +97,4 @@
 UPDATE_REPO_OVERRIDE=HongnamKim/<시험 저장소> scripts/build-app.sh
 ```
 
-이 값은 빌드할 때 Info.plist에 들어갈 뿐이고, 앱에는 실행 중에 저장소를 바꾸는 장치가 없다. 시험이 끝나면 시험 저장소를 지우고, 기본값으로 다시 빌드한다.
+이 값은 빌드할 때 Info.plist에 들어갈 뿐이고, 앱에는 실행 중에 저장소를 바꾸는 장치가 없다. 시험 빌드도 정식 빌드처럼 서명·공증된다. 시험이 끝나면 시험 저장소를 지우고, 기본값으로 다시 빌드한다.
