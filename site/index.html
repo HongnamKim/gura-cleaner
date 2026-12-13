@@ -4,124 +4,174 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>구라청소기 — 맥용 보안 프로그램 제거기</title>
-<meta name="description" content="국내 은행·공공기관 사이트가 설치하게 하는 보안 프로그램(A∗∗x, V∗∗ap∗rt, To∗∗∗En n∗K∗y, nP∗o∗e∗t 등)을 맥에서 흔적까지 지우는 무료 앱">
+<meta name="description" content="은행·공공기관 사이트가 설치하게 한 보안 프로그램을 맥에서 흔적까지 한 번에 지우는 무료 앱">
 <style>
   :root {
-    --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
-    --card: #ffffff; --accent: #0a66d8; --accent-fg: #ffffff; --warn-bg: #fff8e6; --warn-line: #f2d48a;
+    --bg: #fbfbfd; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea; --card: #ffffff;
+    --accent: #0a66d8; --accent-fg: #ffffff; --box: #1d1d1f; --box-line: #1d1d1f;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #111113; --fg: #f2f2f4; --muted: #a1a1a6; --line: #2c2c30;
-      --card: #1b1b1e; --accent: #4d9bff; --accent-fg: #0b0b0c; --warn-bg: #2a2416; --warn-line: #5c4a1f;
+      --bg: #111113; --fg: #f2f2f4; --muted: #a1a1a6; --line: #2c2c30; --card: #1b1b1e;
+      --accent: #4d9bff; --accent-fg: #0b0b0c; --box: #000000; --box-line: #2c2c30;
     }
+    .app-icon { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35)); }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: var(--fg);
-    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
     word-break: keep-all;
   }
-  main { max-width: 720px; margin: 0 auto; padding: 64px 24px 48px; }
-  h1 { font-size: 40px; line-height: 1.2; margin: 0; letter-spacing: -0.02em; }
-  .subtitle { font-size: 20px; color: var(--muted); margin: 8px 0 24px; }
-  .lead { font-size: 18px; margin: 0 0 32px; }
-  .download { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 12px; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 20px; padding-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .top nav { display: flex; gap: 24px; font-size: 15px; flex-wrap: wrap; }
+  .top nav a { color: var(--fg); text-decoration: none; }
+
+  .hero { padding-top: 72px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .hero h1 { margin: 24px 0 0; font-size: 60px; line-height: 1.15; letter-spacing: -0.03em; text-wrap: balance; }
+  .lead { margin: 20px 0 0; max-width: 640px; font-size: 20px; color: var(--muted); text-wrap: balance; }
+  .download { margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .button {
-    display: inline-block; background: var(--accent); color: var(--accent-fg); text-decoration: none;
-    font-weight: 600; font-size: 17px; padding: 12px 24px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+    background: var(--accent); color: var(--accent-fg); text-decoration: none;
+    font-weight: 600; font-size: 18px; padding: 15px 32px; border-radius: 12px;
   }
   .button:hover { filter: brightness(1.08); }
-  .meta { color: var(--muted); font-size: 14px; }
-  .meta a { color: inherit; }
-  section { margin-top: 48px; }
-  h2 { font-size: 22px; margin: 0 0 12px; letter-spacing: -0.01em; }
-  ul, ol { padding-left: 22px; margin: 0; }
-  li { margin: 6px 0; }
-  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-  tr:last-child td { border-bottom: none; }
-  th { font-size: 14px; color: var(--muted); font-weight: 600; }
-  .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 14px 16px; }
-  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; }
-  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .meta { font-size: 14px; color: var(--muted); }
+  .shot {
+    margin-top: 72px; width: 100%; max-width: 1000px; height: auto; border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+
+  .block { padding-top: 120px; }
+  h2 { margin: 0; font-size: 36px; letter-spacing: -0.02em; }
+  .sub { margin: 12px 0 0; font-size: 18px; color: var(--muted); }
+
+  .cards { margin-top: 36px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+  .card svg { display: block; color: var(--accent); }
+  .card h3 { margin: 14px 0 6px; font-size: 18px; }
+  .card p { margin: 0; font-size: 15px; color: var(--muted); }
+
+  .safety {
+    background: var(--box); border: 1px solid var(--box-line); color: #f5f5f7;
+    border-radius: 20px; padding: 48px; display: flex; flex-wrap: wrap; gap: 40px;
+  }
+  .safety-head { flex: 1 1 280px; }
+  .safety h2 { font-size: 32px; }
+  .safety-head p { margin: 12px 0 0; font-size: 17px; color: #a1a1a6; }
+  .checks { flex: 2 1 480px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 18px; font-size: 16px; }
+  .checks li { display: flex; gap: 12px; }
+  .checks svg { flex: none; margin-top: 2px; color: #7ab8ff; }
+
+  .kinds { margin: 36px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+  .kinds li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 10px 20px; font-size: 16px; }
+  .more { margin: 20px 0 0; font-size: 18px; text-align: end; }
+
+  footer { margin-top: 120px; padding-top: 28px; padding-bottom: 56px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
   footer a { color: inherit; }
+
+  @media (max-width: 1000px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 600px) {
+    .wrap { padding-left: 20px; padding-right: 20px; }
+    .hero h1 { font-size: 36px; }
+    h2, .safety h2 { font-size: 28px; }
+    .safety { padding: 32px 24px; }
+    .cards { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
+<header class="top wrap">
+  <div class="brand"><img class="app-icon" src="images/app-icon.png" width="28" height="28" alt="">구라청소기</div>
+  <nav><a href="#programs">지원 프로그램</a><a href="https://github.com/HongnamKim/gura-cleaner">GitHub</a></nav>
+</header>
+
 <main>
-  <h1>구라청소기</h1>
-  <p class="subtitle">맥용 보안 프로그램 제거기</p>
-  <p class="lead">은행·공공기관 사이트가 설치한 보안 프로그램과 필수 프로그램을 백그라운드 서비스, 브라우저 플러그인, 루트 인증서, 방화벽·프록시 예외까지 한 번에 지웁니다.</p>
-
-  <div class="download">
-    <a class="button" id="download" href="https://github.com/HongnamKim/gura-cleaner/releases/latest">내려받기</a>
-    <span class="meta" id="release-meta">macOS 13 이상 · Apple Silicon</span>
-  </div>
-  <p class="meta">무료 · 오픈 소스 · <a href="https://github.com/HongnamKim/gura-cleaner">GitHub에서 코드 보기</a></p>
-
-  <section>
-    <h2>지원하는 프로그램</h2>
-    <table>
-      <tr><th>프로그램</th><th>회사</th></tr>
-      <tr><td>Ah∗L∗b Safe Transaction (A∗∗x)</td><td>안∗</td></tr>
-      <tr><td>IN∗S∗∗E C∗o∗s∗eb EX</td><td>이니∗</td></tr>
-      <tr><td>IPin∗∗∗e</td><td>인∗∗젠</td></tr>
-      <tr><td>So∗t∗∗∗um / An∗S∗∗n 계열</td><td>한∗위드(구 소프∗∗럼)</td></tr>
-      <tr><td>V∗∗ap∗rt G3</td><td>위∗∗라</td></tr>
-      <tr><td>Wi∗∗N-Del∗∗∗o G3</td><td>위∗∗라</td></tr>
-      <tr><td>To∗∗∗En n∗K∗y (To∗∗∗En EX, Cro∗∗∗X Service 포함)</td><td>라∗시∗어</td></tr>
-      <tr><td>nP∗o∗e∗t Online Security V1</td><td>잉∗인터넷</td></tr>
-      <tr><td>M∗Sa∗eViewer</td><td>마∗∗니</td></tr>
-      <tr><td>Mag∗∗∗i∗e4NX</td><td>드림시∗∗티</td></tr>
-      <tr><td>R∗∗N K</td><td>라∗∗즈</td></tr>
-      <tr><td>Ah∗L∗b Online Security 방화벽</td><td>안∗</td></tr>
-      <tr><td>KSC∗∗∗∗elay nx</td><td>라∗시∗어</td></tr>
-      <tr><td>i∗∗SService (기업뱅킹 조회 도구)</td><td>쿠∗</td></tr>
-      <tr><td>SK∗∗rtService</td><td>코스∗(S∗g∗∗∗rea)</td></tr>
-      <tr><td>K∗yS∗a∗p Biz</td><td>라∗시∗어</td></tr>
-      <tr><td>To∗∗∗En nx∗ir∗∗∗ll</td><td>라∗시∗어</td></tr>
-    </table>
-    <p class="meta">프로그램마다 무엇을 지우고 무엇을 남기는지는 <a href="https://github.com/HongnamKim/gura-cleaner/blob/main/docs/removal-scope.md">삭제 범위 문서</a>에 모두 적어 두었습니다.</p>
+  <section class="hero wrap">
+    <img class="app-icon" src="images/app-icon.png" width="120" height="120" alt="구라청소기 앱 아이콘">
+    <h1>은행이 깔아 둔 보안 프로그램,<br>흔적까지 지웁니다</h1>
+    <p class="lead">은행·공공기관 사이트가 설치하게 한 보안 프로그램을<br>맥에서 한 번에 지우는 무료 앱입니다.</p>
+    <div class="download">
+      <a class="button" id="download" href="https://github.com/HongnamKim/gura-cleaner/releases/latest">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+        <span id="download-label">내려받기</span></a>
+      <span class="meta" id="release-meta">macOS 13 이상 · Apple 실리콘 맥</span>
+    </div>
+    <img class="shot" src="images/main-blurred.png" width="1800" height="1016" alt="구라청소기 검사 화면: 설치된 보안 프로그램 5개를 찾아 모두 선택한 모습">
   </section>
 
-  <section>
-    <h2>설치 방법</h2>
-    <ol>
-      <li>위의 “내려받기”로 <code>GuraCleaner-&lt;버전&gt;.dmg</code>를 받아 엽니다.</li>
-      <li>창에서 <code>구라청소기</code>를 더블클릭합니다. 처음 열 때 macOS가 인터넷에서 받은 앱인지 물으면 [열기]를 누릅니다. 응용 프로그램 폴더에 저절로 설치되고 “설치가 끝났습니다” 안내가 뜹니다.</li>
-      <li>목록에서 지울 프로그램을 고르고 “선택한 프로그램 제거”를 누릅니다. macOS 관리자 비밀번호를 한 번 묻습니다. 시스템이 신뢰하도록 설정된 인증서가 있으면, 그 전에 macOS 확인 창이 인증서마다 한 번씩 뜹니다.</li>
-    </ol>
+  <section class="block wrap">
+    <h2>앱을 휴지통에 버려도 남는 것들</h2>
+    <p class="sub">보안 프로그램은 맥 곳곳에 흔적을 남깁니다. 구라청소기는 이것까지 찾아 지웁니다.</p>
+    <div class="cards">
+      <div class="card">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        <h3>백그라운드 서비스</h3>
+        <p>시스템 폴더에 등록돼 맥을 켤 때마다 실행되는 프로그램</p>
+      </div>
+      <div class="card">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0V8zM12 18v4"/></svg>
+        <h3>브라우저 플러그인</h3>
+        <p>Safari·Chrome에 붙는 연결 모듈</p>
+      </div>
+      <div class="card">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 22l4-2 4 2-1-8.5"/></svg>
+        <h3>루트 인증서</h3>
+        <p>시스템 키체인에 들어간 인증서</p>
+      </div>
+      <div class="card">
+        <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>
+        <h3>방화벽·프록시 예외</h3>
+        <p>macOS 설정에 몰래 추가된 예외 항목</p>
+      </div>
+    </div>
   </section>
 
-  <section>
-    <h2>지우지 않는 것</h2>
-    <ul>
-      <li><strong>공동인증서(<code>~/Library/Preferences/NPKI</code>)는 절대 건드리지 않습니다.</strong></li>
-      <li>앱에 들어 있는 제거 목록의 정확한 경로만 지웁니다. 비슷해 보이는 파일을 추측해서 지우지 않습니다.</li>
-      <li>지울 대상은 인터넷에서 받아오지 않고, 앱에 들어 있는 목록으로만 정합니다.</li>
-      <li>프록시 예외 목록에서는 보안 프로그램이 넣은 정확한 값만 뺍니다. 사용자가 넣은 다른 항목은 그대로 둡니다.</li>
-      <li>설치가 바꾼 것 중 파일을 지워서는 되돌릴 수 없는 것(로그인 항목, 폴더 소유자·권한 변경 등)은 그대로 두고 화면에 안내합니다.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>알아 둘 점</h2>
-    <div class="note">
-      <ul>
-        <li>은행 사이트에 다시 접속하면 보안 프로그램이 다시 설치될 수 있습니다. 그때 다시 지우면 됩니다.</li>
-        <li>Firefox 자체 인증서 저장소에 추가된 인증서는 지우지 않습니다. Safari와 Chrome은 macOS 키체인을 쓰므로 해당되지 않습니다.</li>
-        <li>앱을 열 때마다 새 버전이 있는지 GitHub에 확인합니다. 이때 IP 주소와 앱 버전이 GitHub에 전달됩니다.</li>
-        <li>0.1.0을 쓰고 있다면 0.2.0을 한 번 직접 받아 주세요. 그 뒤부터는 앱 안에서 업데이트됩니다.</li>
+  <section class="block wrap">
+    <div class="safety">
+      <div class="safety-head">
+        <h2>지우지 않는 것</h2>
+        <p>관리자 권한으로 지우는 앱이라 규칙을 엄격하게 지킵니다.</p>
+      </div>
+      <ul class="checks">
+        <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span><strong>공동인증서(NPKI 폴더)는 건드리지 않습니다.</strong></span></li>
+        <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>앱에 든 제거 목록의 정확한 경로만 지웁니다. 비슷해 보이는 파일을 추측해서 지우지 않습니다.</span></li>
+        <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>지울 대상을 인터넷에서 받아오지 않습니다. 앱에 든 목록으로만 정합니다.</span></li>
+        <li><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>프록시 예외는 보안 프로그램이 넣은 값만 뺍니다. 파일을 지워서 되돌릴 수 없는 변경은 그대로 두고 화면에 안내합니다.</span></li>
       </ul>
     </div>
   </section>
 
-  <footer>
-    구라청소기는 윈도우용 구라제거기에 대한 오마주이며, 원작자(BLUEnLIVE)와는 무관한 별개의 프로젝트입니다.<br>
-    <a href="https://github.com/HongnamKim/gura-cleaner">github.com/HongnamKim/gura-cleaner</a>
-  </footer>
+  <section class="block wrap" id="programs">
+    <h2>이런 프로그램을 지웁니다</h2>
+    <p class="sub">은행·증권·보험·공공기관 사이트가 설치하게 하는 프로그램 17개를 지원합니다.</p>
+    <ul class="kinds">
+      <li>키보드 보안</li>
+      <li>개인 방화벽</li>
+      <li>공동인증서 로그인·전자서명</li>
+      <li>공동인증서 복사</li>
+      <li>접속 단말 정보 수집</li>
+      <li>보안 프로그램 통합 설치</li>
+      <li>문서 보안 뷰어</li>
+      <li>대용량 파일 올리기</li>
+      <li>기업뱅킹 계좌 조회</li>
+    </ul>
+    <p class="more"><a href="https://github.com/HongnamKim/gura-cleaner/blob/main/docs/removal-scope.md">자세히</a></p>
+  </section>
 </main>
+
+<footer class="wrap">
+  구라청소기는 윈도우용 구라제거기에 대한 오마주이며, 원작자(BLUEnLIVE)와는 무관한 별개의 프로젝트입니다.<br>
+  <a href="https://github.com/HongnamKim/gura-cleaner">github.com/HongnamKim/gura-cleaner</a> · MIT 라이선스
+</footer>
 <script>
   // 최신 릴리스의 dmg 주소와 버전을 가져온다. 실패하면 릴리스 페이지 링크를 그대로 둔다.
   fetch("https://api.github.com/repos/HongnamKim/gura-cleaner/releases/latest")
@@ -130,10 +180,9 @@
       var asset = (release.assets || []).find(function (a) { return /\.dmg$/.test(a.name); });
       if (!asset) return;
       document.getElementById("download").href = asset.browser_download_url;
-      document.getElementById("download").textContent = "내려받기 (" + release.tag_name + ")";
-      var mb = (asset.size / 1048576).toFixed(1);
+      document.getElementById("download-label").textContent = "내려받기 " + release.tag_name;
       document.getElementById("release-meta").textContent =
-        release.tag_name + " · " + mb + " MB · macOS 13 이상 · Apple Silicon";
+        (asset.size / 1048576).toFixed(1) + " MB · macOS 13 이상 · Apple 실리콘 맥";
     })
     .catch(function () {});
 </script>
