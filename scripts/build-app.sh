@@ -102,10 +102,9 @@ xcrun stapler staple "$APP"
 rm -f "$NOTARY_ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
-# DMG: 앱과 응용 프로그램 폴더 링크를 배경 그림 위에 놓은 끌어다 놓기 창.
+# DMG: 앱 하나를 "더블클릭하세요" 배경 위에 놓은 창. 더블클릭하면 앱이 스스로 응용 프로그램 폴더에 설치한다.
 mkdir -p "$DMG_STAGE/.background"
 ditto "$APP" "$DMG_STAGE/$APP_NAME.app"
-ln -s /Applications "$DMG_STAGE/Applications"
 tiffutil -cathidpicheck scripts/dmg/background.png scripts/dmg/background@2x.png -out "$DMG_STAGE/.background/background.tiff"
 hdiutil create -srcfolder "$DMG_STAGE" -volname "$APP_NAME" -fs HFS+ -format UDRW "$DMG_RW"
 
@@ -137,8 +136,7 @@ on run argv
 		set arrangement of viewOptions to not arranged
 		set icon size of viewOptions to 128
 		set background picture of viewOptions to backgroundRef
-		set position of appRef to {160, 190}
-		set position of item "Applications" of volumeRef to {480, 190}
+		set position of appRef to {320, 190}
 		update volumeRef without registering applications
 		delay 1
 		close theWindow
