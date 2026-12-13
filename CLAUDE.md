@@ -31,6 +31,8 @@
 - 0.7.0 릴리스(2026-12-09): 위 목록 확장(feat/list-expansion-5)을 담았다.
 - 애플 서명·공증(feat/developer-id-signing, 2026-12-13): 빌드가 Developer ID로 서명하고 앱·DMG를 공증한다. 설계 `docs/specs/2026-12-13-developer-id-signing-design.md`, 인증서 `docs/notes/apple-signing.md`, 가상 맥 검증 `docs/notes/2026-12-13-signing-verification.md`.
 - 0.8.0 릴리스(2026-12-13): 위 애플 서명·공증을 담았다. 0.7.1은 시험에 썼으므로 건너뛰었다.
+- 더블클릭 설치(feat/one-click-install, 2026-12-13): DMG 창에서 앱을 더블클릭하면 응용 프로그램 폴더로 옮기고 다시 열어 "설치가 끝났습니다."를 보이고 DMG를 꺼낸다. 설계 `docs/specs/2026-12-13-one-click-install-design.md`, 가상 맥 확인 `docs/notes/2026-12-13-one-click-install-verification.md`.
+- 0.8.1 릴리스(2026-12-13): 위 더블클릭 설치를 담았다.
 - 남은 일: 웹 방화벽이 명령줄 받기를 막아 못 본 파일(전∗∗송 An∗S∗∗n4PC 1.1.5.3, 신∗·광∗ I∗∗Cert∗t∗l, 현∗해상 다이렉트)과 로그인 뒤 화면. 받으려면 소유자가 가상 맥 Safari로 직접 받는다.
 
 ## 안전 규칙 (예외 없음)
