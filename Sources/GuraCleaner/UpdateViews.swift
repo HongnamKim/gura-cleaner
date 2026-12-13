@@ -93,7 +93,13 @@ struct UpdateSheet: View {
 struct MoveBanner: View {
     @ObservedObject var model: AppModel
     let location: AppLocation
-    @State private var failed = false
+    @State private var failed: Bool
+
+    init(model: AppModel, location: AppLocation, failed: Bool = false) {
+        self.model = model
+        self.location = location
+        _failed = State(initialValue: failed)
+    }
 
     var body: some View {
         HStack {
@@ -113,9 +119,62 @@ struct MoveBanner: View {
     private func move() {
         do {
             let destination = try AppMover().moveToApplications(bundleURL: Bundle.main.bundleURL, location: location)
+            InstallNoticeStore.save(InstallNotice(volumePath: installVolumePath(for: location)), to: .standard)
             relaunch(at: destination)
         } catch {
             failed = true
         }
+    }
+}
+
+/// 방금 설치하고 다시 열렸을 때 머리글 아래에 한 번 보이는 완료 줄.
+/// 설치에 쓴 DMG 디스크는 알아서 꺼내고, 원하면 받은 DMG 파일을 휴지통으로 옮긴다.
+struct InstallDoneBanner: View {
+    let notice: InstallNotice
+    @State private var visible = true
+    @State private var imageFile: URL?
+    @State private var message = "설치가 끝났습니다. 다음부터는 응용 프로그램 폴더나 Launchpad에서 여세요."
+
+    var body: some View {
+        if visible {
+            HStack {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                Text(message)
+                Spacer()
+                if imageFile != nil {
+                    Button("설치 파일 휴지통으로") { trash() }
+                }
+                Button("닫기") { visible = false }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+            .padding([.horizontal, .bottom])
+            .task { await ejectInstallVolume() }
+        }
+    }
+
+    /// 꺼낸 뒤에는 hdiutil이 원본 파일을 알려 주지 않으므로 먼저 찾아 둔다.
+    /// 다운로드 폴더 권한 창을 띄우지 않도록 여기서는 원본 파일을 건드리지 않는다.
+    private func ejectInstallVolume() async {
+        guard let mountPoint = notice.volumePath else { return }
+        let file = await Task.detached { () -> URL? in
+            let image = DiskImage()
+            let file = image.imageFile(mountPoint: mountPoint)
+            image.detach(mountPoint: mountPoint)
+            return file
+        }.value
+        imageFile = file
+    }
+
+    private func trash() {
+        guard let file = imageFile else { return }
+        do {
+            try FileManager.default.trashItem(at: file, resultingItemURL: nil)
+            message = "설치가 끝났습니다. 설치 파일은 휴지통으로 옮겼습니다."
+        } catch {
+            message = "설치 파일을 휴지통으로 옮기지 못했습니다."
+        }
+        imageFile = nil
     }
 }

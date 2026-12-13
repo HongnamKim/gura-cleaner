@@ -10,6 +10,8 @@ struct ContentView: View {
     @ObservedObject var model: AppModel
     @ObservedObject var updateModel: UpdateModel
     let location: AppLocation
+    let moveFailed: Bool
+    let installNotice: InstallNotice?
     let title: String
     let home: String
 
@@ -17,7 +19,9 @@ struct ContentView: View {
         VStack(spacing: 0) {
             header
             if case .elsewhere = location {
-                MoveBanner(model: model, location: location)
+                MoveBanner(model: model, location: location, failed: moveFailed)
+            } else if let installNotice {
+                InstallDoneBanner(notice: installNotice)
             }
             Divider()
             content
