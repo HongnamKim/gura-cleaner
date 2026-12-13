@@ -64,4 +64,18 @@ struct DiskImageTests {
         #expect(ok.calls.first?.1 == ["detach", "/Volumes/구라청소기"])
         #expect(!FakeRun(status: 1, stdout: "").image.detach(mountPoint: "/Volumes/구라청소기"))
     }
+
+    /// 리뷰 Important 1: USB처럼 DMG가 아닌 읽기 전용 디스크에서 켜져도 그 디스크는 꺼내지 않는다.
+    @Test func ejectInstallerLeavesNonDiskImageMounted() {
+        let fake = FakeRun()
+        #expect(fake.image.ejectInstaller(mountPoint: "/Volumes/USB") == nil)
+        #expect(!fake.calls.contains { $0.1.first == "detach" })
+    }
+
+    @Test func ejectInstallerDetachesInstallerImage() {
+        let fake = FakeRun()
+        let file = fake.image.ejectInstaller(mountPoint: "/Volumes/구라청소기")
+        #expect(file == URL(fileURLWithPath: "/Users/tester/Downloads/GuraCleaner-0.8.1.dmg"))
+        #expect(fake.calls.last?.1 == ["detach", "/Volumes/구라청소기"])
+    }
 }

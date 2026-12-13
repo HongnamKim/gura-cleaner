@@ -32,6 +32,14 @@ public struct DiskImage: Sendable {
         run("/usr/bin/hdiutil", ["detach", mountPoint]).status == 0
     }
 
+    /// 설치에 쓴 DMG면 꺼내고 그 원본 파일을 돌려준다. 꺼낸 뒤에는 hdiutil이 원본을 알려 주지 않으므로 먼저 찾는다.
+    /// USB처럼 디스크 이미지가 아닌 디스크는 꺼내지 않는다.
+    public func ejectInstaller(mountPoint: String) -> URL? {
+        guard let file = imageFile(mountPoint: mountPoint) else { return nil }
+        detach(mountPoint: mountPoint)
+        return file
+    }
+
     private static func trimmed(_ path: String) -> String {
         var path = path
         while path.count > 1, path.hasSuffix("/") { path.removeLast() }

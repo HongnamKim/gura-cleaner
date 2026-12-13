@@ -154,15 +154,11 @@ struct InstallDoneBanner: View {
         }
     }
 
-    /// 꺼낸 뒤에는 hdiutil이 원본 파일을 알려 주지 않으므로 먼저 찾아 둔다.
     /// 다운로드 폴더 권한 창을 띄우지 않도록 여기서는 원본 파일을 건드리지 않는다.
     private func ejectInstallVolume() async {
         guard let mountPoint = notice.volumePath else { return }
-        let file = await Task.detached { () -> URL? in
-            let image = DiskImage()
-            let file = image.imageFile(mountPoint: mountPoint)
-            image.detach(mountPoint: mountPoint)
-            return file
+        let file = await Task.detached {
+            DiskImage().ejectInstaller(mountPoint: mountPoint)
         }.value
         imageFile = file
     }
