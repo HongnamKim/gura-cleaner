@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>framework</key>
+	<string>710</string>
+	<key>images</key>
+	<array>
+		<dict>
+			<key>autodiskmount</key>
+			<true/>
+			<key>image-encrypted</key>
+			<false/>
+			<key>image-path</key>
+			<string>/Users/tester/Build/Other-1.0.dmg</string>
+			<key>image-type</key>
+			<string>UDIF read-only compressed (zlib)</string>
+			<key>system-entities</key>
+			<array>
+				<dict>
+					<key>content-hint</key>
+					<string>GUID_partition_scheme</string>
+					<key>dev-entry</key>
+					<string>/dev/disk9</string>
+				</dict>
+				<dict>
+					<key>content-hint</key>
+					<string>48465300-0000-11AA-AA11-00306543ECAC</string>
+					<key>dev-entry</key>
+					<string>/dev/disk9s1</string>
+					<key>mount-point</key>
+					<string>/Volumes/구라청소기 1</string>
+				</dict>
+			</array>
+			<key>writeable</key>
+			<false/>
+		</dict>
+		<dict>
+			<key>autodiskmount</key>
+			<true/>
+			<key>image-encrypted</key>
+			<false/>
+			<key>image-path</key>
+			<string>/Users/tester/Downloads/GuraCleaner-0.8.1.dmg</string>
+			<key>image-type</key>
+			<string>read-only disk image</string>
+			<key>system-entities</key>
+			<array>
+				<dict>
+					<key>content-hint</key>
+					<string>GUID_partition_scheme</string>
+					<key>dev-entry</key>
+					<string>/dev/disk8</string>
+				</dict>
+				<dict>
+					<key>content-hint</key>
+					<string>48465300-0000-11AA-AA11-00306543ECAC</string>
+					<key>dev-entry</key>
+					<string>/dev/disk8s1</string>
+					<key>mount-point</key>
+					<string>/Volumes/구라청소기</string>
+				</dict>
+			</array>
+			<key>writeable</key>
+			<false/>
+		</dict>
+	</array>
+	<key>revision</key>
+	<string>710</string>
+	<key>vendor</key>
+	<string>Apple</string>
+</dict>
+</plist>
