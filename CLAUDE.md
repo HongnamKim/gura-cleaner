@@ -29,7 +29,8 @@
 - 0.6.0 릴리스(2026-12-08): 위 목록 확장(feat/list-expansion-4)을 담았다.
 - 목록 확장(feat/list-expansion-5): 가상 맥 Safari WebDriver로 금융·공공 사이트를 훑어(`docs/notes/2026-12-08-vm-measurement/web-sweep.md`) K∗yS∗a∗p Biz(우∗카드·국∗연금 EDI)와 To∗∗∗En nx∗ir∗∗∗ll(우∗국예금)을 추가했다. To∗∗∗En n∗∗eb 맥 파일은 서버에 없다(404).
 - 0.7.0 릴리스(2026-12-09): 위 목록 확장(feat/list-expansion-5)을 담았다.
-- 애플 서명·공증(feat/developer-id-signing, 2026-12-13): 빌드가 Developer ID로 서명하고 앱·DMG를 공증한다. 설계 `docs/specs/2026-12-13-developer-id-signing-design.md`, 인증서 `docs/notes/apple-signing.md`, 가상 맥 검증 `docs/notes/2026-12-13-signing-verification.md`. 다음 정식 릴리스는 0.7.2 이상(0.8.0 권장).
+- 애플 서명·공증(feat/developer-id-signing, 2026-12-13): 빌드가 Developer ID로 서명하고 앱·DMG를 공증한다. 설계 `docs/specs/2026-12-13-developer-id-signing-design.md`, 인증서 `docs/notes/apple-signing.md`, 가상 맥 검증 `docs/notes/2026-12-13-signing-verification.md`.
+- 0.8.0 릴리스(2026-12-13): 위 애플 서명·공증을 담았다. 0.7.1은 시험에 썼으므로 건너뛰었다.
 - 남은 일: 웹 방화벽이 명령줄 받기를 막아 못 본 파일(전∗∗송 An∗S∗∗n4PC 1.1.5.3, 신∗·광∗ I∗∗Cert∗t∗l, 현∗해상 다이렉트)과 로그인 뒤 화면. 받으려면 소유자가 가상 맥 Safari로 직접 받는다.
 
 ## 안전 규칙 (예외 없음)
