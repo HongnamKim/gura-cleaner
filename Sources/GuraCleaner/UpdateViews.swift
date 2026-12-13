@@ -133,7 +133,7 @@ struct InstallDoneBanner: View {
     let notice: InstallNotice
     @State private var visible = true
     @State private var imageFile: URL?
-    @State private var message = "설치가 끝났습니다. 다음부터는 응용 프로그램 폴더나 Launchpad에서 여세요."
+    @State private var message = "설치가 끝났습니다."
 
     var body: some View {
         if visible {
