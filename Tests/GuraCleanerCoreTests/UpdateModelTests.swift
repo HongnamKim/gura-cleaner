@@ -17,6 +17,7 @@ private final class FakeHTTP: UpdateHTTP, @unchecked Sendable {
     var downloadError: Error?
     var dataCalls: [(URL, String)] = []
     var downloadCalls: [URL] = []
+    var downloadAgents: [String] = []
     var downloaded: [URL] = []
 
     func data(from url: URL, userAgent: String) async throws -> (Data, Int) {
@@ -25,6 +26,7 @@ private final class FakeHTTP: UpdateHTTP, @unchecked Sendable {
     }
     func download(from url: URL, userAgent: String) async throws -> URL {
         downloadCalls.append(url)
+        downloadAgents.append(userAgent)
         if let downloadError { throw downloadError }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("fake-dl-\(UUID().uuidString)")
         try Data((url.lastPathComponent).utf8).write(to: file)
@@ -60,7 +62,7 @@ struct UpdateModelTests {
         #expect(r.version == AppVersion("0.2.0"))
         #expect(http.dataCalls.count == 1)
         #expect(http.dataCalls[0].0.absoluteString == "https://api.github.com/repos/HongnamKim/gura-cleaner/releases/latest")
-        #expect(http.dataCalls[0].1 == "GuraCleaner/0.1.0")
+        #expect(http.dataCalls[0].1 == "GuraCleaner")
     }
 
     @Test func checkFailureStaysIdle() async {
@@ -105,6 +107,7 @@ struct UpdateModelTests {
         #expect(seen.value[0].4 == Data("GuraCleaner-0.2.0.zip.sig".utf8))
         #expect(seen.value[0].0.lastPathComponent == "GuraCleaner-0.2.0.zip")
         #expect(seen.value[0].1.lastPathComponent == "GuraCleaner-0.2.0.zip.sig")
+        #expect(http.downloadAgents == ["GuraCleaner", "GuraCleaner"])
         #expect(relaunches.value == 1)
         #expect(folderGone.value == true)
         #expect(!FileManager.default.fileExists(atPath: seen.value[0].0.deletingLastPathComponent().path))

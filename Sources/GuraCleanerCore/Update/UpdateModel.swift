@@ -61,7 +61,7 @@ public final class UpdateModel: ObservableObject {
     public func check() async {
         guard let repository, let currentVersion,
               let url = ReleaseFeed.latestReleaseURL(repository: repository),
-              let (data, status) = try? await http.data(from: url, userAgent: "GuraCleaner/\(currentVersion)"),
+              let (data, status) = try? await http.data(from: url, userAgent: "GuraCleaner"),
               status == 200,
               let release = ReleaseFeed.update(from: data, current: currentVersion)
         else { return }
@@ -92,7 +92,6 @@ public final class UpdateModel: ObservableObject {
 
     private func fetch(_ release: LatestRelease, into folder: URL) async throws -> (zip: URL, sig: URL) {
         let fm = FileManager.default
-        let agent = "GuraCleaner/\(currentVersion.map(String.init(describing:)) ?? "")"
         var temps: [URL] = []
         defer { for t in temps { try? fm.removeItem(at: t) } }
         do {
@@ -100,7 +99,7 @@ public final class UpdateModel: ObservableObject {
             let name = "GuraCleaner-\(release.version).zip"
             var moved: [URL] = []
             for (source, fileName) in [(release.zipURL, name), (release.signatureURL, name + ".sig")] {
-                let temp = try await http.download(from: source, userAgent: agent)
+                let temp = try await http.download(from: source, userAgent: "GuraCleaner")
                 temps.append(temp)
                 let target = folder.appendingPathComponent(fileName)
                 try fm.moveItem(at: temp, to: target)
