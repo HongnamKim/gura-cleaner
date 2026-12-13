@@ -1,4 +1,5 @@
 import AppKit
+import GuraCleanerCore
 
 /// 지금 앱이 끝나기를 기다렸다가 appURL의 앱을 여는 셸을 띄우고 앱을 끝낸다.
 /// 셸 문장은 고정이고, PID와 경로는 위치 인자로만 넘긴다.
@@ -39,4 +40,13 @@ func translocation(of bundleURL: URL) -> (isTranslocated: Bool, original: URL?) 
     guard isTranslocated else { return (false, nil) }
     let original = createOriginalPath(bundleURL as CFURL, nil)?.takeRetainedValue() as URL?
     return (true, original)
+}
+
+/// 읽기 전용 위치(DMG)에서 켜졌을 때 그 볼륨의 마운트 지점. `/Volumes` 아래가 아니거나 원래 경로를 모르면 nil.
+func installVolumePath(for location: AppLocation) -> String? {
+    guard case .elsewhere(let original?, readOnly: true) = location,
+          let volume = try? original.resourceValues(forKeys: [.volumeURLKey]).volume
+    else { return nil }
+    let path = volume.path
+    return path.hasPrefix("/Volumes/") ? path : nil
 }
