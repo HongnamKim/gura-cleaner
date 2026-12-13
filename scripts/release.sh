@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 정식 릴리스: 빌드 → zip 서명 → 서명 확인 → zip 내용 확인 → GitHub 초안 릴리스(dmg, zip, zip.sig) → 공개.
+# 정식 릴리스: 빌드(서명·공증) → zip 서명 → 서명 확인 → zip 내용·서명·공증 확인 → GitHub 초안 릴리스(dmg, zip, zip.sig) → 공개.
 # 사용법: scripts/release.sh <버전> <노트 파일>
 set -euo pipefail
 
@@ -83,6 +83,16 @@ check_plist CFBundleShortVersionString "$NEW_VERSION"
 check_plist CFBundleIdentifier "$BUNDLE_ID"
 check_plist GuraUpdateRepository "$UPDATE_REPO"
 codesign --verify --deep --strict "$CHECK_APP" || fail "zip 안 앱의 코드 서명이 맞지 않습니다"
+# 처음 받은 사람이 경고 없이 열 수 있어야 한다: Developer ID 서명, Gatekeeper 통과(공증), 공증 결과가 붙어 있는지 본다.
+SIGN_INFO="$(codesign -dv --verbose=2 "$CHECK_APP" 2>&1)" || fail "zip 안 앱의 서명 정보를 읽지 못했습니다"
+grep -qxF "Authority=$SIGN_IDENTITY" <<<"$SIGN_INFO" || fail "zip 안 앱이 ${SIGN_IDENTITY}로 서명되지 않았습니다"
+APP_ASSESS="$(spctl -a -vv -t exec "$CHECK_APP" 2>&1)" || fail "zip 안 앱이 Gatekeeper 검사를 통과하지 못했습니다: $APP_ASSESS"
+grep -qxF "source=Notarized Developer ID" <<<"$APP_ASSESS" || fail "zip 안 앱이 공증된 Developer ID 앱으로 인정되지 않았습니다"
+xcrun stapler validate "$CHECK_APP" >/dev/null || fail "zip 안 앱에 공증 결과가 붙어 있지 않습니다"
+xcrun stapler validate "$DMG" >/dev/null || fail "DMG에 공증 결과가 붙어 있지 않습니다"
+DMG_ASSESS="$(spctl -a -vv -t open --context context:primary-signature "$DMG" 2>&1)" ||
+  fail "DMG가 Gatekeeper 검사를 통과하지 못했습니다: $DMG_ASSESS"
+grep -qxF "source=Notarized Developer ID" <<<"$DMG_ASSESS" || fail "DMG가 공증된 Developer ID 이미지로 인정되지 않았습니다"
 
 # 초안으로 만들어 세 파일이 모두 올라간 뒤에만 공개한다. 설치된 앱은 공개된 최신 릴리스만 본다.
 gh release create "v$NEW_VERSION" "$DMG" "$ZIP" "$ZIP.sig" --draft \
