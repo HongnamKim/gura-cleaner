@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Apple 실리콘(arm64) 앱 번들과 zip, DMG를 만든다. 인텔 맥은 지원하지 않는다(2026-12-08 결정). 어느 위치에서 실행해도 된다.
+# 앱과 DMG는 Developer ID로 서명하고 공증한다(2026-12-13). 인증서와 공증 자격은 docs/notes/apple-signing.md.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -14,6 +15,7 @@ DMG="build/GuraCleaner-$VERSION.dmg"
 ICONSET="build/AppIcon.iconset"
 DMG_STAGE="build/dmg-stage"
 DMG_RW="build/dmg-rw.dmg"
+NOTARY_ZIP="build/notary-upload.zip"
 ARCHS=(--arch arm64)
 
 # 이 스크립트가 붙인 쓰기용 이미지만 떼어 낸다(이전 실행이 남긴 것 포함). 다른 이미지는 건드리지 않는다.
@@ -27,6 +29,24 @@ detach_rw() {
     hit && /^\/dev\/disk[0-9]+[ \t]/ { print $1; hit = 0 }')
 }
 
+# 공증에 내고 결과를 기다린다. 통과하지 못하면(거절, 네트워크, 시간 초과) 공증 기록을 보여 주고 멈춘다.
+notarize() {
+  local out status id
+  out="$(xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait --timeout 30m --output-format json)" || true
+  status="$(plutil -extract status raw -o - - <<<"$out" 2>/dev/null)" || status=""
+  if [[ "$status" == "Accepted" ]]; then
+    return
+  fi
+  echo "오류: 공증을 통과하지 못했습니다(${status:-응답 없음}): $1" >&2
+  id="$(plutil -extract id raw -o - - <<<"$out" 2>/dev/null)" || id=""
+  if [[ -n "$id" ]]; then
+    xcrun notarytool log "$id" --keychain-profile "$NOTARY_PROFILE" >&2 || true
+  else
+    printf '%s\n' "$out" >&2
+  fi
+  exit 1
+}
+
 detach_rw
 trap 'detach_rw || true' EXIT
 
@@ -36,10 +56,17 @@ if [[ -e "/Volumes/$APP_NAME" ]]; then
   exit 1
 fi
 
+# 서명 인증서가 없으면 빌드 전에 멈춘다. ad-hoc 서명으로 넘어가지 않는다.
+IDENTITIES="$(security find-identity -v -p codesigning)"
+if ! grep -qF "\"$SIGN_IDENTITY\"" <<<"$IDENTITIES"; then
+  echo "오류: 서명 인증서($SIGN_IDENTITY)가 키체인에 없습니다. docs/notes/apple-signing.md를 보세요." >&2
+  exit 1
+fi
+
 swift build -c release "${ARCHS[@]}" --product "$EXECUTABLE"
 BIN_PATH="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
 
-rm -rf "$APP" "$ZIP" "$DMG" "$ICONSET" "$DMG_STAGE" "$DMG_RW"
+rm -rf "$APP" "$ZIP" "$DMG" "$ICONSET" "$DMG_STAGE" "$DMG_RW" "$NOTARY_ZIP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_PATH/$EXECUTABLE" "$APP/Contents/MacOS/$EXECUTABLE"
 
@@ -68,7 +95,11 @@ plutil -insert NSHumanReadableCopyright -string "구라제거기에 대한 오�
 plutil -insert GuraUpdateRepository -string "$UPDATE_REPO" "$PLIST"
 plutil -lint "$PLIST"
 
-codesign --force --sign - --timestamp=none "$APP"
+codesign --force --options runtime --timestamp --sign "$SIGN_IDENTITY" "$APP"
+ditto -c -k --keepParent "$APP" "$NOTARY_ZIP"
+notarize "$NOTARY_ZIP"
+xcrun stapler staple "$APP"
+rm -f "$NOTARY_ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 
 # DMG: 앱과 응용 프로그램 폴더 링크를 배경 그림 위에 놓은 끌어다 놓기 창.
@@ -139,6 +170,10 @@ sync
 detach_rw
 hdiutil convert "$DMG_RW" -format UDZO -o "$DMG"
 rm -rf "$DMG_STAGE" "$DMG_RW"
+
+codesign --force --timestamp --sign "$SIGN_IDENTITY" "$DMG"
+notarize "$DMG"
+xcrun stapler staple "$DMG"
 
 echo "앱: $APP"
 echo "zip: $ZIP"
