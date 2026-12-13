@@ -1,6 +1,6 @@
 # 애플 서명·공증 가상 맥 확인 결과 (2026-12-13)
 
-설계 `docs/specs/2026-12-13-developer-id-signing-design.md`의 확인을 가상 맥에서 했다. 시험 릴리스는 임시 공개 저장소 `HongnamKim/gura-cleaner-sign-test`에 올렸고, 그 저장소를 보는 시험 빌드(`UPDATE_REPO_OVERRIDE`)로 확인했다. 실제 저장소에는 시험 릴리스를 올리지 않았다.
+설계 `docs/specs/2026-12-13-developer-id-signing-design.md`의 확인을 가상 맥에서 했다. 시험 릴리스는 임시 공개 저장소 `HongnamKim/gura-cleaner-sign-test`에 올렸고, 그 저장소를 보는 시험 빌드(`UPDATE_REPO_OVERRIDE`)로 확인했다. 실제 저장소에는 시험 릴리스를 올리지 않았다. 시험 저장소 `HongnamKim/gura-cleaner-sign-test`는 2026-12-13 시험이 끝난 뒤 지웠고, 가상 맥 복제본 `gg-sign`도 지웠다.
 
 - 환경: 메인 맥 macOS 27.2(Apple Silicon), 가상 맥 `gg-sign`(`gg-base` 복제, macOS 27.2, 화면 영어)
 - 새 앱: 0.7.1 시험 빌드. Developer ID Application: Hongnam Kim (5D95U85AK8), hardened runtime, 앱·DMG 공증과 staple
@@ -21,7 +21,7 @@
 |---|---|
 | 받은 DMG | `com.apple.quarantine` 있음(Safari). `spctl -t open`: accepted, `source=Notarized Developer ID` |
 | DMG 안의 앱 | `spctl -t exec`: accepted, `source=Notarized Developer ID` |
-| 첫 실행 | "인터넷에서 받은 앱인데 열겠느냐, Apple이 악성 소프트웨어를 검사했고 찾지 못했다"는 확인 창이 한 번 뜸 → 열기. "확인되지 않은 개발자" 경고나 시스템 설정에서 따로 허용하는 단계는 없음 |
+| 첫 실행(DMG 안에서 바로 실행) | "인터넷에서 받은 앱인데 열겠느냐, Apple이 악성 소프트웨어를 검사했고 찾지 못했다"는 확인 창이 한 번 뜸 → 열기. "확인되지 않은 개발자" 경고나 시스템 설정에서 따로 허용하는 단계는 없음 |
 | [옮기기] | 응용 프로그램 폴더로 옮기는 안내가 뜨고, 옮긴 `/Applications/구라청소기.app`이 열림 |
 | 옮긴 앱 | `TeamIdentifier=5D95U85AK8`, `spctl -t exec`: accepted, `source=Notarized Developer ID`. 격리 속성은 남아 있지만 허용됨 표시(`01c3`)라 다시 묻지 않음 |
 
