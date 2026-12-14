@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift 6.4 툴체인(Swift 5 언어 모드), SwiftUI, Swift Package Manager, Swift Testing, Security 프레임워크, CryptoKit. 외부 패키지는 쓰지 않는다.
 
-**Spec:** `docs/specs/2026-12-06-gura-cleaner-design.md`
+**Spec:** `docs/specs/2026-12-06-hoax-cleaner-design.md`
 
 ## Global Constraints
 

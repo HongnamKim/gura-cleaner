@@ -51,14 +51,14 @@ fi
 
 # 설치된 앱이 믿는 공개 키(코드 상수)와 서명할 키체인의 키가 같아야 한다.
 APP_KEY="$(sed -n 's/^[[:space:]]*public static let publicKey = "\([^"]*\)"[[:space:]]*$/\1/p' \
-  Sources/GuraCleanerCore/Update/UpdateSignature.swift)"
+  Sources/HoaxCleanerCore/Update/UpdateSignature.swift)"
 [[ -n "$APP_KEY" ]] || fail "앱의 공개 키(UpdateKeys.publicKey)가 비어 있습니다. 실제 공개 키를 넣은 뒤 릴리스하세요"
 KEYCHAIN_KEY="$(swift scripts/update-key.swift public-key)" || fail "키체인에서 공개 키를 읽지 못했습니다"
 [[ "$APP_KEY" == "$KEYCHAIN_KEY" ]] ||
   fail "앱의 공개 키(UpdateKeys.publicKey)와 키체인 서명 키의 공개 키가 다릅니다"
 
-ZIP="build/GuraCleaner-$NEW_VERSION.zip"
-DMG="build/GuraCleaner-$NEW_VERSION.dmg"
+ZIP="build/HoaxCleaner-$NEW_VERSION.zip"
+DMG="build/HoaxCleaner-$NEW_VERSION.dmg"
 
 scripts/build-app.sh
 swift scripts/update-key.swift sign "$ZIP"
@@ -81,7 +81,7 @@ check_plist() {
 }
 check_plist CFBundleShortVersionString "$NEW_VERSION"
 check_plist CFBundleIdentifier "$BUNDLE_ID"
-check_plist GuraUpdateRepository "$UPDATE_REPO"
+check_plist HoaxUpdateRepository "$UPDATE_REPO"
 codesign --verify --deep --strict "$CHECK_APP" || fail "zip 안 앱의 코드 서명이 맞지 않습니다"
 # 처음 받은 사람이 경고 없이 열 수 있어야 한다: Developer ID 서명, Gatekeeper 통과(공증), 공증 결과가 붙어 있는지 본다.
 SIGN_INFO="$(codesign -dv --verbose=2 "$CHECK_APP" 2>&1)" || fail "zip 안 앱의 서명 정보를 읽지 못했습니다"

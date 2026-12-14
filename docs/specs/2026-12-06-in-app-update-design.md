@@ -2,7 +2,7 @@
 
 - 날짜: 2026-12-06
 - 상태: 승인됨 (2026-12-06)
-- 기준 문서: `docs/specs/2026-12-06-gura-cleaner-design.md` (1차 설계). 이 문서는 그 위에 업데이트와 설치 방식을 더한다.
+- 기준 문서: `docs/specs/2026-12-06-hoax-cleaner-design.md` (1차 설계). 이 문서는 그 위에 업데이트와 설치 방식을 더한다.
 
 ## 1. 왜 만드나
 
@@ -128,12 +128,12 @@ A를 고른 이유: 이 앱은 root 권한으로 파일을 지우는 서명 없�
 ## 6. 동작 방식
 
 ### 6.1 최신 버전 확인
-- 요청: `GET https://api.github.com/repos/<업데이트 저장소>/releases/latest`. 인증 없이 보내고, User-Agent는 `GuraCleaner`다. GitHub API가 User-Agent 없는 요청을 거부하므로 앱 이름만 보내고, 버전은 보내지 않는다(2026-12-13 소유자 결정). 시간 제한은 10초.
-- 업데이트 저장소는 빌드할 때 정한다(소유자 결정). `scripts/app.env`의 `UPDATE_REPO`(기본값 `HongnamKim/gura-cleaner`)를 빌드 스크립트가 Info.plist의 `GuraUpdateRepository` 키로 넣고, 앱은 그 값을 읽는다. 실행 중에 환경 변수나 실행 인자로 바꾸는 숨은 설정은 만들지 않는다. 시험 빌드만 임시 시험 저장소를 가리킨다(9장).
+- 요청: `GET https://api.github.com/repos/<업데이트 저장소>/releases/latest`. 인증 없이 보내고, User-Agent는 `HoaxCleaner`다. GitHub API가 User-Agent 없는 요청을 거부하므로 앱 이름만 보내고, 버전은 보내지 않는다(2026-12-13 소유자 결정). 시간 제한은 10초.
+- 업데이트 저장소는 빌드할 때 정한다(소유자 결정). `scripts/app.env`의 `UPDATE_REPO`(기본값 `HongnamKim/hoax-cleaner`)를 빌드 스크립트가 Info.plist의 `HoaxUpdateRepository` 키로 넣고, 앱은 그 값을 읽는다. 실행 중에 환경 변수나 실행 인자로 바꾸는 숨은 설정은 만들지 않는다. 시험 빌드만 임시 시험 저장소를 가리킨다(9장).
   - 이 엔드포인트는 초안과 사전 릴리스를 돌려주지 않는다.
   - 인증 없는 요청은 IP당 시간당 60회까지라서 실행할 때마다 한 번이면 충분하다.
 - `tag_name`(`v0.2.0`)에서 버전을 읽는다. 현재 `CFBundleShortVersionString`과 숫자 단위로 비교해서(`0.10.0 > 0.9.0`) 더 높을 때만 업데이트가 있다고 본다.
-- 자산 이름은 정확히 `GuraCleaner-<버전>.zip`과 `GuraCleaner-<버전>.zip.sig`다. 둘 중 하나라도 없으면 업데이트가 없다고 본다.
+- 자산 이름은 정확히 `HoaxCleaner-<버전>.zip`과 `HoaxCleaner-<버전>.zip.sig`다. 둘 중 하나라도 없으면 업데이트가 없다고 본다.
 - 릴리스 노트는 응답의 `body`를 그대로 쓴다.
 
 ### 6.2 서명
@@ -175,8 +175,8 @@ A를 고른 이유: 이 앱은 root 권한으로 파일을 지우는 서명 없�
 
 ### 6.7 릴리스 자산과 절차
 - 버전마다 올리는 파일:
-  - `GuraCleaner-<버전>.dmg`: 사람용
-  - `GuraCleaner-<버전>.zip`과 `GuraCleaner-<버전>.zip.sig`: 업데이터용
+  - `HoaxCleaner-<버전>.dmg`: 사람용
+  - `HoaxCleaner-<버전>.zip`과 `HoaxCleaner-<버전>.zip.sig`: 업데이터용
 - 릴리스 스크립트(`scripts/release.sh <버전>` 같은 형태)는 다음을 한다.
   - `scripts/app.env`의 버전이 인자와 같은지 확인한다.
   - 빌드(앱·zip·DMG), 서명, `gh release create`까지 한다.
@@ -205,6 +205,6 @@ A를 고른 이유: 이 앱은 root 권한으로 파일을 지우는 서명 없�
 - 단위 테스트: 버전 비교, GitHub 응답 해석, 서명 확인(맞음·틀림·자산 없음), 압축 해제 결과 검증(앱 둘, 다른 번들 ID, 낮은 버전, 태그와 다른 버전), 교체 실패 시 기존 앱 보존, 옮기기 경로 판단. 모두 가짜 폴더와 테스트 키로 한다.
 - 실제 확인(소유자와 함께):
   1. 0.2.0을 DMG로 설치한다. 끌어다 놓기 창이 보이는지, DMG 안에서 실행했을 때 안내 줄이 뜨고 [옮기기]가 동작하는지 확인한다.
-  2. 임시 공개 시험 저장소(예: `HongnamKim/gura-cleaner-update-test`)를 만든다(소유자 결정). `UPDATE_REPO`를 그 저장소로 바꾼 시험 빌드 0.2.0을 설치하고, 시험 저장소에 같은 키로 서명한 0.2.1을 정식 릴리스로 올린다. 업데이트 버튼이 보이고, 교체·재실행되는지 확인한다.
+  2. 임시 공개 시험 저장소(예: `HongnamKim/hoax-cleaner-update-test`)를 만든다(소유자 결정). `UPDATE_REPO`를 그 저장소로 바꾼 시험 빌드 0.2.0을 설치하고, 시험 저장소에 같은 키로 서명한 0.2.1을 정식 릴리스로 올린다. 업데이트 버튼이 보이고, 교체·재실행되는지 확인한다.
   3. 시험 저장소에 서명이 틀린 0.2.2를 올려 업데이트가 거부되고 기존 앱이 그대로인지 확인한다.
-  4. 시험이 끝나면 시험 저장소를 지운다. 실제 저장소(`gura-cleaner`)에는 시험용 릴리스를 올리지 않는다.
+  4. 시험이 끝나면 시험 저장소를 지운다. 실제 저장소(`hoax-cleaner`)에는 시험용 릴리스를 올리지 않는다.

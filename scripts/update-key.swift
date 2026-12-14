@@ -5,6 +5,7 @@ import CryptoKit
 import Foundation
 import Security
 
+// 영어 이름을 HoaxCleaner로 바꾼(2026-12-14) 뒤에도 개인 키가 이 이름으로 저장되어 있어 그대로 둔다.
 let service = "io.github.hongnamkim.guracleaner.update-signing"
 let account = "ed25519"
 

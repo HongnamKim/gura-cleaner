@@ -5,11 +5,11 @@
 ## 키 위치
 
 - 개인 키: 소유자 맥의 로그인 키체인, 일반 암호 항목
-  - 서비스: `io.github.hongnamkim.guracleaner.update-signing`
+  - 서비스: `io.github.hongnamkim.guracleaner.update-signing`. 영어 이름을 HoaxCleaner로 바꾼(2026-12-14) 뒤에도 키가 이 이름으로 저장되어 있어 그대로 쓴다.
   - 계정: `ed25519`
   - 값: 32바이트 개인 키의 base64 문자열
 - 공개 키: `8WMSu0yFITIxTexb2OwA5+aRAvhf5/zuL1vL9+Lwno4=`
-  - 앱 코드 `UpdateKeys.publicKey`(`Sources/GuraCleanerCore/Update/UpdateSignature.swift`)에 들어 있다. 공개해도 되는 값이다.
+  - 앱 코드 `UpdateKeys.publicKey`(`Sources/HoaxCleanerCore/Update/UpdateSignature.swift`)에 들어 있다. 공개해도 되는 값이다.
   - `swift scripts/update-key.swift public-key`의 출력과 같아야 한다. `scripts/release.sh`가 릴리스 전에 이를 확인한다.
 - 개인 키는 파일로 남기지 않고, 저장소와 GitHub에 올리지 않는다.
 - 2026-12-06에 만들었다.
@@ -58,16 +58,16 @@
    - `app.env`의 버전이 인자와 같다.
    - 현재 브랜치가 `main`이고 작업 트리가 깨끗하다.
    - `UPDATE_REPO_OVERRIDE`가 비어 있다(시험 빌드가 아니다).
-   - `origin`이 `HongnamKim/gura-cleaner`이고, 지금 커밋이 GitHub의 `main`과 같다.
+   - `origin`이 `HongnamKim/hoax-cleaner`이고, 지금 커밋이 GitHub의 `main`과 같다.
    - 태그 `v<버전>`이 내 맥에도 GitHub에도 없다.
    - 앱 코드의 공개 키와 키체인의 키가 짝이 맞다.
 
    그다음 빌드(앱 서명·공증 → zip·DMG → DMG 서명·공증) → zip 서명 → 서명 확인 → zip 내용·서명·공증 확인 → GitHub 초안 릴리스(dmg, zip, zip.sig) → 공개 순서로 진행한다.
    - 빌드: 앱을 Developer ID로 서명(hardened runtime, 타임스탬프)하고 공증에 내서 결과를 붙인(staple) 뒤 zip과 DMG를 만든다. DMG도 서명하고 공증 결과를 붙인다. 공증이 거절되면 이유를 보여 주고 멈춘다.
-   - zip 내용 확인: zip을 임시 폴더에 풀어 설치된 앱이 업데이트할 때 하는 확인을 먼저 해 본다. 최상위 항목이 `구라청소기.app` 하나인지, 그 앱의 버전이 인자와 같은지, 번들 ID와 `GuraUpdateRepository`가 `app.env`의 값과 같은지, `codesign --verify --deep --strict`를 통과하는지 본다.
+   - zip 내용 확인: zip을 임시 폴더에 풀어 설치된 앱이 업데이트할 때 하는 확인을 먼저 해 본다. 최상위 항목이 `구라청소기.app` 하나인지, 그 앱의 버전이 인자와 같은지, 번들 ID와 `HoaxUpdateRepository`가 `app.env`의 값과 같은지, `codesign --verify --deep --strict`를 통과하는지 본다.
    - 서명·공증 확인: zip 안 앱이 `SIGN_IDENTITY`로 서명됐고 Gatekeeper 검사에서 `source=Notarized Developer ID`이며 공증 결과가 붙어 있는지, DMG에도 공증 결과가 붙어 있고 Gatekeeper 검사에서 `source=Notarized Developer ID`인지 본다. 처음 받은 사람이 경고 없이 열 수 있는지 확인하는 단계다.
    - 릴리스는 초안으로 만들고, 세 파일이 모두 올라간 뒤에 공개한다. 설치된 앱은 공개된 릴리스만 보므로 중간에 실패해도 사용자에게 반쯤 만든 릴리스가 보이지 않는다.
-   - 중간에 실패해 초안 릴리스나 태그가 남았으면 초안 릴리스(`gh release delete v<버전> --repo HongnamKim/gura-cleaner`)와 태그 `v<버전>`(GitHub와 내 맥 모두)을 지우고 다시 실행한다.
+   - 중간에 실패해 초안 릴리스나 태그가 남았으면 초안 릴리스(`gh release delete v<버전> --repo HongnamKim/hoax-cleaner`)와 태그 `v<버전>`(GitHub와 내 맥 모두)을 지우고 다시 실행한다.
 4. 실행 중에 뜰 수 있는 창:
    - "…이(가) Finder를 제어하려고 합니다": DMG 창 배치를 꾸미는 단계다. 처음 한 번 "허용"을 누른다. 거부했다면 시스템 설정 → 개인정보 보호 및 보안 → 자동화에서 켠다.
    - 키체인 창: 공개 키 확인, 서명, 서명 확인 때 각각 뜰 수 있다. 위 "키 접근 권한"의 현재 상태에서는 뜨지 않는다.
@@ -79,10 +79,12 @@
 이미 설치된 앱은 아래 값으로 새 버전을 찾고 확인한다. 하나라도 바꾸면 그 앱들은 앱 안에서 업데이트하지 못한다.
 
 - 앱 파일 이름: `구라청소기.app`(`scripts/app.env`의 `APP_NAME`)
-- 번들 ID: `io.github.hongnamkim.guracleaner`(`scripts/app.env`의 `BUNDLE_ID`)
-- 릴리스 자산 이름: `GuraCleaner-<버전>.zip`, `GuraCleaner-<버전>.zip.sig`
+- 번들 ID: `io.github.hongnamkim.hoaxcleaner`(`scripts/app.env`의 `BUNDLE_ID`)
+- 릴리스 자산 이름: `HoaxCleaner-<버전>.zip`, `HoaxCleaner-<버전>.zip.sig`
 - 태그 형식: `v` 뒤에 숫자 1~4개를 점으로 이은 것(예: `v0.2.4`)
 - Ed25519 서명 키(위 "키 위치"). 바꿔야 하면 "키를 잃어버렸을 때"처럼 사용자가 한 번 직접 받아야 한다.
+
+2026-12-14에 영어 이름을 HoaxCleaner로 바꾸며 번들 ID(`io.github.hongnamkim.guracleaner`에서)와 자산 이름(`GuraCleaner-<버전>.zip`에서)을 바꿨다. 정식으로 알리기 전이라 소유자가 허락했다. 그래서 0.8.1 이하 앱은 그 뒤 버전을 앱 안에서 찾지 못하고, 새 DMG로 다시 설치해야 한다.
 
 ## 시험에 쓴 버전 번호
 

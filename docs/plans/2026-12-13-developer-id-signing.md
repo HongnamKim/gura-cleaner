@@ -126,7 +126,7 @@ git commit -m "feat: 릴리스 전에 서명과 공증을 확인"
 
 **Files:**
 - Create: `docs/notes/apple-signing.md`
-- Modify: `README.md:68,74`, `site/index.html:93`, `docs/specs/2026-12-06-gura-cleaner-design.md:24,28,68,237`, `docs/notes/update-signing-key.md` (릴리스 절차, 업데이트 시험 빌드)
+- Modify: `README.md:68,74`, `site/index.html:93`, `docs/specs/2026-12-06-hoax-cleaner-design.md:24,28,68,237`, `docs/notes/update-signing-key.md` (릴리스 절차, 업데이트 시험 빌드)
 
 - [ ] **Step 1: `docs/notes/apple-signing.md` 쓰기**
 
@@ -155,7 +155,7 @@ git commit -m "feat: 릴리스 전에 서명과 공증을 확인"
 - [ ] **Step 5: 커밋**
 
 ```bash
-git add docs/notes/apple-signing.md README.md site/index.html docs/specs/2026-12-06-gura-cleaner-design.md docs/notes/update-signing-key.md
+git add docs/notes/apple-signing.md README.md site/index.html docs/specs/2026-12-06-hoax-cleaner-design.md docs/notes/update-signing-key.md
 git commit -m "docs: 애플 서명·공증 안내와 설치 방법 갱신"
 ```
 

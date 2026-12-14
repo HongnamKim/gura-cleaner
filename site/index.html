@@ -91,7 +91,7 @@
 <body>
 <header class="top wrap">
   <div class="brand"><img class="app-icon" src="images/app-icon.png" width="28" height="28" alt="">구라청소기</div>
-  <nav><a href="#programs">지원 프로그램</a><a href="https://github.com/HongnamKim/gura-cleaner">GitHub</a></nav>
+  <nav><a href="#programs">지원 프로그램</a><a href="https://github.com/HongnamKim/hoax-cleaner">GitHub</a></nav>
 </header>
 
 <main>
@@ -100,7 +100,7 @@
     <h1>은행이 깔아 둔 보안 프로그램,<br>흔적까지 지웁니다</h1>
     <p class="lead">은행·공공기관 사이트가 설치하게 한 보안 프로그램을<br>맥에서 한 번에 지우는 무료 앱입니다.</p>
     <div class="download">
-      <a class="button" id="download" href="https://github.com/HongnamKim/gura-cleaner/releases/latest">
+      <a class="button" id="download" href="https://github.com/HongnamKim/hoax-cleaner/releases/latest">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         <span id="download-label">내려받기</span></a>
       <span class="meta" id="release-meta">macOS 13 이상 · Apple 실리콘 맥</span>
@@ -164,17 +164,17 @@
       <li>대용량 파일 올리기</li>
       <li>기업뱅킹 계좌 조회</li>
     </ul>
-    <p class="more"><a href="https://github.com/HongnamKim/gura-cleaner/blob/main/docs/removal-scope.md">자세히</a></p>
+    <p class="more"><a href="https://github.com/HongnamKim/hoax-cleaner/blob/main/docs/removal-scope.md">자세히</a></p>
   </section>
 </main>
 
 <footer class="wrap">
   구라청소기는 윈도우용 구라제거기에 대한 오마주이며, 원작자(BLUEnLIVE)와는 무관한 별개의 프로젝트입니다.<br>
-  <a href="https://github.com/HongnamKim/gura-cleaner">github.com/HongnamKim/gura-cleaner</a> · MIT 라이선스
+  <a href="https://github.com/HongnamKim/hoax-cleaner">github.com/HongnamKim/hoax-cleaner</a> · MIT 라이선스
 </footer>
 <script>
   // 최신 릴리스의 dmg 주소와 버전을 가져온다. 실패하면 릴리스 페이지 링크를 그대로 둔다.
-  fetch("https://api.github.com/repos/HongnamKim/gura-cleaner/releases/latest")
+  fetch("https://api.github.com/repos/HongnamKim/hoax-cleaner/releases/latest")
     .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
     .then(function (release) {
       var asset = (release.assets || []).find(function (a) { return /\.dmg$/.test(a.name); });
