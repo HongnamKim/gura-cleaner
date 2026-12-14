@@ -35,6 +35,7 @@
 - 0.8.1 릴리스(2026-12-13): 위 더블클릭 설치를 담았다.
 - 내려받기 페이지 새 디자인(feat/download-page, 2026-12-13): 제품 이름 없이 다시 만들었다. 설계 `docs/specs/2026-12-13-download-page-design.md`.
 - 영어 이름 HoaxCleaner(chore/hoax-cleaner-name, 2026-12-14): 원조의 영어 이름 HoaxEliminator에 맞춰 저장소(`HongnamKim/hoax-cleaner`), 번들 ID(`io.github.hongnamkim.hoaxcleaner`), 모듈, 릴리스 파일 이름을 바꿨다. 업데이트 서명 키의 키체인 항목만 옛 이름 그대로다. 0.8.1 이하 앱은 앱 안에서 그 뒤 버전을 찾지 못한다(`docs/notes/update-signing-key.md`).
+- 0.9.0 릴리스(2026-12-14): 위 영어 이름 변경과, 업데이트를 확인할 때 앱 버전을 보내지 않는 변경을 담았다.
 - 남은 일: 웹 방화벽이 명령줄 받기를 막아 못 본 파일(전∗∗송 An∗S∗∗n4PC 1.1.5.3, 신∗·광∗ I∗∗Cert∗t∗l, 현∗해상 다이렉트)과 로그인 뒤 화면. 받으려면 소유자가 가상 맥 Safari로 직접 받는다.
 
 ## 안전 규칙 (예외 없음)
