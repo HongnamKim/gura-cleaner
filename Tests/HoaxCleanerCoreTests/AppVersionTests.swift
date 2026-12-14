@@ -1,5 +1,5 @@
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 @Test func versionOrdering() {
     #expect(AppVersion("0.10.0")! > AppVersion("0.9.0")!)

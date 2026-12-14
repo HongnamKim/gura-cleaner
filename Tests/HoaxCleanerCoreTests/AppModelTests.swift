@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private let resA = ScanResult(program: Catalog.programs[0], items: [.path("/a")])
 private let resB = ScanResult(program: Catalog.programs[2], items: [.path("/b")])

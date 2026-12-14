@@ -1,5 +1,5 @@
 import SwiftUI
-import GuraCleanerCore
+import HoaxCleanerCore
 
 struct ResultView: View {
     @ObservedObject var model: AppModel

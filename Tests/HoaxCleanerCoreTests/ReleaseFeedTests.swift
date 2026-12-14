@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private func releaseJSON(tag: String = "v0.2.0", body: String = "\"노트\"", names: [String] = ["GuraCleaner-0.2.0.zip", "GuraCleaner-0.2.0.zip.sig", "GuraCleaner-0.2.0.dmg"], scheme: String = "https") -> Data {
     let assets = names.map { "{\"name\":\"\($0)\",\"browser_download_url\":\"\(scheme)://github.com/o/r/releases/download/v0.2.0/\($0)\"}" }

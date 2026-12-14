@@ -1,5 +1,5 @@
 import Foundation
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 func fixture(_ name: String) -> Data {
     let url = Bundle.module.url(forResource: name, withExtension: "der", subdirectory: "Fixtures")!

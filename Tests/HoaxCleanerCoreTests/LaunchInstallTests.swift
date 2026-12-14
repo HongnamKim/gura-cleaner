@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private let bundleID = "io.github.hongnamkim.guracleaner"
 private let appName = "구라청소기.app"

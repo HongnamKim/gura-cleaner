@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private func planned(_ index: Int, _ step: RemovalStep) -> PlannedStep {
     PlannedStep(index: index, programID: "t", item: .path("/x"), step: step)

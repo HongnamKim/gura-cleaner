@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private let fixture: String = {
     let url = Bundle.module.url(forResource: "hdiutil-info", withExtension: "plist", subdirectory: "Fixtures")!

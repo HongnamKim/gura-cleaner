@@ -2,13 +2,13 @@
 import PackageDescription
 
 let package = Package(
-    name: "GuraCleaner",
+    name: "HoaxCleaner",
     platforms: [.macOS(.v13)],
-    products: [.executable(name: "GuraCleaner", targets: ["GuraCleaner"])],
+    products: [.executable(name: "HoaxCleaner", targets: ["HoaxCleaner"])],
     targets: [
-        .target(name: "GuraCleanerCore"),
-        .executableTarget(name: "GuraCleaner", dependencies: ["GuraCleanerCore"]),
-        .testTarget(name: "GuraCleanerCoreTests", dependencies: ["GuraCleanerCore"], resources: [.copy("Fixtures")]),
+        .target(name: "HoaxCleanerCore"),
+        .executableTarget(name: "HoaxCleaner", dependencies: ["HoaxCleanerCore"]),
+        .testTarget(name: "HoaxCleanerCoreTests", dependencies: ["HoaxCleanerCore"], resources: [.copy("Fixtures")]),
     ],
     swiftLanguageModes: [.v5]
 )

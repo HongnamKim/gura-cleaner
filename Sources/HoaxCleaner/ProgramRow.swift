@@ -1,5 +1,5 @@
 import SwiftUI
-import GuraCleanerCore
+import HoaxCleanerCore
 
 struct ProgramRow: View {
     let result: ScanResult

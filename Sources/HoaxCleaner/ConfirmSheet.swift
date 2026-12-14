@@ -1,5 +1,5 @@
 import SwiftUI
-import GuraCleanerCore
+import HoaxCleanerCore
 
 struct ConfirmSheet: View {
     @ObservedObject var model: AppModel

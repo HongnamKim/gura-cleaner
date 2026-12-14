@@ -1,6 +1,6 @@
 import AppKit
 import SwiftUI
-import GuraCleanerCore
+import HoaxCleanerCore
 
 /// DMG에서 켜져 응용 프로그램 폴더에 설치했으면 그 앱의 위치. 있으면 창은 검사를 시작하지 않고 곧바로 그 앱으로 다시 연다.
 @MainActor var pendingRelaunch: URL?
@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct GuraCleanerApp: App {
+struct HoaxCleanerApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model: AppModel
     @StateObject private var updateModel: UpdateModel
@@ -40,7 +40,7 @@ struct GuraCleanerApp: App {
     init() {
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         let uid = getuid()
-        let scanner = GuraCleanerCore.Scanner(
+        let scanner = HoaxCleanerCore.Scanner(
             home: home, fileSystem: LocalFileSystem(), processes: LibprocProcessLister(),
             launchd: LaunchctlProbe(uid: uid), certificates: SecurityCLICertificateSource(home: home),
             receipts: PkgutilReceiptSource(), firewall: SocketFilterFirewallSource(),

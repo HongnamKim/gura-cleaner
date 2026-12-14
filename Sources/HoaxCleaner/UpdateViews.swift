@@ -1,5 +1,5 @@
 import SwiftUI
-import GuraCleanerCore
+import HoaxCleanerCore
 
 private extension UpdateModel.State {
     var release: LatestRelease? {

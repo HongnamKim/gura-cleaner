@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 @Test func pemBlocksIgnoresHashLines() throws {
     let text = "SHA-256 hash: 00\nSHA-1 hash: 11\n" + pem(fixture("test-ca")) + "SHA-1 hash: 22\n" + pem(fixture("test-leaf"))

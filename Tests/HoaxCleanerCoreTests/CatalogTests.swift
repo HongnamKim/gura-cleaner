@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 @Test func catalogListsProgramsInOrderWithUniqueIDs() {
     // 앞 4개의 순서는 다른 테스트가 Catalog.programs[n]으로 쓴다. 새 제품은 뒤에 붙인다.

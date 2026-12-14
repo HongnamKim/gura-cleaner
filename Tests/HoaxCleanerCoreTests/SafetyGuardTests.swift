@@ -1,5 +1,5 @@
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 let home = "/Users/tester"
 

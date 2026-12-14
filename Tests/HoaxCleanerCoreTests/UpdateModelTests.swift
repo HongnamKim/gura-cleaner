@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private func releaseJSON(_ tag: String) -> Data {
     let v = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag

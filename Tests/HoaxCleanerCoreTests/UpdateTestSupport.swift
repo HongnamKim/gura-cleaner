@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 struct TestSupportError: Error, CustomStringConvertible {
     let description: String

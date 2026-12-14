@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private let astxCert = info(subject: astxDN, issuer: astxDN, sha1: String(repeating: "A", count: 40),
                             adminTrusted: true, notBefore: Date(timeIntervalSince1970: 1796200566))

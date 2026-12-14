@@ -1,5 +1,5 @@
 import AppKit
-import GuraCleanerCore
+import HoaxCleanerCore
 
 /// 지금 앱이 끝나기를 기다렸다가 appURL의 앱을 여는 셸을 띄우고 앱을 끝낸다.
 /// 셸 문장은 고정이고, PID와 경로는 위치 인자로만 넘긴다.

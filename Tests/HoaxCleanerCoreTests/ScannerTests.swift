@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 struct FakeProcesses: ProcessLister {
     let list: [RunningProcess]
@@ -48,8 +48,8 @@ struct ScannerTests {
 
     func scanner(processes: FakeProcesses = FakeProcesses(), launchd: FakeLaunchd = FakeLaunchd(),
                  certs: FakeCerts = FakeCerts(), receipts: FakeReceipts = FakeReceipts(),
-                 firewall: FakeFirewall = FakeFirewall(), proxy: FakeProxy = FakeProxy()) -> GuraCleanerCore.Scanner {
-        GuraCleanerCore.Scanner(home: "/Users/tester", fileSystem: LocalFileSystem(root: root), processes: processes,
+                 firewall: FakeFirewall = FakeFirewall(), proxy: FakeProxy = FakeProxy()) -> HoaxCleanerCore.Scanner {
+        HoaxCleanerCore.Scanner(home: "/Users/tester", fileSystem: LocalFileSystem(root: root), processes: processes,
                 launchd: launchd, certificates: certs, receipts: receipts, firewall: firewall, proxy: proxy)
     }
 

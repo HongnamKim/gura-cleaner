@@ -1,5 +1,5 @@
 import SwiftUI
-import GuraCleanerCore
+import HoaxCleanerCore
 
 extension AppModel {
     /// 검사나 제거가 진행 중인지. 모델에는 중복 실행을 막는 장치가 없으므로 화면의 버튼을 막는 데 쓴다.

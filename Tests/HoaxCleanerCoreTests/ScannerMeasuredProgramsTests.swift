@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 // 2026-12-08 가상 맥 실측으로 목록에 넣은 제품들(docs/notes/2026-12-08-vm-measurement.md 3장).
 extension ScannerTests {

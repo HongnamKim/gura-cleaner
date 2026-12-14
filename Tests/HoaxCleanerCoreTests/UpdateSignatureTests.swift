@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 private let sampleData = Data("업데이트 zip 바이트".utf8)
 

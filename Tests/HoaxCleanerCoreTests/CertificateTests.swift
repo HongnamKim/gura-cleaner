@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 let testCASHA1 = "0869576ACB5E14320312A2D74F8D39B00A9736D1"
 

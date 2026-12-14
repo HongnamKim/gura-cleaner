@@ -1,7 +1,7 @@
 import Foundation
 import Security
 import Testing
-@testable import GuraCleanerCore
+@testable import HoaxCleanerCore
 
 /// 받은 스크립트를 기록하고, `step N ` 줄마다 RESULT 줄을 돌려준다.
 private final class FakeRunner: ScriptRunner, @unchecked Sendable {
