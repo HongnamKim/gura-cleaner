@@ -11,7 +11,7 @@
 
 **Tech Stack:** Swift 6.4.2(언어 모드 Swift 5), SwiftUI/AppKit, CryptoKit(Ed25519), Security, Swift Testing, `ditto`·`codesign`·`hdiutil`·`iconutil`·`gh`
 
-**Spec:** `docs/specs/2026-12-06-in-app-update-design.md` (기준 설계: `docs/specs/2026-12-06-gura-cleaner-design.md`)
+**Spec:** `docs/specs/2026-12-06-in-app-update-design.md` (기준 설계: `docs/specs/2026-12-06-hoax-cleaner-design.md`)
 
 ## Global Constraints
 

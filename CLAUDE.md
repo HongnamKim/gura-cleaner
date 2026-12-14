@@ -8,7 +8,7 @@
 
 - 기술: Swift + SwiftUI 네이티브 앱(Swift Package 기반), macOS 13 이상, Apple 실리콘 전용(인텔 맥은 지원하지 않음, 2026-12-08 결정)
 - 화면과 문서는 한국어로 쓴다.
-- **설계 문서: `docs/specs/2026-12-06-gura-cleaner-design.md`** — 기능과 범위는 이 문서를 기준으로 판단한다. 문서와 다르게 가야 하면 먼저 사용자에게 묻는다.
+- **설계 문서: `docs/specs/2026-12-06-hoax-cleaner-design.md`** — 기능과 범위는 이 문서를 기준으로 판단한다. 문서와 다르게 가야 하면 먼저 사용자에게 묻는다.
 - **삭제 범위 문서: `docs/removal-scope.md`** — 프로그램마다 지우는 것·남기는 것·안내만 하는 것. 제거 목록(`Catalog.swift`)을 고치는 작업마다 이 문서도 함께 고친다. 목록 값이 문서에 없으면 `CatalogTests`가 실패한다.
 
 ## 현재 상태
@@ -34,6 +34,7 @@
 - 더블클릭 설치(feat/one-click-install, 2026-12-13): DMG 창에서 앱을 더블클릭하면 응용 프로그램 폴더로 옮기고 다시 열어 "설치가 끝났습니다."를 보이고 DMG를 꺼낸다. 설계 `docs/specs/2026-12-13-one-click-install-design.md`, 가상 맥 확인 `docs/notes/2026-12-13-one-click-install-verification.md`.
 - 0.8.1 릴리스(2026-12-13): 위 더블클릭 설치를 담았다.
 - 내려받기 페이지 새 디자인(feat/download-page, 2026-12-13): 제품 이름 없이 다시 만들었다. 설계 `docs/specs/2026-12-13-download-page-design.md`.
+- 영어 이름 HoaxCleaner(chore/hoax-cleaner-name, 2026-12-14): 원조의 영어 이름 HoaxEliminator에 맞춰 저장소(`HongnamKim/hoax-cleaner`), 번들 ID(`io.github.hongnamkim.hoaxcleaner`), 모듈, 릴리스 파일 이름을 바꿨다. 업데이트 서명 키의 키체인 항목만 옛 이름 그대로다. 0.8.1 이하 앱은 앱 안에서 그 뒤 버전을 찾지 못한다(`docs/notes/update-signing-key.md`).
 - 남은 일: 웹 방화벽이 명령줄 받기를 막아 못 본 파일(전∗∗송 An∗S∗∗n4PC 1.1.5.3, 신∗·광∗ I∗∗Cert∗t∗l, 현∗해상 다이렉트)과 로그인 뒤 화면. 받으려면 소유자가 가상 맥 Safari로 직접 받는다.
 
 ## 안전 규칙 (예외 없음)
@@ -49,5 +50,6 @@
 
 ## 이름
 
+- 영어 이름은 HoaxCleaner(저장소 `hoax-cleaner`)다. 한글 이름 구라청소기는 그대로다(2026-12-14 결정).
 - "구라제거기"는 BLUEnLIVE의 제품이다. 원조의 이름, 아이콘, 화면을 가져다 쓰지 않는다.
 - README와 앱 정보 화면의 "원작자와 무관" 문구를 유지한다.

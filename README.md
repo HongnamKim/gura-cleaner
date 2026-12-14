@@ -5,7 +5,7 @@
 > [!NOTE]
 > 구라청소기는 윈도우용 [구라제거기](https://teus.me/HoaxEliminator)에 대한 오마주입니다. 원작자(BLUEnLIVE)와는 무관한 별개의 프로젝트입니다.
 
-**[내려받기 페이지](https://hongnamkim.github.io/gura-cleaner/)** · [Releases](https://github.com/HongnamKim/gura-cleaner/releases/latest)
+**[내려받기 페이지](https://hongnamkim.github.io/hoax-cleaner/)** · [Releases](https://github.com/HongnamKim/hoax-cleaner/releases/latest)
 
 ![구라청소기 검사 화면: 설치된 보안 프로그램 5개를 찾아 모두 선택한 모습](docs/images/main.png)
 
@@ -63,7 +63,7 @@
 
 ## 설치 방법
 
-1. [Releases](https://github.com/HongnamKim/gura-cleaner/releases)에서 `GuraCleaner-<버전>.dmg`를 받아 엽니다.
+1. [Releases](https://github.com/HongnamKim/hoax-cleaner/releases)에서 `HoaxCleaner-<버전>.dmg`를 받아 엽니다.
 2. 창에서 `구라청소기`를 더블클릭합니다. 처음 열 때 macOS가 인터넷에서 받은 앱인지 물으면 [열기]를 누릅니다. 응용 프로그램 폴더에 저절로 설치되고 "설치가 끝났습니다" 안내가 뜹니다.
 3. "선택한 프로그램 제거"를 누르면 macOS 관리자 비밀번호를 한 번 묻습니다. 신뢰하도록 설정된 인증서가 있으면, 비밀번호를 묻기 전에 macOS가 인증서마다 확인 창을 한 번씩 띄웁니다.
 
@@ -77,11 +77,11 @@
 
 ## 문서
 
-- [설계 문서](docs/specs/2026-12-06-gura-cleaner-design.md)
+- [설계 문서](docs/specs/2026-12-06-hoax-cleaner-design.md)
 
 ## 기여
 
-제거 목록에 추가할 보안 프로그램이 있으면 [이슈](https://github.com/HongnamKim/gura-cleaner/issues)로 알려 주세요.
+제거 목록에 추가할 보안 프로그램이 있으면 [이슈](https://github.com/HongnamKim/hoax-cleaner/issues)로 알려 주세요.
 
 ## 라이선스
 
