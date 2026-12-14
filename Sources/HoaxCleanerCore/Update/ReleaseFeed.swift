@@ -29,7 +29,7 @@ public enum ReleaseFeed {
                   let url = URL(string: asset.browser_download_url), url.scheme == "https" else { return nil }
             return url
         }
-        let base = "GuraCleaner-\(version).zip"
+        let base = "HoaxCleaner-\(version).zip"
         guard let zip = assetURL(base), let sig = assetURL(base + ".sig") else { return nil }
         return LatestRelease(version: version, notes: response.body ?? "", zipURL: zip, signatureURL: sig)
     }

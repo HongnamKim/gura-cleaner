@@ -38,7 +38,7 @@ struct ScannerTests {
 
     init() {
         root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("gura-scan-" + UUID().uuidString).path
+            .appendingPathComponent("hoax-scan-" + UUID().uuidString).path
         try! FileManager.default.createDirectory(atPath: root, withIntermediateDirectories: true)
     }
 

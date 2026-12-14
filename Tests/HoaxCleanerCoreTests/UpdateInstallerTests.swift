@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import HoaxCleanerCore
 
-private let bundleID = "io.github.hongnamkim.guracleaner"
+private let bundleID = "io.github.hongnamkim.hoaxcleaner"
 
 /// 테스트마다 새 임시 폴더를 쓴다. 끝나면 폴더를 지운다.
 final class UpdateInstallerTests {
@@ -14,7 +14,7 @@ final class UpdateInstallerTests {
     let dittoDestinations = Box<[String]>()
 
     init() throws {
-        root = FileManager.default.temporaryDirectory.appendingPathComponent("gura-update-\(UUID().uuidString)")
+        root = FileManager.default.temporaryDirectory.appendingPathComponent("hoax-update-\(UUID().uuidString)")
         applications = root.appendingPathComponent("Applications")
         try FileManager.default.createDirectory(at: applications, withIntermediateDirectories: true)
     }
@@ -46,7 +46,7 @@ final class UpdateInstallerTests {
     func downloadZipURL() throws -> URL {
         let dir = root.appendingPathComponent("download-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("GuraCleaner-0.2.0.zip")
+        return dir.appendingPathComponent("HoaxCleaner-0.2.0.zip")
     }
 
     func install(_ pkg: (zip: URL, sig: URL), version: String = "0.2.0", currentVersion: String = "0.1.0") throws {
@@ -152,7 +152,7 @@ final class UpdateInstallerTests {
     @Test func rejectsTamperedBundle() throws {
         try makeCurrentApp()
         let app = try newApp()
-        let executable = app.appendingPathComponent("Contents/MacOS/GuraCleaner")
+        let executable = app.appendingPathComponent("Contents/MacOS/HoaxCleaner")
         // 끝 바이트는 코드 서명 덧붙임이라 해시 대상이 아니다. 가운데 바이트는 코드 영역에 든다.
         var bytes = try Data(contentsOf: executable)
         bytes[bytes.count / 2] ^= 0xFF
@@ -193,7 +193,7 @@ final class UpdateInstallerTests {
         #else
         let other = "arm64e"
         #endif
-        let executable = app.appendingPathComponent("Contents/MacOS/GuraCleaner")
+        let executable = app.appendingPathComponent("Contents/MacOS/HoaxCleaner")
         let thin = root.appendingPathComponent("thin-\(UUID().uuidString)")
         try #require(CommandRunner.run("/usr/bin/lipo", [executable.path, "-thin", other, "-output", thin.path]).status == 0)
         try FileManager.default.removeItem(at: executable)

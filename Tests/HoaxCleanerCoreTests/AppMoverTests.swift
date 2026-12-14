@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import HoaxCleanerCore
 
-private let bundleID = "io.github.hongnamkim.guracleaner"
+private let bundleID = "io.github.hongnamkim.hoaxcleaner"
 private let quarantine = "com.apple.quarantine"
 
 /// 테스트마다 새 임시 폴더를 쓴다. 가짜 trash는 이 폴더의 Trash/로 옮긴다.
@@ -14,7 +14,7 @@ final class AppMoverTests {
 
     init() throws {
         let fm = FileManager.default
-        root = fm.temporaryDirectory.appendingPathComponent("gura-mover-\(UUID().uuidString)")
+        root = fm.temporaryDirectory.appendingPathComponent("hoax-mover-\(UUID().uuidString)")
         applications = root.appendingPathComponent("Applications")
         downloads = root.appendingPathComponent("Downloads")
         trashDir = root.appendingPathComponent("Trash")
@@ -52,7 +52,7 @@ final class AppMoverTests {
             == .elsewhere(original: inDownloads, readOnly: false))
         #expect(mover.location(bundleURL: inDownloads, isTranslocated: true, originalURL: nil)
             == .elsewhere(original: nil, readOnly: true))
-        #expect(mover.location(bundleURL: URL(fileURLWithPath: "/x/GuraCleaner"), isTranslocated: false, originalURL: nil)
+        #expect(mover.location(bundleURL: URL(fileURLWithPath: "/x/HoaxCleaner"), isTranslocated: false, originalURL: nil)
             == .notBundle)
     }
 

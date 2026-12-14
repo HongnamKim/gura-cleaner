@@ -29,7 +29,7 @@ struct HoaxCleanerApp: App {
     @StateObject private var model: AppModel
     @StateObject private var updateModel: UpdateModel
 
-    private let title = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "GuraCleaner (dev)"
+    private let title = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "HoaxCleaner (dev)"
     private let home: String
     private let location: AppLocation
     /// DMG에서 켜져 자동으로 설치하려다 실패했는지. 안내 줄이 처음부터 "옮기지 못했습니다"로 보인다.
@@ -77,7 +77,7 @@ struct HoaxCleanerApp: App {
         self.moveFailed = moveFailed
         self.installNotice = installNotice
         _updateModel = StateObject(wrappedValue: UpdateModel(
-            repository: Bundle.main.object(forInfoDictionaryKey: "GuraUpdateRepository") as? String,
+            repository: Bundle.main.object(forInfoDictionaryKey: "HoaxUpdateRepository") as? String,
             currentVersion: version, http: URLSessionUpdateHTTP(),
             install: { zip, signature, newVersion in
                 // 번들 정보가 없으면 지금 앱을 확인할 수 없으므로 받은 파일을 쓰지 않는다.
@@ -108,7 +108,7 @@ struct HoaxCleanerApp: App {
             CommandGroup(replacing: .appInfo) {
                 Button("구라청소기에 관하여") {
                     NSApp.orderFrontStandardAboutPanel(options: [
-                        .credits: NSAttributedString(string: "구라제거기에 대한 오마주이며 원작자(BLUEnLIVE)와 무관합니다.\nhttps://github.com/HongnamKim/gura-cleaner"),
+                        .credits: NSAttributedString(string: "구라제거기에 대한 오마주이며 원작자(BLUEnLIVE)와 무관합니다.\nhttps://github.com/HongnamKim/hoax-cleaner"),
                     ])
                 }
             }

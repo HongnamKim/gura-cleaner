@@ -23,13 +23,13 @@ func makeFakeApp(in dir: URL, name: String = "구라청소기.app", bundleID: St
         "CFBundleIdentifier": bundleID,
         "CFBundleShortVersionString": version,
         "CFBundleVersion": version,
-        "CFBundleExecutable": "GuraCleaner",
+        "CFBundleExecutable": "HoaxCleaner",
         "CFBundlePackageType": "APPL",
     ]
     if let minimumSystemVersion { info["LSMinimumSystemVersion"] = minimumSystemVersion }
     let data = try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
     try data.write(to: app.appendingPathComponent("Contents/Info.plist"))
-    try fm.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: macOS.appendingPathComponent("GuraCleaner"))
+    try fm.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: macOS.appendingPathComponent("HoaxCleaner"))
     try runOrThrow("/usr/bin/codesign", ["--force", "--sign", "-", app.path])
     return app
 }
@@ -41,7 +41,7 @@ func zip(_ items: [URL], to destination: URL) throws {
         return
     }
     let fm = FileManager.default
-    let staging = fm.temporaryDirectory.appendingPathComponent("gura-zip-\(UUID().uuidString)")
+    let staging = fm.temporaryDirectory.appendingPathComponent("hoax-zip-\(UUID().uuidString)")
     try fm.createDirectory(at: staging, withIntermediateDirectories: true)
     defer { try? fm.removeItem(at: staging) }
     for item in items {

@@ -19,7 +19,7 @@ public enum CommandRunner {
         group.enter()
         // 전역 큐(DispatchQueue.global)는 group.wait()로 기다리는 호출자들이 스레드를 모두 막으면 이 읽기가 돌지 못해 멈춘다.
         // 전용 직렬 큐는 overcommit 루트 큐를 대상으로 해서 항상 스레드를 받는다.
-        DispatchQueue(label: "io.github.hongnamkim.guracleaner.command-runner.stderr").async {
+        DispatchQueue(label: "io.github.hongnamkim.hoaxcleaner.command-runner.stderr").async {
             errBox.value = err.fileHandleForReading.readDataToEndOfFile()
             group.leave()
         }
@@ -195,7 +195,7 @@ public struct SystemConfigurationProxySource: ProxySource {
     public init() {}
 
     public func services() -> [NetworkServiceProxy] {
-        guard let prefs = SCPreferencesCreate(nil, "GuraCleaner" as CFString, nil),
+        guard let prefs = SCPreferencesCreate(nil, "HoaxCleaner" as CFString, nil),
               let set = SCNetworkSetCopyCurrent(prefs),
               let services = SCNetworkSetCopyServices(set) as? [SCNetworkService] else { return [] }
         return services.compactMap { service in

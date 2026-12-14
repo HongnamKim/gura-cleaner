@@ -19,7 +19,7 @@ import Foundation
     #expect(LibprocProcessLister().runningProcesses().contains { $0.pid == getpid() && !$0.executablePath.isEmpty })
 }
 @Test func launchctlProbeFalseForUnknownLabel() {
-    #expect(!LaunchctlProbe(uid: getuid()).isLoaded(LaunchdService(label: "io.github.hongnamkim.guracleaner.nonexistent", domain: .system, plistPath: nil)))
+    #expect(!LaunchctlProbe(uid: getuid()).isLoaded(LaunchdService(label: "io.github.hongnamkim.hoaxcleaner.nonexistent", domain: .system, plistPath: nil)))
 }
 @Test func libprocListsFreshChildProcess() throws {
     let child = Process()

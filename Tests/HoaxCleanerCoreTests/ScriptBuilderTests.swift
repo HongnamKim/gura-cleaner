@@ -14,7 +14,7 @@ private func runAsUser(_ script: String) throws -> String {
 }
 
 private func tempDir() -> String {
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent("gura-script-\(UUID().uuidString)")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("hoax-script-\(UUID().uuidString)")
     try! FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
     return url.path
 }
@@ -97,7 +97,7 @@ private func tempDir() -> String {
     p.waitUntilExit(); #expect(p.terminationReason == .uncaughtSignal)
 }
 @Test func bootoutOfMissingServiceCountsAsSuccess() throws {
-    let out = try runAsUser(try ScriptBuilder.script(for: [planned(0, .bootout(target: "gui/\(getuid())/io.github.hongnamkim.guracleaner.nonexistent"))]))
+    let out = try runAsUser(try ScriptBuilder.script(for: [planned(0, .bootout(target: "gui/\(getuid())/io.github.hongnamkim.hoaxcleaner.nonexistent"))]))
     #expect(ResultParser.parse(out, expected: [0]) == [0: .succeeded])
 }
 @Test func parseResults() {

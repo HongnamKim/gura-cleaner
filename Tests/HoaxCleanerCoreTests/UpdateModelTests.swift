@@ -6,8 +6,8 @@ private func releaseJSON(_ tag: String) -> Data {
     let v = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
     let json = """
     {"tag_name":"\(tag)","body":"notes","assets":[
-    {"name":"GuraCleaner-\(v).zip","browser_download_url":"https://github.com/x/GuraCleaner-\(v).zip"},
-    {"name":"GuraCleaner-\(v).zip.sig","browser_download_url":"https://github.com/x/GuraCleaner-\(v).zip.sig"}]}
+    {"name":"HoaxCleaner-\(v).zip","browser_download_url":"https://github.com/x/HoaxCleaner-\(v).zip"},
+    {"name":"HoaxCleaner-\(v).zip.sig","browser_download_url":"https://github.com/x/HoaxCleaner-\(v).zip.sig"}]}
     """
     return Data(json.utf8)
 }
@@ -38,7 +38,7 @@ private final class FakeHTTP: UpdateHTTP, @unchecked Sendable {
 private struct Boom: Error {}
 
 @MainActor
-private func makeModel(_ http: FakeHTTP, repository: String? = "HongnamKim/gura-cleaner",
+private func makeModel(_ http: FakeHTTP, repository: String? = "HongnamKim/hoax-cleaner",
                        install: @escaping @Sendable (URL, URL, AppVersion) throws -> Void = { _, _, _ in },
                        relaunch: @escaping @MainActor () -> Void = {}) -> UpdateModel {
     UpdateModel(repository: repository, currentVersion: AppVersion("0.1.0"), http: http, install: install, relaunch: relaunch)
@@ -61,8 +61,8 @@ struct UpdateModelTests {
         guard case .available(let r) = model.state else { Issue.record("not available"); return }
         #expect(r.version == AppVersion("0.2.0"))
         #expect(http.dataCalls.count == 1)
-        #expect(http.dataCalls[0].0.absoluteString == "https://api.github.com/repos/HongnamKim/gura-cleaner/releases/latest")
-        #expect(http.dataCalls[0].1 == "GuraCleaner")
+        #expect(http.dataCalls[0].0.absoluteString == "https://api.github.com/repos/HongnamKim/hoax-cleaner/releases/latest")
+        #expect(http.dataCalls[0].1 == "HoaxCleaner")
     }
 
     @Test func checkFailureStaysIdle() async {
@@ -103,11 +103,11 @@ struct UpdateModelTests {
         await model.installUpdate()
         #expect(seen.value.count == 1)
         #expect(seen.value[0].2 == AppVersion("0.2.0"))
-        #expect(seen.value[0].3 == Data("GuraCleaner-0.2.0.zip".utf8))
-        #expect(seen.value[0].4 == Data("GuraCleaner-0.2.0.zip.sig".utf8))
-        #expect(seen.value[0].0.lastPathComponent == "GuraCleaner-0.2.0.zip")
-        #expect(seen.value[0].1.lastPathComponent == "GuraCleaner-0.2.0.zip.sig")
-        #expect(http.downloadAgents == ["GuraCleaner", "GuraCleaner"])
+        #expect(seen.value[0].3 == Data("HoaxCleaner-0.2.0.zip".utf8))
+        #expect(seen.value[0].4 == Data("HoaxCleaner-0.2.0.zip.sig".utf8))
+        #expect(seen.value[0].0.lastPathComponent == "HoaxCleaner-0.2.0.zip")
+        #expect(seen.value[0].1.lastPathComponent == "HoaxCleaner-0.2.0.zip.sig")
+        #expect(http.downloadAgents == ["HoaxCleaner", "HoaxCleaner"])
         #expect(relaunches.value == 1)
         #expect(folderGone.value == true)
         #expect(!FileManager.default.fileExists(atPath: seen.value[0].0.deletingLastPathComponent().path))

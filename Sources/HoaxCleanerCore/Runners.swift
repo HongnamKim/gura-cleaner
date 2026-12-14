@@ -45,9 +45,9 @@ public struct AdminAppleScriptRunner: ScriptRunner {
     }
 }
 
-/// 스크립트를 `임시폴더/gura-cleaner-<UUID>/run.sh`에 쓰고(폴더 권한 0700) 그 경로로 body를 실행한다. 끝나면 폴더를 지운다.
+/// 스크립트를 `임시폴더/hoax-cleaner-<UUID>/run.sh`에 쓰고(폴더 권한 0700) 그 경로로 body를 실행한다. 끝나면 폴더를 지운다.
 private func withScriptFile<T>(_ script: String, _ body: (String) throws -> T) throws -> T {
-    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("gura-cleaner-\(UUID().uuidString)", isDirectory: true)
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("hoax-cleaner-\(UUID().uuidString)", isDirectory: true)
     let file = dir.appendingPathComponent("run.sh")
     do {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])

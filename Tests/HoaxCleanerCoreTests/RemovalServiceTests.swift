@@ -120,7 +120,7 @@ private func pathResult(_ p: String) -> ScanResult {
     let lines = out.split(separator: "\n").map(String.init)
     #expect(lines.count == 3)
     #expect(lines[0] == "700")
-    #expect(lines[1].hasPrefix(FileManager.default.temporaryDirectory.appendingPathComponent("gura-cleaner-").path))
+    #expect(lines[1].hasPrefix(FileManager.default.temporaryDirectory.appendingPathComponent("hoax-cleaner-").path))
     #expect(lines[2] == "run.sh")
     #expect(!FileManager.default.fileExists(atPath: lines[1]))
 }

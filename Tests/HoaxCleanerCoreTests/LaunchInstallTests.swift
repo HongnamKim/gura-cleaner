@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import HoaxCleanerCore
 
-private let bundleID = "io.github.hongnamkim.guracleaner"
+private let bundleID = "io.github.hongnamkim.hoaxcleaner"
 private let appName = "구라청소기.app"
 
 /// 테스트마다 새 임시 폴더(Applications, Volume)와 새 UserDefaults 영역을 쓴다.
@@ -11,11 +11,11 @@ final class LaunchInstallTests {
     let applications: URL
     let volume: URL
     let defaults: UserDefaults
-    let suite = "gura-test-\(UUID().uuidString)"
+    let suite = "hoax-test-\(UUID().uuidString)"
 
     init() throws {
         let fm = FileManager.default
-        root = fm.temporaryDirectory.appendingPathComponent("gura-launch-\(UUID().uuidString)")
+        root = fm.temporaryDirectory.appendingPathComponent("hoax-launch-\(UUID().uuidString)")
         applications = root.appendingPathComponent("Applications")
         volume = root.appendingPathComponent("Volume")
         for dir in [applications, volume] {

@@ -61,7 +61,7 @@ public final class UpdateModel: ObservableObject {
     public func check() async {
         guard let repository, let currentVersion,
               let url = ReleaseFeed.latestReleaseURL(repository: repository),
-              let (data, status) = try? await http.data(from: url, userAgent: "GuraCleaner"),
+              let (data, status) = try? await http.data(from: url, userAgent: "HoaxCleaner"),
               status == 200,
               let release = ReleaseFeed.update(from: data, current: currentVersion)
         else { return }
@@ -72,7 +72,7 @@ public final class UpdateModel: ObservableObject {
         guard case .available(let release) = state else { return }
         state = .downloading(release)
         let fm = FileManager.default
-        let folder = fm.temporaryDirectory.appendingPathComponent("gura-cleaner-update-\(UUID().uuidString)")
+        let folder = fm.temporaryDirectory.appendingPathComponent("hoax-cleaner-update-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: folder) }
         do {
             let (zip, sig) = try await fetch(release, into: folder)
@@ -96,10 +96,10 @@ public final class UpdateModel: ObservableObject {
         defer { for t in temps { try? fm.removeItem(at: t) } }
         do {
             try fm.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
-            let name = "GuraCleaner-\(release.version).zip"
+            let name = "HoaxCleaner-\(release.version).zip"
             var moved: [URL] = []
             for (source, fileName) in [(release.zipURL, name), (release.signatureURL, name + ".sig")] {
-                let temp = try await http.download(from: source, userAgent: "GuraCleaner")
+                let temp = try await http.download(from: source, userAgent: "HoaxCleaner")
                 temps.append(temp)
                 let target = folder.appendingPathComponent(fileName)
                 try fm.moveItem(at: temp, to: target)

@@ -31,7 +31,7 @@ public struct InstallNotice: Equatable, Sendable {
 }
 
 public enum InstallNoticeStore {
-    static let key = "GuraInstallNotice"
+    static let key = "HoaxInstallNotice"
 
     public static func save(_ notice: InstallNotice, to defaults: UserDefaults) {
         var value: [String: String] = [:]

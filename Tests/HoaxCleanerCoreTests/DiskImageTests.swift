@@ -30,7 +30,7 @@ private final class FakeRun: @unchecked Sendable {
 struct DiskImageTests {
     @Test func picksImageByMountPoint() {
         let image = FakeRun().image
-        let expected = URL(fileURLWithPath: "/Users/tester/Downloads/GuraCleaner-0.8.1.dmg")
+        let expected = URL(fileURLWithPath: "/Users/tester/Downloads/HoaxCleaner-0.8.1.dmg")
         #expect(image.imageFile(mountPoint: "/Volumes/구라청소기") == expected)
         #expect(image.imageFile(mountPoint: "/Volumes/구라청소기/") == expected)
     }
@@ -40,7 +40,7 @@ struct DiskImageTests {
     }
 
     @Test func nonDmgImageIsNil() {
-        let sparse = fixture.replacingOccurrences(of: "GuraCleaner-0.8.1.dmg", with: "GuraCleaner-0.8.1.sparseimage")
+        let sparse = fixture.replacingOccurrences(of: "HoaxCleaner-0.8.1.dmg", with: "HoaxCleaner-0.8.1.sparseimage")
         #expect(FakeRun(stdout: sparse).image.imageFile(mountPoint: "/Volumes/구라청소기") == nil)
     }
 
@@ -75,7 +75,7 @@ struct DiskImageTests {
     @Test func ejectInstallerDetachesInstallerImage() {
         let fake = FakeRun()
         let file = fake.image.ejectInstaller(mountPoint: "/Volumes/구라청소기")
-        #expect(file == URL(fileURLWithPath: "/Users/tester/Downloads/GuraCleaner-0.8.1.dmg"))
+        #expect(file == URL(fileURLWithPath: "/Users/tester/Downloads/HoaxCleaner-0.8.1.dmg"))
         #expect(fake.calls.last?.1 == ["detach", "/Volumes/구라청소기"])
     }
 }
